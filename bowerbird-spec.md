@@ -1,6 +1,6 @@
 # Bowerbird — Vision & Product Spec
 
-**Version:** 0.3 (draft for discussion)
+**Version:** 0.4 (draft for discussion)
 **Date:** 2026-12-26
 **Status:** Pre-build. Launch country: Belgium.
 
@@ -37,7 +37,7 @@ These are constraints, not aspirations. Any feature that violates one of them do
   - Intent declaration: relationship, friends, open-ended — stated non-judgementally.
   - Light identity verification (framed as a trust feature, not a badge hierarchy — verified or not, no public score).
   - Self-declared city/region. Location stays coarse: no precise geolocation, ever.
-- **Languages:** Belgium is trilingual (Dutch, French, German). The launch language set is a Phase 0 decision — minimum Dutch + French, with English likely for Brussels. UI, support, and community guidelines must ship in every launch language from day one.
+- **Languages (decided):** Dutch, French, and English at launch; German deferred until the community asks. The UI ships with i18n architecture from day one; community guidelines, support, and safety resources must be available in all three languages, and guidelines co-creation happens per language community, not in translation.
 
 ---
 
@@ -117,7 +117,7 @@ These are constraints, not aspirations. Any feature that violates one of them do
 
 **Consumer law (relevant when dues are introduced).** Any future membership fee falls under Belgian/EU consumer rules: Book VI of the Code of Economic Law (unfair terms) and distance-contract rules for digital services. The dues process (§8.1) therefore includes a mandatory legal review before any member vote.
 
-**Legal form (Phase 0 decision).** The vehicle shapes governance and dues: a coöperatieve vennootschap (cv / coopérative), a vzw/ASBL (non-profit association), or a foundation (fond / fonds). Decide in Phase 0, before membership rights are promised to anyone.
+**Legal form (decided — kept light for now):** Bowerbird will launch as a **vzw/ASBL** (non-profit association) — cheap, no notary, member-governed, donations-friendly — with a statutes clause allowing conversion to a **cv/coop** (member-owned cooperative) by member vote if and when the §8.1 dues process is exercised. Brussels-Capital registration so the entity is bilingual (nl/fr). Full governance paperwork is Phase 0 admin, not product scope.
 
 ---
 
@@ -129,7 +129,7 @@ Ads · data sales · pay-to-boost · premium tiers affecting matching · streaks
 
 ## 8. Funding & promises
 
-- **Structure:** co-op / non-profit. Current funding: founding team + donations.
+- **Structure:** vzw/ASBL non-profit, with a member-vote conversion path to a cv/coop (§6.1, §8.2). Current funding: founding team + donations.
 - **Funding & Promises page, live from day one:** current funding sources, monthly costs, and the written plan for how dues would ever be introduced.
 
 ### 8.1 Dues process (committed now; the number is decided later, through this process)
@@ -148,9 +148,9 @@ Membership dues are **deferred** until a user base exists. To keep that fair and
 - No dues before the first successful vote. A failed vote means no dues without a new proposal and a new vote.
 - Donations are always optional and never gate features or matching.
 
-### 8.2 Governance (Phase 0 decision)
+### 8.2 Governance
 
-The governance model — member-owned co-op vs. non-profit vs. foundation — must be decided in Phase 0. Critically: **what membership means** (voting on guidelines, electing a board, etc.) must be concrete *before* dues are ever proposed, so that "co-op" is a structure, not a label.
+Bowerbird will be a **vzw/ASBL** (see §6.1), governed by a general assembly of members that is sovereign on guidelines and board elections. Before the first members join, the statutes should make membership rights concrete so that "co-op" is a structure, not a label. Legal paperwork is Phase 0 admin, not product scope.
 
 ---
 
@@ -158,7 +158,7 @@ The governance model — member-owned co-op vs. non-profit vs. foundation — mu
 
 | Phase | Contents |
 |---|---|
-| **Phase 0** | Spec finalised; governance model and Belgian legal form decided; legal review (GDPR/DPIA, DSA, consumer law); language strategy; invite policy; matching-signals design; age-assurance design. |
+| **Phase 0** | Spec finalised; legal form decided (vzw → cv conversion clause); language strategy decided (nl/fr/en); remaining: statutes & governance details, legal review (GDPR/DPIA, DSA, consumer law), invite policy, matching-signals design, age-assurance design. |
 | **Phase 1** | Invite-only national beta: daily introductions, donation-funded, Funding & Promises page live. |
 | **Phase 2** | Interest spaces; dues decision process exercised via §8.1 only if/when needed. |
 
@@ -178,11 +178,10 @@ Growth comes from members telling members, never from engagement mechanics.
 
 ## 11. Open items
 
-1. **Governance model & Belgian legal form** — what membership means concretely (§8.2), and which vehicle: coöperatieve vennootschap (cv/coop), vzw/ASBL, or foundation. Must be decided before dues are ever proposed.
+1. **Statutes & governance details** — Phase 0 admin; must be fixed before the first members join (§6.1, §8.2).
 2. **Dues number** — deliberately deferred; decided via the §8.1 process.
-3. **Language strategy** — Dutch, French, English (Brussels): which languages at launch; guidelines and support in all launch languages from day one.
-4. **Invite supply policy** — how many invites per member, early caps, and how invites are earned.
-5. **Verification & age assurance** — light enough to stay inclusive, strong enough to deter bad actors and enforce 18+; GDPR-compliant vendor handling (no retention of ID documents).
-6. **Matching signals** — the operational definition of "values, intent, pace" (questionnaire? prompts? both?) for daily introductions.
-7. **DPO question** — whether the co-op's core activity qualifies as large-scale processing of special-category data, triggering a mandatory DPO under GDPR Art. 37.
-8. **DSA coordinator status** — confirm Belgium's current DSC and enforcement posture at launch (Belgium was late-designating; letter of formal notice Dec 2024; the Flemish regulator VRM is expected to supervise locally-established services).
+3. **Invite supply policy** — how many invites per member, early caps, and how invites are earned.
+4. **Verification & age assurance** — light enough to stay inclusive, strong enough to deter bad actors and enforce 18+; GDPR-compliant vendor handling (no retention of ID documents).
+5. **Matching signals** — the operational definition of "values, intent, pace" (questionnaire? prompts? both?) for daily introductions.
+6. **DPO question** — whether the vzw's core activity qualifies as large-scale processing of special-category data, triggering a mandatory DPO under GDPR Art. 37.
+7. **DSA coordinator status** — confirm Belgium's current DSC and enforcement posture at launch (Belgium was late-designating; letter of formal notice Dec 2024; the Flemish regulator VRM is expected to supervise locally-established services).
