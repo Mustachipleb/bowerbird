@@ -1,0 +1,188 @@
+# Bowerbird — Vision & Product Spec
+
+**Version:** 0.3 (draft for discussion)
+**Date:** 2026-12-26
+**Status:** Pre-build. Launch country: Belgium.
+
+---
+
+## 1. Vision
+
+Bowerbird is a dating platform where courtship is an act of care, not extraction. Bowerbirds build and decorate bowers — deliberate, crafted courtship spaces — and that is the model: slow, intentional, mutual. The platform is designed to be *finished with*: when someone finds what they're looking for, or decides they're content without it, Bowerbird has succeeded and steps out of the way.
+
+Bowerbird exists in opposition to the monetisation and gamification of dating by incumbent apps (Tinder, Hinge, et al.): no swipe economy, no engagement extraction, no desirability ranking, no pay-to-win. It aims to be a respectful place for all genders, with equal chances, deliberately designed against the toxic dynamics of existing apps.
+
+---
+
+## 2. Core principles (hard design constraints)
+
+These are constraints, not aspirations. Any feature that violates one of them does not ship.
+
+1. **Bilateral interest, no public rejection.** Interest is only ever expressed as "yes." A match requires both people to say yes. Nobody is visibly "passed over" — non-matches are silent for everyone involved.
+2. **No public metrics.** No like counts, match counts, rankings, scores, or leaderboards. No profile is ranked against another.
+3. **No engineered urgency.** No streaks, no FOMO notifications, no "X just liked you" bait, no scarcity timers. Notifications are rare and user-controlled.
+4. **Depth over volume.** Few, intentional interactions. Profiles are built over time, not optimised for a first-glance photo gallery.
+5. **The app is designed to end.** No infinite feed, no re-engagement loops. Success is measured by real connections made — including the ones that end with uninstalling.
+6. **Funding is severed from user behaviour.** Co-op/non-profit funded. No ads, no data sales, no pay-to-win, ever.
+
+---
+
+## 3. Users & launch
+
+- **Invite-only national beta.** Belgium to start. Invite-only protects culture at small scale and solves the cold-start problem. At ~11.7M inhabitants, a national launch is a manageable community — but Flanders, Wallonia, and Brussels have distinct language and media ecosystems, so community seeding may need to work region-by-region within the country.
+- **Invites are never purchasable.** Members get a small number of invites; early supply is capped. Invite policy is a Phase 0 decision.
+- **18+ only.**
+- **Onboarding captures:**
+  - Inclusive identity: gender options (presets + free text), pronouns, orientation.
+  - Intent declaration: relationship, friends, open-ended — stated non-judgementally.
+  - Light identity verification (framed as a trust feature, not a badge hierarchy — verified or not, no public score).
+  - Self-declared city/region. Location stays coarse: no precise geolocation, ever.
+- **Languages:** Belgium is trilingual (Dutch, French, German). The launch language set is a Phase 0 decision — minimum Dutch + French, with English likely for Brussels. UI, support, and community guidelines must ship in every launch language from day one.
+
+---
+
+## 4. The product
+
+### 4.1 Tending your bower (profile)
+
+- The profile is built up over weeks in sections — values, stories, what you're actually looking for — not a one-time optimised upload.
+- Pacing is gentle and never scored. There is no "profile completeness" metric and no completion pressure.
+- The bower metaphor is structural: what you build here is craft, not an audition.
+
+### 4.2 Daily introductions (Phase 1 / MVP)
+
+- A small, curated set of suggested people each day — a handful, not a deck.
+- You may express interest in one or none. Interest is only ever "yes."
+- Compatibility is based on values, intent, and pace — **not** desirability ranking. (Operational definition of matching signals is a Phase 0/1 design task.)
+- Daily caps on outgoing interest: reduces harassment volume and the "spray and pray" economy.
+- **Match or silence:** if both say yes, you match. If not, nothing is revealed to either side. Closure exists ("no match this round") without exposing who declined.
+
+### 4.3 Interest spaces (Phase 2)
+
+- Small, moderated topic rooms (hobbies, values, etc.) where people meet through conversation first.
+- Same principles apply: no metrics, no ranking, no ads.
+- Only introduced when there is enough critical mass per region for them to be genuinely good — not because a roadmap said so.
+
+### 4.4 Conversation
+
+- Matched conversations open with shared prompts (scaffolds, not small talk).
+- No read receipts. No online status.
+- **Graceful close:** a one-tap, kind, templated ending instead of ghosting.
+- Dormant conversations archive gently after long silence — cleanup, not punishment.
+
+### 4.5 Meeting safely
+
+- Optional low-pressure first-meet suggestions: public venues, activity ideas.
+- Built-in safety resources.
+- Contact details stay private until both people choose to share them.
+
+---
+
+## 5. Structural fairness ("equal chances")
+
+- Bilateral opt-in removes the unsolicited-message dynamic that makes apps feel unsafe for many women and non-binary people.
+- Interest caps reduce harassment volume.
+- No ranking means no desirability hierarchy.
+- Community gender balance is a tracked, published metric. The design assumes the imbalance on incumbent apps is partly an artefact of swipe dynamics and works structurally against it.
+
+---
+
+## 6. Safety & moderation
+
+- Verification, report/block everywhere, human moderation funded by the co-op.
+- Published transparency reports (moderation volume, response times, outcomes).
+- Community guidelines co-created with members, not imposed.
+
+### 6.1 Belgium compliance ("the whole shebang")
+
+**Data protection — GDPR + the Belgian Act of 30 July 2018** (secondary data-protection legislation). Regulator: the APD/GBA (Gegevensbeschermingsautoriteit / Autorité de la protection des données), one of Europe's more active DPAs.
+
+- **Special-category data:** disclosed gender identity and sexual orientation are Art. 9 special-category data. The lawful basis must be explicit, granular, and genuinely optional where possible; declining must never degrade access to the core service.
+- **DPIA:** a data-protection impact assessment is strongly indicated (dating data + location + verification = high risk to rights and freedoms). Treat it as a Phase 0 deliverable, not an afterthought.
+- **DPO question:** if the co-op's core activity amounts to large-scale processing of special-category data, a DPO may be mandatory (Art. 37). Get a legal opinion early.
+- **Lawful bases:** contract for core matching; consent for anything optional (e.g. research surveys). No processing for advertising or data sales — ever (already a core principle, and it keeps the lawful-bases story clean).
+- **Data minimisation & retention:** a published retention schedule; ephemeral-by-default conversation data; verification vendors act as processors under contract and must not cause ID documents to be retained.
+- **Hosting:** EU-only processing and hosting to avoid international-transfer issues.
+- **Rights & incidents:** 72-hour breach notification, documented data-subject-rights workflows, records of processing (Art. 30).
+
+**EU Digital Services Act (Regulation (EU) 2022/2065).** Bowerbird is an intermediary service; the DSA applies regardless of size, though some obligations scale down for micro and small providers.
+
+- **Required machinery:** single point of contact, notice-and-action mechanism, internal complaint-handling, statements of reason for content decisions, annual transparency report — which folds naturally into the Funding & Promises / transparency page.
+- **Art. 25 (dark patterns):** the DSA prohibits interface designs that deceive or manipulate users. Bowerbird's anti-gamification principles are not just ethics here — they are the compliance posture. Say so publicly.
+- **Art. 27 (recommender systems):** whether daily-introduction matching counts as "recommending information" is a legal question for Phase 0. Regardless, Bowerbird should voluntarily document its matching parameters and offer a non-profiled option — transparency is a principle anyway, and it future-proofs the service.
+- **Art. 28 (minors):** Bowerbird is 18+ with age assurance, exceeding most platforms' obligations — keep it that way and publish it.
+- **Enforcement:** Belgium was late designating its Digital Services Coordinator (the Commission sent a letter of formal notice in Dec 2024). Confirm the current DSC at launch; the Flemish Regulator for the Media (VRM) is expected to take a supervisory role for locally-established services.
+
+**Minors context (Belgium, as of Dec 2026).** There is no federal Belgian law restricting minors' access to social media. Flanders has an approved *draft* decree (2026) setting a minimum age of 13 for certain platforms deemed harmful to minors, enforced via the DSA framework; the regional media decrees (Flemish, French Community, German-speaking) impose age-verification duties on video-sharing platforms, which Bowerbird is not. None of this binds a 18+ dating service today, but the direction of travel is "platforms are responsible" — age assurance is Bowerbird's own commitment, not a wait-and-see exercise.
+
+**Consumer law (relevant when dues are introduced).** Any future membership fee falls under Belgian/EU consumer rules: Book VI of the Code of Economic Law (unfair terms) and distance-contract rules for digital services. The dues process (§8.1) therefore includes a mandatory legal review before any member vote.
+
+**Legal form (Phase 0 decision).** The vehicle shapes governance and dues: a coöperatieve vennootschap (cv / coopérative), a vzw/ASBL (non-profit association), or a foundation (fond / fonds). Decide in Phase 0, before membership rights are promised to anyone.
+
+---
+
+## 7. Anti-patterns (explicit non-goals)
+
+Ads · data sales · pay-to-boost · premium tiers affecting matching · streaks · like counts · infinite scroll · "who liked you" paywalls · read receipts · online status · purchasable invites.
+
+---
+
+## 8. Funding & promises
+
+- **Structure:** co-op / non-profit. Current funding: founding team + donations.
+- **Funding & Promises page, live from day one:** current funding sources, monthly costs, and the written plan for how dues would ever be introduced.
+
+### 8.1 Dues process (committed now; the number is decided later, through this process)
+
+Membership dues are **deferred** until a user base exists. To keep that fair and transparent, the *process* for any future dues decision is committed in advance:
+
+1. **Public financials**, published monthly: costs, donations, runway.
+2. **A dues proposal** can only be made with published rationale and the financials that motivate it, and must include a legal review under Belgian/EU consumer law (Book VI Code of Economic Law; distance-contract rules for digital services).
+3. **Open consultation period** for all members (e.g. 30 days).
+4. **Member vote** with a defined supermajority (e.g. two-thirds).
+5. **Notice period** (e.g. 90 days) before any change takes effect.
+
+**Guarantees, published alongside the process:**
+
+- Dues never unlock, speed up, or influence matching in any way. Every feature is free and equal regardless of payment status.
+- No dues before the first successful vote. A failed vote means no dues without a new proposal and a new vote.
+- Donations are always optional and never gate features or matching.
+
+### 8.2 Governance (Phase 0 decision)
+
+The governance model — member-owned co-op vs. non-profit vs. foundation — must be decided in Phase 0. Critically: **what membership means** (voting on guidelines, electing a board, etc.) must be concrete *before* dues are ever proposed, so that "co-op" is a structure, not a label.
+
+---
+
+## 9. Roadmap
+
+| Phase | Contents |
+|---|---|
+| **Phase 0** | Spec finalised; governance model and Belgian legal form decided; legal review (GDPR/DPIA, DSA, consumer law); language strategy; invite policy; matching-signals design; age-assurance design. |
+| **Phase 1** | Invite-only national beta: daily introductions, donation-funded, Funding & Promises page live. |
+| **Phase 2** | Interest spaces; dues decision process exercised via §8.1 only if/when needed. |
+
+Growth comes from members telling members, never from engagement mechanics.
+
+---
+
+## 10. Success metrics (deliberately not DAU/engagement)
+
+- Survey-reported safety and respect.
+- Graceful-closure rate vs. ghosting.
+- Community gender balance (published).
+- Moderation response time and member satisfaction with moderation.
+- Connections that lead to uninstalls — the platform's most honest success signal.
+
+---
+
+## 11. Open items
+
+1. **Governance model & Belgian legal form** — what membership means concretely (§8.2), and which vehicle: coöperatieve vennootschap (cv/coop), vzw/ASBL, or foundation. Must be decided before dues are ever proposed.
+2. **Dues number** — deliberately deferred; decided via the §8.1 process.
+3. **Language strategy** — Dutch, French, English (Brussels): which languages at launch; guidelines and support in all launch languages from day one.
+4. **Invite supply policy** — how many invites per member, early caps, and how invites are earned.
+5. **Verification & age assurance** — light enough to stay inclusive, strong enough to deter bad actors and enforce 18+; GDPR-compliant vendor handling (no retention of ID documents).
+6. **Matching signals** — the operational definition of "values, intent, pace" (questionnaire? prompts? both?) for daily introductions.
+7. **DPO question** — whether the co-op's core activity qualifies as large-scale processing of special-category data, triggering a mandatory DPO under GDPR Art. 37.
+8. **DSA coordinator status** — confirm Belgium's current DSC and enforcement posture at launch (Belgium was late-designating; letter of formal notice Dec 2024; the Flemish regulator VRM is expected to supervise locally-established services).
