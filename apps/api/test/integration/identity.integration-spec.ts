@@ -459,6 +459,51 @@ describe("Identity flows (integration)", () => {
     expect(sessionCookie(res)).toMatch(/^bb_session=/);
   });
 
+  it("accepts an assertion without user verification (login options say 'preferred')", async () => {
+    // A security key without UV/biometrics must still sign in: the options
+    // we hand the browser say userVerification: "preferred", so the server
+    // must not require the UV flag.
+    const regOptions = await request(app.getHttpServer())
+      .post("/api/auth/passkeys/register/options")
+      .set("Cookie", inviterCookie as string)
+      .expect(200);
+    const credential = buildRegistrationCredential({
+      challenge: regOptions.body.options.challenge as string,
+      origin: WEB_APP_URL,
+      rpId: regOptions.body.options.rp.id as string,
+    });
+    await request(app.getHttpServer())
+      .post("/api/auth/passkeys/register/verify")
+      .set("Cookie", inviterCookie as string)
+      .send({ challengeId: regOptions.body.challengeId, credential: credential.payload })
+      .expect(204);
+
+    const loginOptions = await request(app.getHttpServer())
+      .post("/api/auth/passkeys/login/options")
+      .send({ email: "inviter@example.org" })
+      .expect(200);
+
+    const assertion = buildAuthenticationAssertion({
+      challenge: loginOptions.body.options.challenge as string,
+      origin: WEB_APP_URL,
+      rpId: "localhost",
+      credentialId: credential.credentialId,
+      privateKey: credential.privateKey,
+      userVerified: false,
+    });
+
+    const res = await request(app.getHttpServer())
+      .post("/api/auth/passkeys/login/verify")
+      .send({
+        email: "inviter@example.org",
+        challengeId: loginOptions.body.challengeId,
+        credential: assertion,
+      })
+      .expect(200);
+    expect(res.body).toMatchObject({ email: "inviter@example.org", role: "member" });
+    expect(sessionCookie(res)).toMatch(/^bb_session=/);
+  });
+
   it("fails passkey login generically for unknown emails (no enumeration)", async () => {
     const options = await request(app.getHttpServer())
       .post("/api/auth/passkeys/login/options")

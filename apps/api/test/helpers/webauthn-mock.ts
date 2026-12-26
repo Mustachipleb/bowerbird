@@ -131,6 +131,13 @@ export interface AssertionInput {
   credentialId: string;
   privateKey: KeyObject;
   signCount?: number;
+  /**
+   * User Verified flag in the assertion (default true). Set false to
+   * simulate an authenticator without UV (e.g. a plain security key) —
+   * the server must still accept it, because login options advertise
+   * userVerification: "preferred".
+   */
+  userVerified?: boolean;
 }
 
 /** Build a signed webauthn.get assertion (ES256, DER — what COSE expects). */
@@ -138,7 +145,7 @@ export function buildAuthenticationAssertion(input: AssertionInput): Record<stri
   const rpIdHash = createHash("sha256").update(input.rpId, "utf8").digest();
 
   // Flags: UP (0x01) | UV (0x04); no attested data on assertions.
-  const flags = Uint8Array.from([0x05]);
+  const flags = Uint8Array.from([input.userVerified === false ? 0x01 : 0x05]);
   const count = input.signCount ?? 0;
   const signCount = Uint8Array.from([
     (count >>> 24) & 0xff,

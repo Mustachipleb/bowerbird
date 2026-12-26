@@ -181,6 +181,11 @@ export class PasskeysService {
         expectedChallenge: challenge,
         expectedOrigin: this.expectedOrigin,
         expectedRPID: this.rpID,
+        // Login options advertise userVerification: "preferred" (magic-link
+        // parity: passkeys speed up sign-in, they don't harden it), so a
+        // non-UV authenticator must still verify — the library's default
+        // (true) would contradict the options we sent.
+        requireUserVerification: false,
         credential: {
           id: credential.credentialId,
           publicKey: base64UrlToBytes(credential.publicKey),
