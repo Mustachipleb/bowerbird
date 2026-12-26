@@ -274,7 +274,18 @@ Hetzner Object Storage: photos (S3-compatible, EU)
 1. ~~**UI kit / styling details**~~ — decided at M1: hand-rolled Tailwind
    components, no headless library (approved by the human; see §0 M1 note 3).
 2. **Object storage vs local volume** — Hetzner Object Storage assumed; local volume acceptable for earliest dev.
-3. **Identity verification / age assurance vendor** — Phase 0 decision; integration point is the `auth` module. M1 ships the 18+ attestation checkbox at every entry point; the vendor itself stays open.
+3. ~~**Identity verification / age assurance vendor**~~ — decided by the
+   product owner (2026-12-26): **no third-party age assurance for now.**
+   Current age-verification systems (ID-document checks, face-based age
+   estimation) are considered too susceptible to misuse and security
+   concerns. 18+ enforcement rests on the self-declared attestation shipped
+   in M1 (`ageConfirmed` at every entry point) plus M5 trust & safety
+   (report/block, moderation). This resolves the spec's §11 open item 3 and
+   HANDOFF open question 6; spec §6.1's "18+ with age assurance … publish
+   it" wording still needs an amendment or an explicit re-reading (pending
+   product-owner approval — the spec is not edited without it). Revisit if
+   regulation forces verified assurance before a public launch, or if the
+   product owner revisits the position.
 4. **Email provider** — Brevo vs Mailjet; both EU, decide at M2.
 5. **Donation rails** — Stripe assumed; decide whether donations open at beta launch or later.
 6. **Sentry vs self-hosted GlitchTip** — Sentry EU is less ops; GlitchTip is fully self-hosted.
