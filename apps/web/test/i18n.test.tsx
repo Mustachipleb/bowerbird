@@ -80,8 +80,9 @@ describe("LandingPage (M1)", () => {
     renderLanding();
     expect(await screen.findByText("Je bent ingelogd als duo@bowerbird.test.")).toBeDefined();
     expect(screen.getByText("Naar je account")).toBeDefined();
-    // The intake form stays visible either way — interest is open to all.
-    expect(screen.getByText("Nog geen uitnodiging?")).toBeDefined();
+    // Members are already in the community: the interest form is for
+    // signed-out visitors only.
+    expect(screen.queryByText("Nog geen uitnodiging?")).toBeNull();
   });
 });
 

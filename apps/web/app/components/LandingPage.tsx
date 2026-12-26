@@ -12,7 +12,8 @@ import { LanguageSwitcher } from "~/components/LanguageSwitcher";
  * - signed out: what Bowerbird is, the two doors (invite / member), and the
  *   curated interest form for people without an invite (spec §3.1 — no
  *   queue position is offered or implied);
- * - signed in: a quiet "you're in" state pointing at the account page.
+ * - signed in: a quiet "you're in" state pointing at the account page — the
+ *   interest form disappears too (members are already in the community).
  *
  * No hero metrics, no urgency, no social proof counters — the anti-
  * gamification posture is part of the copy, not just the backend.
@@ -60,11 +61,13 @@ export function LandingPage({ locale }: { locale: Locale }) {
         </section>
       )}
 
-      <section className="flex flex-col gap-4 border-t border-stone-200 pt-8">
-        <h2 className="text-xl font-semibold">{t("landing.interestTitle")}</h2>
-        <p className="leading-relaxed text-stone-600">{t("landing.interestBody")}</p>
-        <IntakeForm locale={locale} />
-      </section>
+      {session === null ? (
+        <section className="flex flex-col gap-4 border-t border-stone-200 pt-8">
+          <h2 className="text-xl font-semibold">{t("landing.interestTitle")}</h2>
+          <p className="leading-relaxed text-stone-600">{t("landing.interestBody")}</p>
+          <IntakeForm locale={locale} />
+        </section>
+      ) : null}
 
       <footer className="border-t border-stone-200 pt-6 pb-2">
         <LanguageSwitcher />
