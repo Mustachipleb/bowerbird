@@ -218,7 +218,11 @@ NestJS 12 — **ESM-only** since v12 (§0.2) — modular by domain. Modules map 
 - **Minimisation:** no precise geolocation (self-declared city only); EXIF stripped; no ad/analytics SDKs; no behavioural profiling for matching (spec §4.2).
 - **Rights by design:** export and delete flows built from the first schema — not bolted on.
 - **Retention:** published schedule; automated retention jobs; archived conversations purged on schedule.
-- **Verification vendors** (later): third-party, processor contract, no document retention; chosen in Phase 0.
+- **Age assurance:** none for now — product decision 2026-12-26 (current
+  systems too susceptible to misuse and security concerns; §9.3). 18+ is
+  enforced by self-declared attestation plus community enforcement. If a
+  vendor is ever adopted: third-party, processor contract, no document
+  retention.
 - **Backups:** nightly `pg_dump` + restic to Hetzner Storage Box; restore tested on a schedule.
 
 ---
