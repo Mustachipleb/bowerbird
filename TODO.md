@@ -1,0 +1,614 @@
+# Bowerbird — Prioritised Build TODO (M2 hardening + M3–M6)
+
+**Goal:** work through this file top-to-bottom. It covers the audit
+follow-ups for the existing M0–M2 code, then the remaining milestones from
+`docs/architecture.md` §8. Complete items in priority order, commit in
+small coherent commits, and keep `README.md` / `docs/architecture.md` in
+sync.
+
+**Read first (in this order):**
+1. `bowerbird-spec.md` (source of truth for *what*; spec wins on conflict)
+2. `HANDOFF.md` (binding product constraints, working agreements)
+3. `docs/architecture.md` (source of truth for *how*; §0 decisions + §8 roadmap)
+4. `AUDIT.md` (findings and evidence for existing defects)
+
+**Non-negotiable rules for every task**
+- Never violate spec §2 / HANDOFF §3: bilateral opt-in only, no public
+  metrics/rankings/completeness scores, no streaks/FOMO/countdowns/"X liked
+  you", declared-only matching, no dark patterns, designed-to-end, no ads/
+  data sales/purchases, no infinite feed.
+- Do **not** add analytics/tracking, third-party personal-data processors,
+  or new external services without human approval (none is available during
+  this run; see “Resolved decisions” below).
+- Every user-facing string must exist in **nl / fr / en** in
+  `apps/web/app/i18n/locales/{nl,fr,en}/common.json`; run
+  `pnpm i18n:check`. Server emails are localized too.
+- Privacy: EU-only processing, no precise geolocation, no PII in logs,
+  EXIF/GPS stripped, secrets hashed at rest, no behavioural/inferred
+  profiling, export/delete hooks from the first schema.
+- Schema changes go through `drizzle-kit generate` and commit the generated
+  migration; never hand-edit migration history. Keep API/web contracts in
+  `packages/contracts` as Zod schemas (no `class-validator`).
+- Domain logic must have tests. Fairness/scheduler code needs deterministic
+  seeded property-style tests. Prefer real-Postgres integration tests for
+  new flows.
+- Run before finishing each task: `pnpm lint`, `pnpm typecheck`, `pnpm test`,
+  `pnpm i18n:check`, `pnpm build`; integration/e2e where relevant:
+  `pnpm --filter @bowerbird/api test:e2e` and
+  `pnpm --filter @bowerbird/api test:integration` (requires Postgres from
+  `deploy/compose.dev.yml`; integration truncates the target DB — test DB
+  only).
+- Do not invent credentials, push to a remote, or commit `.env`/build output.
+- Mark blockers/limitations honestly in docs; do not claim untested features
+  work.
+
+---
+
+## Priority map
+
+- **P0 — Existing M0–M2 defects/hardening** (do these before M3)
+- **P1 — M3 Matching**
+- **P2 — M4 Conversation**
+- **P3 — M5 Trust**
+- **P4 — M6 Launch readiness**
+- **P5 — Human/operator & legal tasks** (do not fake these; prepare docs/placeholders)
+
+---
+
+## Resolved questions & decisions (do not re-ask; implement these)
+
+These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
+§9, spec §11, and ambiguities discovered in the audit. Anything marked
+**[HUMAN]** cannot be completed autonomously and is tracked in P5.
+
+### Stack / platform (already decided, keep)
+- TypeScript strict, pnpm monorepo, NestJS 12 ESM, React Router v8 framework
+  mode in SPA mode, Tailwind v4 + hand-rolled accessible primitives, Zod
+  contracts, Drizzle/PostgreSQL 17, React Query, react-i18next, Jest/Vitest.
+- Add `pg-boss` for durable jobs (M3 daily sets, M4 archive, M5/M6 jobs);
+  `@nestjs/schedule` remains for housekeeping/retention crons. Do not add
+  Redis.
+- Images: local Docker volume default (`STORAGE_DRIVER=local`), S3 driver
+  ready via env (`STORAGE_DRIVER=s3`). Do not force a storage migration.
+
+### Product / open questions
+- **Email provider:** keep generic SMTP (`MAIL_MODE=smtp|memory`); do not
+  integrate a provider SDK. Operator picks Brevo/Mailjet at deploy; document
+  required SMTP secrets in README. **[HUMAN for credentials]**
+- **Donation rails:** do **not** add Stripe/payment processing in this run.
+  M6 ships the Funding & Promises/transparency pages (funding sources,
+  monthly costs, §8.1 dues process and guarantees, donation policy) with no
+  payment gating. Stripe integration + legal/consumer-law review is
+  **[HUMAN]** post-goal. No feature may depend on payment.
+- **Error tracking:** no third-party tracker (Sentry/GlitchTip) in this run.
+  Implement structured pino logs with redaction + request IDs. Any external
+  tracker later requires human approval. **[HUMAN decision later]**
+- **Age/identity verification:** no third-party age assurance or ID vendor.
+  18+ is self-declared attestation at every entry point. For “light identity
+  verification” (spec §3), use mailbox ownership proved by magic link +
+  invite vouching; do not add a public “verified” badge or score. Document
+  this in the trust/safety copy and DPIA inputs. **[No new code vendor]**
+- **Language matching (M3):** add optional spoken-language declarations to
+  the bower (`languages`: subset of `nl|fr|en`, multi-select, optional).
+  Eligibility requires at least one mutually shared language; if a member
+  leaves languages undeclared, fall back to their account locale
+  (`users.locale`) as a single declared language. Never infer from
+  behaviour.
+- **Location/distance band (M3):** national Belgium beta; no precise
+  geolocation or geocoding. Keep free-text coarse city; normalize
+  (trim/case-fold) for a same-city vs elsewhere-in-Belgium explanation band.
+  Do not use city as a hard exclusion in M3 (it is explanation/filter
+  metadata); never expose precise location.
+- **Undeclared declarations rule (M3):** only **positive declared
+  conflicts** exclude; an undeclared/empty preference is unconstrained.
+  Exception: a member with a declared age range only rejects candidates with
+  a known birth year outside it (unknown birth year passes).
+- **Gender/attraction compatibility (M3):** map `woman→women`,
+  `man→men`, `nonbinary→nonbinary_people`; reject only if both sides are
+  declared and either person's gender category is not in the other's
+  non-empty attraction set. `undisclosed` gender or empty attraction is
+  unconstrained (no rejection).
+- **Intent compatibility (M3):** `relationship` only with `relationship`;
+  `friends` only with `friends`; `open_ended` compatible with any declared
+  intent; undeclared unconstrained.
+- **Relationship style (M3 and dealbreakers):** base compatibility:
+  `monogamous` conflicts with `open`/`polyamorous`; `open` and
+  `polyamorous` are compatible; `exploring` is compatible with all;
+  undeclared unconstrained. A declared dealbreaker
+  `relationshipStyle.requirement`: `must_be_same` requires equal declared
+  looking-for styles (undeclared other style passes by the undeclared rule);
+  `compatible_enough` applies the base matrix; `no_preference` no extra
+  constraint. Encode the matrix in one documented pure module + tests.
+- **Other dealbreakers (M3, mutual):**
+  - `children.position`: `want` vs `dont_want` is the only conflict;
+    `unsure` and undeclared do not conflict.
+  - `smoking`: `partner: non_smoker_only` rejects a declared habit of
+    `occasional`/`regular`; `willingToQuit` is not a hard filter (occasional
+    only, per existing contract).
+  - `faith`: `shares_my_faith` rejects a declared, different practice
+    (ignore `undisclosed` as unknown); `open_to_different_faith` and
+    `no_preference` do not reject.
+  - `politics`: `shares_my_views` rejects a declared, different engagement;
+    other values do not reject.
+- **Daily set size / day boundary (M3):** 3–5 people per day; target is 5
+  when enough eligible candidates exist (config `DAILY_SET_SIZE`, default 5,
+  clamp 3..5; if fewer than 3 eligible, show all available — never pad or
+  fake). Calendar day/timezone is `Europe/Brussels`. Generation is
+  idempotent per member/day.
+- **Interest round / closure (M3):** at most one outgoing interest per
+  member per `Europe/Brussels` calendar day, enforced by DB uniqueness.
+  Interest has no “pass” option. A pending interest expires after 7 days
+  (configurable). If a reciprocal yes arrives while pending, create a
+  match; otherwise the sender sees neutral “no match this round” closure
+  after expiry. Recipients are never told about a pending interest, and
+  receiving an interest must never boost exposure/fairness ordering. A
+  match is silent to both until formed; never reveal who declined.
+- **Matching alignment (M3):** declared-only, no compatibility percentage
+  or score exposed. Derive an internal deterministic band from shared
+  values count + shared intent + compatible pace declarations (document
+  exact formula in the matching module); use bands only to bucket/randomize
+  (never rank/order by popularity/engagement). Explanations list concrete
+  shared declarations: shared intent, shared value(s), shared language,
+  same-city/elsewhere band.
+- **Fair exposure (M3):** every eligible member is scheduled into daily
+  sets roughly evenly, under-shown first, new members (no prior exposure)
+  prioritised; seeded deterministic randomization within alignment bands;
+  exposures/interest outcomes never boost a member. Never show a candidate
+  again while unseen eligible candidates exist; exclude self, blocked,
+  already matched, and recently shown/yes candidates per documented window.
+- **Notifications (M4/M6):** opt-in only, default **off** for all event
+  types; user-controlled per event (new match, new message; push added at
+  M6). No “someone liked you”, no re-engagement, no streak/FOMO copy;
+  neutral localized copy; unsubscribe/settings everywhere.
+- **Conversation retention (M4→M5):** archive active conversations after
+  30 days of inactivity (no notification nag); archived conversations are
+  retrievable and restorable; purge archived content after 180 days as part
+  of the published retention schedule (M5). Graceful close is one-tap and
+  neutral (no blame/read receipts/online status).
+- **Moderation/admin access (M5):** admin role from seed script; minimal
+  admin API + simple admin web view gated by role. All moderation actions
+  write to `audit_log`; statements of reason for content decisions;
+  internal complaint/appeal flow; annual transparency metrics page.
+- **Account deletion/export (M5):** export returns all personal data as
+  downloadable JSON (include profile, account metadata, own invites, photo
+  metadata + photo bytes encoded, passkey metadata without secrets, own
+  conversations/messages, own reports). Delete revokes sessions/passkeys,
+  removes photo storage + rows, clears profile, anonymizes email/account
+  (soft-deleted marker) and applies retention rules; document what safety/
+  legal records are retained anonymized. Test storage cleanup.
+- **GDPR/DSA legal items** (statutes/governance, DPO Art. 37 opinion, DPIA
+  legal review, DSA DSC/VRM confirmation, consumer-law review before dues):
+  prepare structured docs/checklists with placeholders; do not fabricate
+  legal sign-off. **[HUMAN]**
+- **Backups (M6):** provide scripts (`pg_dump` + database/photo volume
+  backup using restic-compatible commands) and a documented restore drill;
+  actual bucket/credentials and off-site credentials are **[HUMAN]**.
+- **PWA/service worker privacy (M6):** cache app shell/static assets only;
+  never cache `/api/*`, authenticated HTML/data, or photo bytes in
+  Workbox; network-only for API; message/photo content must not persist in
+  caches.
+
+---
+
+## P0 — Existing defects & hardening (do first)
+
+### [ ] P0-1 — Fix invite budget to cap the banked balance, not lifetime invites (Audit F1)
+- Files: `apps/api/src/invites/balance.ts`, `balance.spec.ts`,
+  `invites.service.ts`, `identity.integration-spec.ts`.
+- Model: monthly accrual adds `perMonth` at each whole-month anniversary,
+  capped at `cap`; each issued invite (use `invites.createdAt` timestamps)
+  draws the bank down at its issuance time. A member issuing regularly
+  keeps receiving 2/month; unused bank caps at 5; paused = 0 available
+  (existing issued codes remain valid). Update pure function input to use
+  issuance timestamps (or equivalent exact simulation) and query them in
+  `InvitesService`.
+- Acceptance: tests prove (a) issuing 2 every month for 12 months always
+  yields 2 available each month; (b) never issuing caps at 5; (c) existing
+  integration assertions updated; (d) no behavioural inputs.
+
+### [ ] P0-2 — Make the error envelope truly global (Audit F2)
+- Files: `apps/api/src/common/error-envelope.filter.ts`, tests, `configure-app.ts`.
+- Catch non-`HttpException` errors too; every non-2xx returns
+  `{ code, message }` with no internals (`internal_error` for 5xx),
+  preserving throw-site envelopes and `fields`. Add tests for a plain
+  `throw new Error`, storage/DB-style failure, and 5xx.
+- Acceptance: contract `errorResponseSchema` safe-parses all API errors;
+  no `statusCode` field leaks.
+
+### [ ] P0-3 — Localise validation errors and the error page (Audit F3)
+- Files: `packages/contracts` schemas/errors, `api/src/common/zod.pipe.ts`,
+  web components using `fieldError`, `SectionCard.tsx`, `root.tsx`, catalogues.
+- Stop rendering raw server English validation strings in nl/fr UI. Return
+  stable machine-readable field error codes/params from the API (keep
+  `message` fallback for logs) and translate them in all three catalogues;
+  unknown errors fall back to a localized generic message. Wire field
+  errors + validation feedback for **DealbreakersSection** and
+  **QuestionnaireSection** too. Localize `root.tsx` ErrorBoundary, add a
+  localized document title/meta description per locale.
+- Acceptance: tests on `/nl` and `/fr` show no raw English/server schema
+  text; every form with a validation failure shows accessible feedback.
+
+### [ ] P0-4 — Photo upload/delete hardening (Audit F4)
+- Lock the owner row or use a transactional/constraint-safe cap check so
+  concurrent uploads cannot exceed 6; test concurrency.
+- Fix delete consistency (artifact + row; no orphan/500 half-state) and
+  return envelope errors. Set private/no-store cache headers on
+  authenticated photo responses. Consistent `payload_too_large` code for
+  both multer and pipeline too-large. Reset file input after failed upload
+  and show localized errors for network/unknown failures too.
+- Acceptance: tests for cap race behavior, delete failure path, headers,
+  error code.
+
+### [ ] P0-5 — Scope/clear frontend query cache per user (Audit F5)
+- Clear user-scoped queries (`profile`, `photos`, `passkeys`,
+  `invite-balance`, and future M3+ keys) on logout/login identity change;
+  extract a shared `RequireSession` guard that distinguishes transport
+  errors from signed-out and doesn't redirect on network failures.
+- Acceptance: test switching sessions in one tab never shows previous
+  member's profile/photos; session error state is handled gracefully.
+
+### [ ] P0-6 — Profile validation/consistency cleanup (Audit F6/F7/low items)
+- Validate merged age range against stored row on partial PUT; add test.
+- Export shared limits/constants from contracts (`MAX_PHOTOS`,
+  questionnaire max, upload size display) and consume in API/web;
+  make structured field clearing consistent (`null` normalizes to `{}`/`[]`
+  or document/implement uniformly).
+- Make partner dealbreaker selects conditional on their parent topic or
+  accept/store partner-only declarations; test no silent drop.
+- Fix non-integer numeric inputs (birth year/age) to surface validation
+  rather than silently clearing; keep `birthYear` max dynamic (not computed
+  once at import); make magic-link email TTL interpolate configured value.
+- Add missing S3 driver unit tests; update architecture/README claims;
+  clean stale TODOs (Home, i18n, pino) and record the OpenAPI/Zod decision.
+- Acceptance: tests added for each; docs match reality.
+
+### [ ] P0-7 — Structured redacted logging (Audit F8)
+- Add `nestjs-pino`/pino with request IDs and redaction; remove recipient
+  emails and all PII/tokens from log messages (MailService, services).
+  Respect `NODE_ENV`/test silence; keep logs useful; no external transport.
+- Acceptance: tests capture logs and assert no email/token; app starts in
+  all modes; docs updated.
+
+### [ ] P0-8 — Committed browser E2E + accessibility gate (Audit F9)
+- Add Playwright (or equivalent committed harness) covering: landing,
+  invite redeem → magic link (Mirror/Mailpit memory or test SMTP) → account,
+  bower six sections save/reload, photo upload + EXIF-stripped bytes check,
+  photo cap, nl/fr/en surfaces; add automated axe checks on key pages.
+  Wire into CI (can reuse Postgres service; do not require external
+  network/credentials; build/serve SPA + API locally). Also add a simple
+  guard in test DB helper refusing obviously non-test DB names.
+- Acceptance: `pnpm test:e2e` (or documented workspace command) passes
+  locally/CI; CI includes it; zero serious/critical axe violations (or
+  documented justified exceptions).
+
+### [ ] P0-9 — Small security/UX hygiene batch
+- Send actual `ageConfirmed` checkbox state in Invite/Intake payloads;
+  add explicit age attestation to admin seed (`--age-confirmed` or
+  documented equivalent) or correct the doc claim; ensure token/cookie
+  code has no regressions.
+- Add `Cache-Control: private, no-store` where appropriate; document magic
+  link GET scanner trade-off and (if feasible without breaking email flow)
+  harden link landing; handle soft-deleted email re-registration without
+  500 (or track clearly for M5 deletion work).
+- Acceptance: tests for payload attestation and soft-delete edge; docs
+  updated.
+
+---
+
+## P1 — M3: Matching
+
+### [ ] P1-1 — Matching contracts + schema/migrations
+- Extend `packages/contracts` with:
+  - optional spoken `languages` (`nl|fr|en` unique non-empty subset) on
+    profile update/response; bower UI + i18n + tests.
+  - introduction/profile public view schemas, daily set response
+    (`date`, `introductions[]` with candidate view + `why[]` explanation
+    keys/params, `outgoingInterestUsed`, closure state), interest request/
+    response (no rejection info), match/closure schemas.
+  - Limits/constants exported from contracts where shared.
+- New Drizzle tables + migration:
+  - `daily_introductions` (viewerUserId, candidateUserId, day,
+    alignmentBand, why jsonb, createdAt; unique(viewer,candidate,day),
+    indexes for viewer/day and candidate exposure counts)
+  - `interests` (fromUserId, toUserId, day, createdAt, expiresAt;
+    unique(fromUserId, day), prevent duplicate pending/yes pairs as
+    appropriate, checks/indices; only yes)
+  - `matches` (ordered pair userLowId/userHighId, createdAt, status;
+    unique pair; indices)
+  - any exposure/fairness ledger needed for deterministic under-shown
+    counting; no public metric columns.
+- Acceptance: migrations apply cleanly from empty DB; contracts tests;
+  existing integration suites pass.
+
+### [ ] P1-2 — Pure deterministic matching domain module
+- Location: `apps/api/src/matching/domain/` (no Nest/DB imports).
+- Implement:
+  - mutual eligibility filter per resolved decisions (gender/attraction,
+    intent, relationship style, mutual age range from birth year, shared
+    language, mutual dealbreakers, exclude self/deleted/already matched/
+    blocked safety hook, no behavioural data).
+  - alignment bands from shared values/intent/pace declarations +
+    explanation generator (no compatibility %/score output).
+  - deterministic seeded RNG (seed from day + member id, stable hash) and
+    fair-exposure scheduler: under-shown first, new prioritised, banded
+    randomisation, weekly/daily scheduling fairness, no engagement/
+    popularity inputs. Export a safety-gate interface (no-op in M3; M5
+    wires blocks).
+- Tests: table-driven eligibility matrix; undeclared rule; determinism;
+  fairness properties (all eligible shown within window when pool permits,
+  under-shown prioritised, new member prioritised, no positive feedback,
+  no repeats while unseen eligible exist); no two interests/day; band
+  randomisation not deterministic top-band-only; explanations truthful.
+- Acceptance: all pure tests pass with no DB.
+
+### [ ] P1-3 — Daily set generation job + API
+- Add pg-boss with Postgres queue/worker setup (`apps/api/src/jobs/` or
+  matching module); schedule daily generation at 04:00 `Europe/Brussels`
+  (idempotent; safe re-run); CLI/script for operators/tests to generate
+  for a date. Config `DAILY_SET_SIZE` default 5 clamp 3–5; if pool < 3
+  show available. Only active, non-deleted users; create profiles lazily
+  only if needed; do not create fake candidates.
+- Endpoints (session-guarded, self-scoped):
+  - `GET /api/me/introductions/today` — daily set + explanations +
+    interest-used + closure/expiry info; generates on-demand if job not
+    run? (decide: safe idempotent fallback so users aren't stranded).
+  - `GET /api/me/introductions/history` (or equivalent) for neutral
+    closures/matches, never exposing who declined.
+  - `POST /api/me/interests` `{ toUserId }` — validate candidate is in
+    today's set, one/day DB-unique, not self/blocked/matched; transaction
+    creates match on reciprocal pending yes, else returns generic
+    accepted; no rejection/identity leakage.
+  - `GET /api/me/matches` and match view; photo access for candidates in
+    current introductions/matches only (owner-only lifted safely).
+- Integrations: full flow A sees B, A yes, B sees A later, B yes →
+  match; single day constraint; expiry closure; no leakage of pending
+  interest via response timing/data; session guards; ownership.
+- Acceptance: integration tests green; job idempotent; no endpoint exposes
+  email or private data; contracts validated client-side.
+
+### [ ] P1-4 — Introductions UI + i18n + accessibility
+- Route `/:lang/introductions` (and account/home CTA); cards for 3–5
+  candidates with profile summary, photos via authenticated endpoint, and
+  “why you're seeing them” bullets (shared intent/value/language/distance
+  band). One “yes” action per day; after use disable with clear neutral
+  copy; closure “no match this round”; matched state links toward M4
+  conversations; no deck/swipe/infinite feed/counts/streaks. Handle empty
+  pool (“nobody new today”) kindly, no FOMO.
+- Add nl/fr/en copy + component tests; accessible headings/labels/alerts.
+- Acceptance: browser/axe checks (or component tests + Playwright) cover
+  daily set, one interest, closure, explanation, match; no raw keys.
+
+### [ ] P1-5 — M3 docs/decision sync
+- Record M3 decisions in `docs/architecture.md` §0 and update README
+  (job setup, new routes, scripts). Document eligibility matrix and
+  fairness properties. Keep OpenAPI/Zod decision accurate.
+- Acceptance: docs match implementation; no overclaims.
+
+---
+
+## P2 — M4: Conversation
+
+### [ ] P2-1 — Conversation schema + contracts
+- Tables: `conversations` (one per match, unique matchId, status
+  active/closed/archived, openedAt, closedAt nullable, archivedAt nullable,
+  lastActivityAt, prompt key/id), `messages` (conversationId, senderId,
+  body, createdAt; no read receipts/online columns), closure/template
+  field (no “who closed” public blame; keep neutral), notifications
+  preferences (per user: matches/messages booleans default false).
+- Contracts: conversation list/detail, send message, close graceful
+  template, archive/restore, notification preferences, shared prompt
+  schema. Message validation/length; closed conversations reject sends.
+- Acceptance: migration + contract tests; no presence/read-receipt fields.
+
+### [ ] P2-2 — Conversation service/API + lifecycle jobs
+- Open conversation automatically when a match forms (idempotent); seed a
+  shared prompt chosen deterministically from shared value/intent with
+  localized template keys (scaffold only, no scoring).
+- Endpoints: list conversations (active/archived), get messages, post
+  message, graceful close (one-tap templated reasons, neutral for both),
+  restore archived. No typing/read/online endpoints.
+- Jobs: archive inactive active conversations after 30 days (cron/pg-boss;
+  no nag notification); purge archived content after retention window
+  (M5 can wire final purge; implement timer/status now).
+- Notifications: opt-in only (default off); email via localized
+  MailService on new match/new message only when enabled; no “liked you”,
+  no re-engagement; tests in MAIL_MODE=memory assert no notifications when
+  off.
+- Acceptance: integration tests (match→conversation→message→close/archive
+  /restore, auth/ownership, closed no-send, opt-in notification behavior).
+
+### [ ] P2-3 — Conversation UI + i18n/accessibility
+- Routes for active/archived conversations, shared prompt header, message
+  list/composer, graceful-close templated ending, restore archived,
+  notification preference controls in account settings.
+- Polling/SSE only (no websockets needed); no read receipts/online/
+  typing indicators; no infinite re-engagement; dormant archive gently
+  explained; i18n catalogs + component tests.
+- Acceptance: tests cover send/close/archive/settings, no banned UI
+  affordances, i18n parity/axe.
+
+### [ ] P2-4 — M4 docs sync
+- Update architecture §0 M4 + README routes/preferences; document
+  retention windows and notification policy.
+
+---
+
+## P3 — M5: Trust
+
+### [ ] P3-1 — Report/block schema + contracts
+- Tables: `blocks` (blockerId, blockedId, createdAt; unique pair),
+  `reports` (reporterId, targetUserId/targetType/targetId, reason enum/
+  category, details, status, createdAt, reviewedAt, resolution/action,
+  statementOfReason, appeal fields; no public counts), moderation
+  actions/records (append to `audit_log`; statements of reason),
+  complaints/appeals, user moderation status (`suspended_at`/`banned_at`
+  or equivalent), retention/export request tracking if needed.
+- Contracts for report/block, moderation queue/actions, statements of
+  reason, complaint/appeal, transparency metrics, export/delete.
+- Wire blocks/safety status into M3 eligibility/day-set/matching and M4
+  messaging (blocked pairs cannot be introduced/message; block hides
+  gracefully without exposing blocker to blocked where possible; existing
+  conversation closes neutrally/archives).
+- Acceptance: contracts/migrations/tests; blocked users excluded from
+  eligibility and cannot send.
+
+### [ ] P3-2 — Report/block API + member UI everywhere
+- Endpoints for block/unblock, report (notice-and-action), list own
+  reports? (no public metrics; only own status); block/report available on
+  introductions/profile, conversations/messages, and photos. Validate
+  reasons; rate-limit; audit.
+- UI controls localized nl/fr/en on introduction cards, conversation
+  view/messages, and account/trust settings; confirmations accessible;
+  blocking never reveals reporter identity in ways that violate safety
+  (document model). Tests.
+- Acceptance: integration + component tests; blocked pair cannot
+  match/message; reports enter queue.
+
+### [ ] P3-3 — Moderation admin queue + DSA machinery
+- Admin role endpoints (session + role guard): list reports/queue, review,
+  dismiss/warn/suspend/ban users, pause an inviter’s budget (spec §3.1
+  serious abuse), record statement of reason, handle appeals/complaints
+  (internal complaint-handling). Every action writes append-only
+  `audit_log` (actor, target, action, payload, timestamp). Ban/suspend
+  revokes sessions or blocks session validation; no public moderation
+  metrics/badges.
+- Minimal admin web view gated by role (reports queue + actions), or
+  documented API + tiny UI; must be accessible and localized (admin copy
+  may be nl/fr/en too).
+- DSA: notice-and-action endpoint/form, statements-of-reason storage and
+  user access, single point of contact page/endpoint, transparency report
+  data aggregation (moderation volume/response times/outcomes;
+  gender-balance metric per spec §5 published via transparency page).
+- Acceptance: admin authorization tests (member 403), audit entries,
+  appeal flow, no public ranking/leakage; tests.
+
+### [ ] P3-4 — Export/delete rights + retention jobs
+- Implement data export (JSON download; include personal data listed in
+  resolved decisions, photo bytes encoded, no other users’ private data);
+  authenticated, rate-limited, test.
+- Implement account deletion: revoke sessions/passkeys, delete photo
+  artifacts + rows, clear special-category profile data, anonymize account
+  and docs what safety/audit records remain; handle storage cleanup errors
+  safely; test re-registration with same email no longer 500.
+- Retention jobs in housekeeping: purge expired sessions/magic links
+  (existing), archived conversations past retention, intake retention per
+  published schedule (choose/document e.g. 12 months), report/audit
+  retention documented; write `docs/retention.md` schedule.
+- Acceptance: integration tests export completeness, deletion cleanup
+  including files, retention job unit/integration; no PII/secret leakage.
+
+### [ ] P3-5 — M5 docs sync + trust copy
+- Update architecture §0 M5, README; trust/safety light-verification copy
+  (mailbox + vouching, no badge); DSA statements/complaint documentation;
+  transparency metrics documented.
+
+---
+
+## P4 — M6: Launch readiness
+
+### [ ] P4-1 — Installable PWA (privacy-safe)
+- Add `vite-plugin-pwa`/Workbox config: manifest (name, icons generated/
+  committed, theme, start_url respecting locale redirect, display
+  standalone), service worker precaches app shell/static assets only;
+  **network-only for `/api/*` and no caching of authenticated data/photos**;
+  update prompts respectful (no nagging); installable mobile-first.
+- Add tests/build verification and docs; ensure existing SPA routes work
+  offline-shell/no stale data. Update Caddy/nginx cache rules if needed.
+- Acceptance: build emits manifest/SW; tests assert API not cached;
+  Lighthouse/PWA sanity or documented checks; no privacy leaks.
+
+### [ ] P4-2 — Opt-in Web Push (VAPID)
+- Backend: subscription table/contracts (endpoint, keys, userId, createdAt,
+  opt-in event prefs), VAPID env config (fail-safe if unset; no external
+  service), `web-push` sending only user-enabled events (new match/new
+  message), unsubscribe/cleanup, no “liked you”/engagement payloads,
+  minimal/no message content (avoid sensitive lock-screen data by default;
+  decide neutral payload), localization nl/fr/en.
+- Web: service worker push/notificationclick handlers, permission request
+  only after explicit action + settings, unsubscribe, tests/mocks; iOS
+  installation note in copy/docs.
+- Acceptance: tests for opt-in/out and payload policy; no push when
+  disabled; docs for VAPID key generation/secrets (operator supplies).
+
+### [ ] P4-3 — Funding & Promises, transparency, safety pages (nl/fr/en)
+- Public pages: Funding & Promises live from day one per spec §8: current
+  funding sources, monthly costs, runway/plan, written §8.1 dues process
+  with guarantees, donations optional/never gate features (no payment
+  integration in this run), transparency page (published gender balance
+  metric per spec §5, moderation volumes/response times/outcomes data from
+  admin aggregation, DSA contact), safety resources + community guidelines
+  pages in all three languages (honest co-creation status; don't fabricate
+  member co-creation), links from landing/footer.
+- Ensure no hardcoded strings; i18n parity; accessible; no dark patterns.
+- Acceptance: routes render nl/fr/en with tests/axe; content matches spec;
+  no fake metrics/legal claims.
+
+### [ ] P4-4 — DPIA inputs, Article 30 record, legal/ ops docs
+- Create `docs/dpia.md` (processing activities, special-category data,
+  lawful bases contract/consent, minimisation, retention, EU hosting,
+  processors/email/storage, risks and mitigations, DPIA conclusion
+  placeholder for legal review), `docs/records-of-processing.md` (Art. 30),
+  and `docs/launch-checklist.md` covering DPO question, DSA DSC/VRM
+  confirmation, statutes governance, consumer-law review before dues,
+  retention schedule, breach/72h workflow, data-subject-rights runbook,
+  single point of contact.
+- Mark legal sign-offs as **[HUMAN]**; do not assert compliance sign-off.
+- Acceptance: docs complete enough for legal review; linked from README.
+
+### [ ] P4-5 — Backups + restore drill
+- Add `deploy/backup/` scripts (pg_dump + database/photos volume backup,
+  documented restic-compatible off-site usage, env placeholders), scheduled
+  cron/systemd example and README instructions. Add a local restore drill
+  script/doc and run/test a restore against a throwaway local Postgres +
+  photo volume; verify app reads restored data; document RPO/RTO and
+  operator secret setup **[HUMAN]**.
+- Acceptance: restore drill documented and reproducible locally; script
+  fails loudly on errors; no credentials committed.
+
+### [ ] P4-6 — Final hardening & launch readiness checks
+- Security pass: Caddy CSP + headers review, cookie flags, rate limits,
+  photo cache headers, dependency audit (`pnpm audit` triage), ensure no
+  analytics/tracking/no external processors, secrets in `.env.example` docs.
+- Accessibility pass: axe on key pages (landing, invite/join, bower,
+  introductions, conversations, trust/report, funding/safety), fix
+  violations; WCAG 2.2 AA checklist.
+- Run full CI-equivalent locally including integration + browser E2E; update
+  README milestone status, architecture §0 M6, and any changed decisions.
+- Acceptance: all gates green; docs honest; ready for operator deployment.
+
+---
+
+## P5 — Human/operator & legal checklist (do not fabricate; prepare docs only)
+
+- [ ] **[HUMAN]** Legal entity vzw/ASBL statutes, governance/member rights,
+      banking, member-vote conversion clause (spec §6.1/§8.2).
+- [ ] **[HUMAN]** Legal review/DPO opinion (Art. 37), DPIA sign-off,
+      consumer-law review before any dues (spec §6.1/§8.1); review our
+      `docs/dpia.md` + `docs/records-of-processing.md`.
+- [ ] **[HUMAN]** Confirm Belgian DSA Digital Services Coordinator / VRM
+      posture at launch; publish single point of contact.
+- [ ] **[HUMAN]** GitHub org/repo, ghcr package ownership, VPS/domain/DNS,
+      deploy SSH keys and secrets; SMTP provider/domain/credentials;
+      optional backup storage credentials/restic key.
+- [ ] **[HUMAN]** Decide/approve any future third-party services
+      (Sentry/GlitchTip, Stripe donations, email provider, age/ID vendor);
+      no code depends on them now.
+- [ ] **[HUMAN]** Dues amount and any future §8.1 proposal/vote/notice;
+      donation rails/legal if/when enabled; keep no feature gating.
+
+---
+
+## Definition of done for the whole run
+
+- Every P0–P4 checkbox completed (or honestly left open with a documented
+  reason if blocked by human/legal/external credentials; never fake).
+- Migrations committed; contracts/web/API consistent; no raw i18n keys or
+  hardcoded user-facing strings; nl/fr/en parity green.
+- Unit + integration + committed browser/axe tests green in CI; lint,
+  typecheck, build green.
+- Spec hard constraints respected with tests where practical (no metrics,
+  no urgency/dark patterns, declared-only matching, EXIF stripping, privacy,
+  export/delete).
+- Documentation (`README.md`, `docs/architecture.md` §0 and roadmap,
+  `docs/retention.md`, `docs/dpia.md`, `docs/records-of-processing.md`,
+  `docs/launch-checklist.md`) accurately describes the implementation.
