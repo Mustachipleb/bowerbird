@@ -56,6 +56,21 @@ export const envSchema = z
     INVITE_TTL_DAYS: z.coerce.number().int().positive().default(30),
     INVITES_PER_MONTH: z.coerce.number().int().positive().default(2),
     INVITE_CAP: z.coerce.number().int().positive().default(5),
+
+    // --- Photo storage (M2) ------------------------------------------------------
+    /** "local" = a directory on a mounted volume (M2 default, product decision
+     *  2026-12-26); "s3" = S3-compatible object storage (Hetzner). Switching
+     *  drivers is an env change only — see docs/architecture.md §9.2. */
+    STORAGE_DRIVER: z.enum(["local", "s3"]).default("local"),
+    /** Root directory for the local driver (Docker volume in the stack). */
+    STORAGE_LOCAL_DIR: z.string().min(1).default("/data/photos"),
+    // S3 driver settings — required when STORAGE_DRIVER=s3 (checked below).
+    S3_BUCKET: optionalText,
+    S3_REGION: optionalText,
+    /** S3-compatible endpoint (e.g. Hetzner Object Storage); unset = AWS. */
+    S3_ENDPOINT: optionalText,
+    S3_ACCESS_KEY_ID: optionalText,
+    S3_SECRET_ACCESS_KEY: optionalText,
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === "production" && env.DATABASE_URL === undefined) {
@@ -71,6 +86,21 @@ export const envSchema = z
         path: ["MAIL_MODE"],
         message: "MAIL_MODE=memory is only allowed outside production",
       });
+    }
+    if (env.STORAGE_DRIVER === "s3") {
+      for (const [field, value] of [
+        ["S3_BUCKET", env.S3_BUCKET],
+        ["S3_ACCESS_KEY_ID", env.S3_ACCESS_KEY_ID],
+        ["S3_SECRET_ACCESS_KEY", env.S3_SECRET_ACCESS_KEY],
+      ] as const) {
+        if (value === undefined) {
+          ctx.addIssue({
+            code: "custom",
+            path: [field],
+            message: `${field} is required when STORAGE_DRIVER=s3`,
+          });
+        }
+      }
     }
   });
 

@@ -67,3 +67,42 @@ describe("loadEnv (M1 additions)", () => {
     }
   });
 });
+
+describe("loadEnv (M2 photo storage)", () => {
+  it("defaults to the local driver on a mounted-volume path", () => {
+    const env = loadEnv(baseEnv());
+    expect(env.STORAGE_DRIVER).toBe("local");
+    expect(env.STORAGE_LOCAL_DIR).toBe("/data/photos");
+  });
+
+  it("requires the S3 settings when STORAGE_DRIVER=s3", () => {
+    expect(() => loadEnv(baseEnv({ STORAGE_DRIVER: "s3" }))).toThrow(/S3_BUCKET/);
+    expect(() => loadEnv(baseEnv({ STORAGE_DRIVER: "s3", S3_BUCKET: "bowerbird-photos" }))).toThrow(
+      /S3_ACCESS_KEY_ID/,
+    );
+    const env = loadEnv(
+      baseEnv({
+        STORAGE_DRIVER: "s3",
+        S3_BUCKET: "bowerbird-photos",
+        S3_ACCESS_KEY_ID: "key",
+        S3_SECRET_ACCESS_KEY: "secret",
+        S3_ENDPOINT: "https://fsn1.your-objectstorage.com",
+      }),
+    );
+    expect(env.STORAGE_DRIVER).toBe("s3");
+    expect(env.S3_BUCKET).toBe("bowerbird-photos");
+  });
+
+  it("treats empty S3 strings as unset (compose passes empties through)", () => {
+    expect(() =>
+      loadEnv(
+        baseEnv({
+          STORAGE_DRIVER: "s3",
+          S3_BUCKET: "",
+          S3_ACCESS_KEY_ID: "k",
+          S3_SECRET_ACCESS_KEY: "s",
+        }),
+      ),
+    ).toThrow(/S3_BUCKET/);
+  });
+});
