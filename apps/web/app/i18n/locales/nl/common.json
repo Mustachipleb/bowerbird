@@ -1,0 +1,12 @@
+{
+  "smoke": {
+    "title": "Bowerbird wordt gebouwd",
+    "body": "Dit is de M0-fundering: een werkend monorepo-skelet, nog zonder productfuncties. De uitnodiging-only bèta volgt in M1.",
+    "languageLabel": "Kies je taal"
+  },
+  "notFound": {
+    "title": "Pagina niet gevonden",
+    "body": "Deze pagina bestaat (nog) niet.",
+    "home": "Naar de startpagina"
+  }
+}

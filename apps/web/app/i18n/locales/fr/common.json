@@ -1,0 +1,12 @@
+{
+  "smoke": {
+    "title": "Bowerbird est en cours de construction",
+    "body": "Ceci est le socle M0 : un squelette de monorepo fonctionnel, encore sans fonctionnalités produit. La bêta sur invitation suivra en M1.",
+    "languageLabel": "Choisissez votre langue"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "body": "Cette page n'existe pas (encore).",
+    "home": "Aller à la page d'accueil"
+  }
+}
