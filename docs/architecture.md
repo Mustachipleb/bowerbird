@@ -6,7 +6,9 @@
 
 ---
 
-## 0. M0 build notes (2026-12-26)
+## 0. Build notes
+
+### M0 (2026-12-26)
 
 Decisions made while building M0 that refine this document:
 
@@ -36,6 +38,77 @@ Decisions made while building M0 that refine this document:
 8. **Zod validation**: Nest's built-in `ValidationPipe` requires
    class-validator, which this project deliberately does not use. M1 adds a
    Zod validation pipe per §4 conventions; M0 has no DTOs to validate.
+
+### M1 (2026-12-26)
+
+Decisions made while building M1 (identity) that refine this document:
+
+1. **Account creation happens at magic-link consumption** (approved by the
+   human during M1): invite redemption issues a single-use magic link, and
+   the account is created when that link is consumed — bound to the inviter
+   (a vouching record for trust & safety only, never shown publicly). The
+   word "vouchers" in the §8 milestone line refers to the genesis codes the
+   admin seed script can issue; the spec never uses the word.
+2. **Passkeys are an optional add-on** (approved by the human during M1):
+   magic link stays primary; passkey registration happens after account
+   creation. SimpleWebAuthn with `attestationType: none`; the challenge
+   store is in-memory with a TTL — fine for the single-instance beta,
+   revisit when the API scales out.
+3. **UI kit decided (open question #1, approved by the human during M1):**
+   hand-rolled Tailwind components (`Button`/`Field` primitives) — no
+   headless library. The M1 surface is small and the WCAG 2.2 AA wiring
+   (`aria-invalid`, `aria-describedby`, `role=alert`) is explicit.
+4. **Sessions**: opaque 256-bit tokens, SHA-256 hash at rest, delivered as
+   an httpOnly `SameSite=Lax` cookie; a nightly housekeeping cron purges
+   expired sessions and dead magic links.
+5. **Magic-link hygiene**: tokens hashed at rest, 15-minute TTL, single use
+   (transactional consumption with `FOR UPDATE` locks); every failure mode
+   (expired, used, malformed) lands on one generic error page — no
+   enumeration, and login-link requests are silent for unknown addresses.
+6. **Invite budget is a pure function** (spec §3.1):
+   `available = min(cap, perMonth × whole months elapsed) − issued`,
+   `paused → 0`. No behavioural input exists by construction, so the budget
+   cannot be gamified. Codes: 16 chars from an alphabet excluding `I/L/O/U`,
+   30-day validity, single use, shown once, never listed publicly.
+7. **Validation**: per-route `ZodPipe` (§0 item 8 above, now realised) —
+   no class-validator anywhere in the repo.
+8. **Origin allow-list middleware**: CSRF defence-in-depth on top of the
+   `SameSite=Lax` session cookie.
+9. **Privacy posture baked into the schema**: secrets at rest are hashes;
+   `users.deleted_at` marks GDPR erasure without breaking history;
+   `intake_requests` structurally cannot carry a queue position (spec
+   §3.1); `audit_log` records admin actions; no behavioural/metrics columns
+   anywhere (spec §2.2).
+10. **Email**: `MAIL_MODE=smtp|memory` (memory is refused in production at
+    startup); localized nl/fr/en signup/login templates with no urgency
+    bait (spec §2.3).
+11. **Web app conventions**: TanStack Query with a single `["session"]`
+    query (a clean 401 means `null` = signed out, so views branch on data
+    instead of catching errors); relative `/api` paths — same-origin via
+    Caddy in production and the Vite dev proxy in development; no emails
+    in URLs; the check-email page is deliberately content-free.
+12. **WebAuthn L4 surface**: `attestationObject`/`clientDataJSON` are
+    read-only properties (the old getter methods were removed from the
+    spec); the web code follows the current spec and guards against
+    legacy-only implementations.
+13. **Env hygiene**: empty optional strings normalize to `undefined`
+    (compose passes unset variables through as `""`, which would otherwise
+    mean empty SMTP auth and an empty WebAuthn rp id); production requires
+    `DATABASE_URL` and `MAIL_MODE=smtp` — startup fails fast with a
+    readable report otherwise.
+14. **Test infrastructure**: `@nestjs/throttler` (CJS) `require()`s the
+    ESM-only `@nestjs/common`/`core`, so both are pre-evaluated in a Jest
+    `setupFiles` preload before the test graph is walked; `@nestjs/config`
+    v12 validates env at *import* time, so test env is set via `setupFiles`
+    too (`beforeAll` is too late). The integration suite runs against real
+    Postgres (CI service container or `compose.dev.yml`), applies
+    migrations and truncates — dev/test databases only.
+15. **TypeScript stays at ~5.9** (M0 note 3): `@typescript-eslint` still
+    does not support TS ≥ 6; revisit when it does.
+16. **Age assurance (open question #3)**: M1 ships the 18+ attestation
+    checkbox at every entry point (invite redemption, intake, admin seed);
+    the vendor decision stays open — the integration hook is the
+    `ageConfirmed` field plus the auth module.
 
 ---
 
@@ -198,9 +271,10 @@ Hetzner Object Storage: photos (S3-compatible, EU)
 
 ## 9. Open build decisions
 
-1. **UI kit / styling details** — Tailwind + headless components assumed; specific component library at scaffold time.
+1. ~~**UI kit / styling details**~~ — decided at M1: hand-rolled Tailwind
+   components, no headless library (approved by the human; see §0 M1 note 3).
 2. **Object storage vs local volume** — Hetzner Object Storage assumed; local volume acceptable for earliest dev.
-3. **Identity verification / age assurance vendor** — Phase 0 decision; integration point is the `auth` module.
+3. **Identity verification / age assurance vendor** — Phase 0 decision; integration point is the `auth` module. M1 ships the 18+ attestation checkbox at every entry point; the vendor itself stays open.
 4. **Email provider** — Brevo vs Mailjet; both EU, decide at M2.
 5. **Donation rails** — Stripe assumed; decide whether donations open at beta launch or later.
 6. **Sentry vs self-hosted GlitchTip** — Sentry EU is less ops; GlitchTip is fully self-hosted.

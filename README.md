@@ -5,8 +5,9 @@ Belgium: invite-only national beta, 18+, Dutch/French/English, co-op/non-profit
 (vzw/ASBL) funded and donation-funded. Courtship as care, not extraction — the
 platform is deliberately designed to be _finished with_.
 
-This repository is currently at **M0 — Foundations**: a deployable, tested
-monorepo skeleton with zero product features (see the roadmap below).
+This repository is currently at **M1 — Identity**: magic-link + passkey
+auth, invite-only onboarding (schema baseline, sessions, invite budgets,
+curated intake) and an admin seed — on top of the M0 monorepo skeleton.
 
 ## Documentation
 
@@ -37,15 +38,40 @@ nix develop                 # or: corepack enable (needs Node 24 + pnpm 12)
 pnpm install
 pnpm build                  # contracts first, then the apps
 
+# Local services — required from M1 on: Postgres 17 + Mailpit (SMTP capture).
+docker compose -f deploy/compose.dev.yml up -d
+
+# Apply migrations, then seed the first admin (magic-link sign-in only):
+pnpm --filter @bowerbird/api db:migrate
+pnpm --filter @bowerbird/api db:seed -- --email ops@example.org --genesis 5
+
 # Terminal 1 — API: http://localhost:3000, Swagger UI at /api/docs
 pnpm dev:api
 
-# Terminal 2 — web: http://localhost:5173 (smoke page at /nl /fr /en)
+# Terminal 2 — web: http://localhost:5173 (landing page at /nl /fr /en;
+# the dev server proxies /api to the API so the session cookie is same-origin)
 pnpm dev:web
-
-# Local services (Postgres 17 + Mailpit) — the apps use them from M1 on
-docker compose -f deploy/compose.dev.yml up -d
 ```
+
+## Testing the identity flow locally
+
+1. **Sign in as the seeded admin**: request a magic link on
+   `http://localhost:5173/nl/join` with `ops@example.org`; open the link
+   from Mailpit (<http://localhost:8025>) — the account page appears.
+2. **Create an invite**: the account page shows the invite budget (spec
+   §3.1: 2/month banked to 5) and issues a single-use 16-char code, shown
+   once with a 30-day expiry.
+3. **Redeem it**: `/nl/invite` with that code + a second email address +
+   the 18+ attestation → magic link in Mailpit → consuming it creates the
+   account, bound to the inviter.
+4. **Passkeys** (optional add-on): add one from the account page with any
+   platform authenticator (Touch ID / Windows Hello / phone). Headless and
+   CI never need a real authenticator: the API integration suite verifies
+   the full register/login ceremonies with synthetic ES256 credentials
+   (`apps/api/test/helpers/webauthn-mock.ts`).
+
+Magic links are single-use with a 15-minute TTL; every failure mode lands
+on the same generic error page (no account enumeration by design).
 
 ## Quality gates
 
@@ -55,12 +81,18 @@ pnpm format / pnpm format:check            # Prettier
 pnpm typecheck                             # tsc (workspace-wide)
 pnpm test                                  # Vitest (contracts, web) + Jest (API)
 pnpm --filter @bowerbird/api test:e2e      # API e2e (routing + OpenAPI)
+pnpm --filter @bowerbird/api test:integration  # identity flows vs real Postgres
 pnpm i18n:check                            # nl/fr/en key parity — CI gate
 pnpm build                                 # production builds
 ```
 
-CI (`.github/workflows/ci.yml`) runs all of the above on pull requests, plus a
-Docker build smoke for both images.
+The integration suite applies migrations and **truncates** whatever
+`DATABASE_URL` points at — dev/test databases only (CI runs it against a
+throwaway Postgres service container).
+
+CI (`.github/workflows/ci.yml`) runs all of the above on pull requests —
+including the integration suite against a throwaway Postgres service
+container — plus a Docker build smoke for both images.
 
 ## Docker & production stack
 
@@ -93,13 +125,18 @@ needs these **GitHub repository secrets**:
 On the server:
 
 - `deploy/.env` (mode `600`) created from `deploy/.env.example` — operator-managed,
-  never overwritten by CI.
+  never overwritten by CI. From M1 on the API needs real values there:
+  `DATABASE_URL`, `WEB_APP_URL`, `SMTP_HOST`, `SMTP_FROM` (the rest have
+  documented defaults); `compose.yml` fails fast with a readable message
+  when a required one is missing.
 - For **private** ghcr packages, a registry read login on the server
   (`docker login ghcr.io` with a token) before the first `docker compose pull`.
 
 The deploy job runs in the `production` GitHub Environment — attach protection
-rules there if you want manual approval. The migration step is an explicit
-placeholder that succeeds until M1 adds a schema.
+rules there if you want manual approval. Deploy order: pull images → run
+migrations as a one-shot job (`docker compose run --rm api node
+apps/api/dist/db/migrate.js`, before any new code starts) → `up -d`. A
+failed migration fails the deploy and the previous version keeps running.
 
 ## Repository layout
 
@@ -115,11 +152,10 @@ flake.nix       Nix dev shell (Node 24 + pnpm 12)
 
 ## Roadmap
 
-**M0 Foundations (this milestone)** → M1 Identity (schema, magic-link +
-passkey auth, invites) → M2 Bower (profiles, questionnaire) → M3 Matching
-(declared-only, fair exposure) → M4 Conversation → M5 Trust (moderation, DSA
-records, export/delete) → M6 Launch readiness. Details in
-[`docs/architecture.md`](./docs/architecture.md) §8.
+**M0 Foundations + M1 Identity (done)** → M2 Bower (profiles, questionnaire)
+→ M3 Matching (declared-only, fair exposure) → M4 Conversation → M5 Trust
+(moderation, DSA records, export/delete) → M6 Launch readiness. Details in
+[`docs/architecture.md`](./docs/architecture.md) §8; M1 build decisions in §0.
 
 ## Privacy & principles (short version)
 
