@@ -1,8 +1,41 @@
 # Bowerbird — Architecture & Build Plan
 
-**Version:** 0.1 (draft for discussion)
+**Version:** 0.2 (M0 build notes recorded)
 **Date:** 2026-12-26
 **Status:** Build planning. Product requirements live in [`../bowerbird-spec.md`](../bowerbird-spec.md).
+
+---
+
+## 0. M0 build notes (2026-12-26)
+
+Decisions made while building M0 that refine this document:
+
+1. **React Router v8** (not v7): v7 piloted framework mode; v8 is the current
+   line (ESM-only, Node 22+, Vite 7+, React 19). Upgrading v7→v8 is declared
+   non-breaking. Approved by the human during M0.
+2. **NestJS 12 is ESM-only** (all `@nestjs/*` packages ship `type: module`).
+   The API is therefore ESM, and — for consistency — `packages/contracts` is
+   ESM too. Jest runs in ESM mode (`--experimental-vm-modules` + ts-jest
+   `useESM`); the decided Jest/Vitest split is unchanged.
+3. **TypeScript pinned to ~5.9**: `@typescript-eslint` supports `<6.1`; TS 7
+   (npm latest) is not supported by the lint tooling yet. Revisit at M1.
+4. **pnpm 12** via a Nix flake dev shell (`flake.nix`, toolchain pinned by
+   `flake.lock`) and corepack in Docker/CI. Build scripts are gated by
+   `allowBuilds`: only `esbuild` may run them; `@scarf/scarf` (swagger-ui-dist
+   install-time analytics shim) and `@parcel/watcher` are explicitly denied —
+   Bowerbird ships no telemetry, and jest does not need the native watcher.
+5. **i18n: react-i18next** with bundled nl/fr/en catalogues (approved by the
+   human during M0). Key-parity script: `apps/web/scripts/check-i18n-parity.mjs`
+   (`pnpm i18n:check`, wired into CI).
+6. **Styling: Tailwind CSS v4** via `@tailwindcss/vite` (approved by the human
+   during M0), modular components. The headless component-library pick stays
+   open for M1 (hand-off open question #2).
+7. **Web runtime image** is `nginxinc/nginx-unprivileged:alpine` serving the
+   static SPA build (non-root, SPA fallback, immutable hashed assets). Caddy
+   remains the only TLS-terminating edge and proxies `/api/*` to NestJS.
+8. **Zod validation**: Nest's built-in `ValidationPipe` requires
+   class-validator, which this project deliberately does not use. M1 adds a
+   Zod validation pipe per §4 conventions; M0 has no DTOs to validate.
 
 ---
 
@@ -10,14 +43,15 @@
 
 | Area | Decision |
 |---|---|
-| Language | TypeScript everywhere, strict mode |
-| Frontend | **React Router v7 (framework mode)** + Vite, SPA mode, mobile-first |
+| Language | TypeScript everywhere, strict mode (pinned ~5.9 — see §0.3) |
+| Frontend | **React Router v8 (framework mode)** + Vite, SPA mode, mobile-first |
 | Backend | **NestJS** (REST + OpenAPI), modular by domain |
 | Database | **PostgreSQL 17** + Drizzle ORM + drizzle-kit migrations |
 | Jobs | pg-boss (Postgres-backed) + `@nestjs/schedule` |
 | Auth | Session cookies; email magic link + passkeys (SimpleWebAuthn); no passwords, no OAuth initially |
 | Realtime | Polling/SSE first; NestJS WebSocket gateway only if needed |
-| i18n | nl / fr / en from day one, `/nl` `/fr` `/en` route prefixes |
+| i18n | nl / fr / en from day one, `/nl` `/fr` `/en` route prefixes; react-i18next with bundled catalogues (§0.5) |
+| Styling | Tailwind CSS v4 via `@tailwindcss/vite`, modular components (§0.6) |
 | Delivery | Installable **PWA** (vite-plugin-pwa / Workbox); Capacitor wrap later if app stores are wanted |
 | Hosting | Self-hosted EU VPS (Hetzner or Scaleway), Docker Compose + Caddy |
 | Registry | GitHub Actions → `ghcr.io` → VPS pulls immutable image tags |
@@ -27,7 +61,8 @@
 | Donations | Stripe Checkout + webhook (no gating of features) |
 | Observability | Sentry EU region (or self-hosted GlitchTip), Uptime Kuma, pino structured logs with redaction |
 | Analytics | None by default; optionally self-hosted Umami. No engagement dashboards |
-| Tests | Jest (API), Vitest (web), Playwright (E2E) |
+| Tests | Jest (API, ESM mode — §0.2), Vitest (web), Playwright (E2E) |
+| Monorepo tooling | pnpm 12 (Nix dev shell + corepack), `allowBuilds` gating (§0.4) |
 
 ---
 
@@ -46,12 +81,16 @@ bowerbird/
 ├── deploy/
 │   ├── compose.yml           # production stack
 │   ├── compose.dev.yml       # local Postgres + Mailpit
-│   ├── Caddyfile
-│   └── backup/               # pg_dump + restic scripts
+│   ├── Caddyfile             # TLS edge: /api/* → api, /* → web
+│   ├── nginx.conf            # static SPA server inside the web image
+│   ├── .env.example
+│   └── backup/               # pg_dump + restic scripts (M6)
 ├── docs/
 │   └── architecture.md
 ├── .github/workflows/        # ci.yml, release.yml, deploy.yml
 ├── bowerbird-spec.md
+├── HANDOFF.md
+├── flake.nix                 # nix dev shell: Node 24 + pnpm 12
 ├── package.json
 └── pnpm-workspace.yaml
 ```
@@ -60,11 +99,11 @@ bowerbird/
 
 ## 3. Frontend (`apps/web`)
 
-- **React Router v7 framework mode**, Vite, TypeScript strict.
-- **SPA mode** (`ssr: false`) for the authenticated app: no Node server needed in production, Caddy serves the built assets. Framework features (routes config, loaders/actions, code splitting) remain; public pages (landing, guidelines, Funding & Promises) can be prerendered. SSR can be enabled later if ever needed.
-- **PWA:** `vite-plugin-pwa` + Workbox; installable, mobile-first layout; Web Push via VAPID (note: iOS requires installation to receive push).
-- **i18n:** `/nl` `/fr` `/en` URL prefixes, language negotiation, translated emails server-side too. Message catalogues live in-repo; CI checks key parity across the three languages.
-- **Styling:** Tailwind CSS with accessible headless components; target WCAG 2.2 AA. UI kit/shape decided at scaffold time.
+- **React Router v8 framework mode**, Vite, TypeScript strict (§0.1).
+- **SPA mode** (`ssr: false`) for the authenticated app: no Node server needed in production, the web image (nginx-unprivileged, §0.7) serves the built assets behind Caddy. Framework features (routes config, loaders/actions, code splitting) remain; public pages (landing, guidelines, Funding & Promises) can be prerendered. SSR can be enabled later if ever needed. Note: in SPA mode only the root route may carry a loader — locale handling is client-side for now.
+- **PWA:** `vite-plugin-pwa` + Workbox; installable, mobile-first layout; Web Push via VAPID (note: iOS requires installation to receive push). Planned for M6.
+- **i18n:** `/nl` `/fr` `/en` URL prefixes, language negotiation, translated emails server-side too. **react-i18next** with bundled catalogues in-repo (`app/i18n/locales/{nl,fr,en}/common.json`); CI checks key parity across the three languages (`pnpm i18n:check`, §0.5).
+- **Styling:** Tailwind CSS v4 via `@tailwindcss/vite` (§0.6); accessible headless components; target WCAG 2.2 AA. Component-library pick at M1.
 - **API client:** OpenAPI schema generated from NestJS → typed client (`openapi-typescript` + `openapi-fetch` or orval). No hand-written fetch types.
 - **State/data:** server state via TanStack Query; forms with React Router actions + Zod validation from `packages/contracts`.
 
@@ -72,7 +111,7 @@ bowerbird/
 
 ## 4. Backend (`apps/api`)
 
-NestJS, modular by domain. Modules map to spec areas:
+NestJS 12 — **ESM-only** since v12 (§0.2) — modular by domain. Modules map to spec areas:
 
 | Module | Responsibility |
 |---|---|
@@ -89,7 +128,7 @@ NestJS, modular by domain. Modules map to spec areas:
 | `compliance` | Export/delete jobs, retention schedule, records of processing |
 
 **Conventions**
-- REST + `@nestjs/swagger` → OpenAPI 3 document; DTOs validated with Zod via a shared pipe.
+- REST + `@nestjs/swagger` → OpenAPI 3 document; DTOs validated with Zod via a shared pipe (M1 — Nest's built-in `ValidationPipe` needs class-validator, which we deliberately do not use; see §0.8).
 - **Auth:** httpOnly `Secure` `SameSite=Lax` session cookie (same-origin through Caddy). Email magic link + WebAuthn passkeys via SimpleWebAuthn. No passwords to leak, no OAuth data grab. CSRF protection + `@nestjs/throttler` rate limits.
 - **Matching engine** is a pure, deterministic domain layer (seeded RNG) — unit-testable fairness properties (every eligible member shown within the expected window; no positive feedback loop). Daily-set generation runs as a **pg-boss** scheduled job; `@nestjs/schedule` for housekeeping (archiving, retention).
 - **Realtime:** start with polling or SSE (`@Sse()`). No presence, no read receipts by design — no need for WebSockets at beta scale.
@@ -113,11 +152,11 @@ NestJS, modular by domain. Modules map to spec areas:
 
 ## 6. Infrastructure & deployment
 
-**Single VPS, Docker Compose, Caddy** (Caddy terminates TLS, serves `web` static build, reverse-proxies `/api` to NestJS):
+**Single VPS, Docker Compose, Caddy** (Caddy terminates TLS and routes: `/api/*` → NestJS, everything else → the `web` container, an nginx-unprivileged static server for the React Router SPA + PWA build; §0.7):
 
 ```
 Internet ─► Caddy :80/:443
-              ├─ /        → web static build (React Router SPA + PWA)
+              ├─ /        → web container (nginx-unprivileged, static SPA build)
               └─ /api/*   → NestJS api
 Postgres 17: internal Docker network only, no public port
 Hetzner Object Storage: photos (S3-compatible, EU)
