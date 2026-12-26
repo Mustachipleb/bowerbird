@@ -8,6 +8,13 @@
       "when": 1798300205900,
       "tag": "0000_volatile_captain_stacy",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798318920999,
+      "tag": "0001_chilly_lyja",
+      "breakpoints": true
     }
   ]
 }

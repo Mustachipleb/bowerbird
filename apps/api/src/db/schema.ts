@@ -2,6 +2,7 @@ import {
   bigint,
   boolean,
   index,
+  integer,
   jsonb,
   pgTable,
   text,
@@ -9,10 +10,14 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+
+import type { Attraction, Dealbreakers, Questionnaire } from "@bowerbird/contracts";
 
 /**
- * M1 schema baseline — identity only (profiles/questionnaire/matching arrive
- * in M2/M3; see docs/architecture.md §8).
+ * Schema baseline — M1 identity (users, sessions, magic links, invites,
+ * WebAuthn, intake, audit log) + M2 bower declarations (profiles, photos).
+ * Matching arrives in M3; see docs/architecture.md §8.
  *
  * Privacy posture baked in from the first schema (HANDOFF §8, spec §6.1):
  * - Secrets at rest are hashes, never plaintext (session tokens, magic-link
@@ -151,6 +156,70 @@ export const intakeRequests = pgTable(
 );
 
 /**
+ * The bower — profile declarations (M2, spec §4.1/§4.2). 1:1 with users and
+ * optional by design: every field is nullable (or an empty structured value)
+ * because the profile is built up over weeks, and nothing here can feed a
+ * completeness score. Gender/pronouns/attraction are special-category data
+ * (GDPR Art. 9) — optional, with "undisclosed" available. Enum values are
+ * validated at the application layer (zod contracts); columns stay text/
+ * jsonb, following the M1 convention.
+ */
+export const profiles = pgTable("profiles", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  gender: text("gender"),
+  /** Free-text self-description for genders outside the buckets. */
+  genderNote: text("gender_note"),
+  pronouns: text("pronouns"),
+  attraction: jsonb("attraction")
+    .$type<Attraction[]>()
+    .notNull()
+    .default(sql`'[]'::jsonb`),
+  intent: text("intent"),
+  relationshipStyle: text("relationship_style"),
+  /** Declaration data for mutual age-range matching — not date of birth. */
+  birthYear: integer("birth_year"),
+  /** Self-declared, coarse — never precise geolocation (spec §3). */
+  city: text("city"),
+  bio: text("bio"),
+  ageRangeMin: integer("age_range_min"),
+  ageRangeMax: integer("age_range_max"),
+  dealbreakers: jsonb("dealbreakers")
+    .$type<Dealbreakers>()
+    .notNull()
+    .default(sql`'{}'::jsonb`),
+  questionnaire: jsonb("questionnaire")
+    .$type<Questionnaire>()
+    .notNull()
+    .default(sql`'{}'::jsonb`),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * Member photos (M2). `storage_key` points at the driver-managed artifact
+ * (a relative path under the local driver root, or an S3 object key) — keys
+ * are generated server-side and never taken from client input. Width/height/
+ * sizeBytes describe the re-encoded, EXIF-stripped output (architecture §4).
+ */
+export const photos = pgTable(
+  "photos",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    storageKey: text("storage_key").notNull(),
+    contentType: text("content_type").notNull(),
+    width: integer("width").notNull(),
+    height: integer("height").notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("photos_user_id_idx").on(table.userId)],
+);
+
+/**
  * Append-only audit log (architecture §4): admin/moderation actions. No
  * update/delete path exists in the application layer; M5 moderation writes
  * here as well.
@@ -173,3 +242,7 @@ export type WebauthnCredential = typeof webauthnCredentials.$inferSelect;
 export type Invite = typeof invites.$inferSelect;
 export type IntakeRequest = typeof intakeRequests.$inferSelect;
 export type AuditLogEntry = typeof auditLog.$inferSelect;
+
+// Type helpers for the M2 tables.
+export type Profile = typeof profiles.$inferSelect;
+export type Photo = typeof photos.$inferSelect;
