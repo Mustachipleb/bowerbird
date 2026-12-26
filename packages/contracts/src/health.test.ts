@@ -1,17 +1,27 @@
 import { describe, expect, it } from "vitest";
 
-import { healthResponseSchema } from "./health.js";
+import { healthResponseSchema, isHealthy } from "./health.js";
 
 describe("healthResponseSchema", () => {
-  it("accepts the canonical health payload", () => {
-    expect(healthResponseSchema.parse({ status: "ok" })).toEqual({ status: "ok" });
+  it("accepts a fully healthy payload", () => {
+    const payload = { status: "ok", database: "ok" };
+    expect(healthResponseSchema.parse(payload)).toEqual(payload);
+    expect(isHealthy(payload)).toBe(true);
   });
 
-  it("rejects any other status", () => {
-    expect(healthResponseSchema.safeParse({ status: "degraded" }).success).toBe(false);
+  it("accepts a degraded payload (database unreachable)", () => {
+    const payload = { status: "degraded", database: "unavailable" };
+    expect(healthResponseSchema.parse(payload)).toEqual(payload);
+    expect(isHealthy(payload)).toBe(false);
   });
 
-  it("rejects a payload without status", () => {
+  it("rejects unknown statuses", () => {
+    expect(healthResponseSchema.safeParse({ status: "up", database: "ok" }).success).toBe(false);
+    expect(healthResponseSchema.safeParse({ status: "ok", database: "down" }).success).toBe(false);
+  });
+
+  it("rejects a payload without the required fields", () => {
     expect(healthResponseSchema.safeParse({}).success).toBe(false);
+    expect(healthResponseSchema.safeParse({ status: "ok" }).success).toBe(false);
   });
 });
