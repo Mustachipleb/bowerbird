@@ -1,6 +1,8 @@
 import { type INestApplication } from "@nestjs/common";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 
+import { ErrorEnvelopeFilter } from "./common/error-envelope.filter.js";
+
 /**
  * Single source of truth for HTTP-level app wiring. Shared by the production
  * bootstrap (main.ts) and the e2e tests, so tests exercise the real
@@ -14,6 +16,12 @@ import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 export function configureApp(app: INestApplication): void {
   // All routes live under /api (Caddy proxies /api/* to this service).
   app.setGlobalPrefix("api");
+
+  // Every non-2xx carries the { code, message } envelope the contracts
+  // promise — including framework-generated errors (multer upload limits,
+  // throttler 429s) that bypass throw-site envelopes. Envelopes built by
+  // throw sites pass through untouched.
+  app.useGlobalFilters(new ErrorEnvelopeFilter());
 
   // OpenAPI 3 document: served at /api/docs (UI) and /api/docs-json (spec).
   const openapiConfig = new DocumentBuilder()
