@@ -44,6 +44,10 @@ export default function AccountPage() {
 
   // No session (signed out, expired, or the query failed) → the join page.
   if (session === null || session === undefined) {
+    // Exception: right after a successful logout, onSuccess is navigating to
+    // the landing page. The guard must not hijack that navigation (it would
+    // replace it with the join page) — render nothing until we land there.
+    if (logoutMutation.isSuccess) return null;
     return <Navigate to={`/${locale}/join`} replace />;
   }
 
