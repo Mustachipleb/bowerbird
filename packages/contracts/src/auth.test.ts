@@ -11,9 +11,7 @@ describe("magicLinkRequestSchema", () => {
 
   it("rejects malformed emails and unknown locales", () => {
     expect(magicLinkRequestSchema.safeParse({ email: "nope" }).success).toBe(false);
-    expect(magicLinkRequestSchema.safeParse({ email: "a@b.be", locale: "de" }).success).toBe(
-      false,
-    );
+    expect(magicLinkRequestSchema.safeParse({ email: "a@b.be", locale: "de" }).success).toBe(false);
   });
 });
 

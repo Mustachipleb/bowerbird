@@ -55,8 +55,13 @@ describe("invite balance (spec §3.1: 2/month banked to 5, standing only)", () =
 
   it("rejects negative values", () => {
     expect(
-      inviteBalanceSchema.safeParse({ available: -1, cap: 5, perMonth: 2, issued: 0, paused: false })
-        .success,
+      inviteBalanceSchema.safeParse({
+        available: -1,
+        cap: 5,
+        perMonth: 2,
+        issued: 0,
+        paused: false,
+      }).success,
     ).toBe(false);
   });
 
