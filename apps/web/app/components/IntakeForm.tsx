@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useMutation } from "@tanstack/react-query";
 
 import { api, ApiError } from "~/lib/api";
+import { validationFieldError } from "~/lib/field-errors";
 import type { IntakeGender, Locale } from "@bowerbird/contracts";
 
 import { Button } from "~/components/ui/Button";
@@ -47,9 +48,7 @@ export function IntakeForm({ locale }: { locale: Locale }) {
   }
 
   const fieldError = (field: string): string | undefined =>
-    mutation.error instanceof ApiError && mutation.error.isValidation
-      ? mutation.error.fields?.[field]?.[0]
-      : undefined;
+    validationFieldError(mutation.error, field);
 
   const genericError =
     mutation.error instanceof ApiError && !mutation.error.isValidation

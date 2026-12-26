@@ -17,11 +17,19 @@ function stubFetch(status: number, body: string | unknown, contentType = "applic
 }
 
 describe("ApiError parsing", () => {
-  it("turns the validation envelope into per-field errors", async () => {
+  it("turns the validation envelope into per-field issues (stable codes, not text)", async () => {
     stubFetch(400, {
       code: "validation_failed",
       message: "Validation failed",
-      fields: { email: ["Invalid email address"] },
+      fields: {
+        email: [
+          {
+            code: "invalid_format",
+            message: "Invalid email: expected string at \"email\"",
+            params: { format: "email", origin: "string" },
+          },
+        ],
+      },
     });
     const error: unknown = await api
       .requestMagicLink({ email: "nope", locale: "nl" })
@@ -30,7 +38,10 @@ describe("ApiError parsing", () => {
     const apiError = error as ApiError;
     expect(apiError.status).toBe(400);
     expect(apiError.isValidation).toBe(true);
-    expect(apiError.fields?.email?.[0]).toBe("Invalid email address");
+    // Machine-readable issues — the English `message` is logs-only and the
+    // web translates code+params (see lib/field-errors).
+    expect(apiError.fields?.email?.[0]?.code).toBe("invalid_format");
+    expect(apiError.fields?.email?.[0]?.params?.format).toBe("email");
   });
 
   it("keeps a generic error for non-JSON bodies (proxy hiccups, 502 HTML…)", async () => {

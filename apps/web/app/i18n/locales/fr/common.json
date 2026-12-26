@@ -102,7 +102,31 @@
     "locale": "Langue"
   },
   "errors": {
-    "generic": "Une erreur s'est produite. Réessaie plus tard."
+    "generic": "Une erreur s'est produite. Réessaie plus tard.",
+    "invalid": "Ce champ n'est pas valide.",
+    "invalidEmail": "Saisis une adresse e-mail valide.",
+    "invalidNumber": "Saisis un nombre valide.",
+    "invalidValue": "Ce choix n'est pas valide.",
+    "tooShort": "Doit contenir au moins {{min}} caractères.",
+    "tooLong": "Doit contenir au plus {{max}} caractères.",
+    "tooLow": "Doit être d'au moins {{min}}.",
+    "tooHigh": "Doit être d'au plus {{max}}.",
+    "tooMany": "{{max}} éléments au maximum.",
+    "rules": {
+      "attractionUnique": "Ne choisis chaque option qu'une seule fois.",
+      "valuesUnique": "Ne choisis chaque valeur qu'une seule fois.",
+      "ageRangeOrder": "L'âge minimum ne doit pas dépasser l'âge maximum.",
+      "willingToQuitOccasionalOnly": "Cela ne s'applique qu'aux fumeurs occasionnels.",
+      "inviteCodeFormat": "Un code d'invitation compte 16 lettres et chiffres."
+    }
+  },
+  "errorBoundary": {
+    "title": "Une erreur est survenue",
+    "body": "Réessaie plus tard."
+  },
+  "app": {
+    "title": "Bowerbird — une communauté de rendez-vous sans jeux",
+    "description": "Bowerbird est une communauté de rendez-vous sur invitation pour la Belgique. Pas de swipe-deals, pas de scores ni de classements — juste des gens qui veulent vraiment rencontrer quelqu'un."
   },
   "bower": {
     "title": "Votre bower",

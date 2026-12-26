@@ -102,7 +102,31 @@
     "locale": "Language"
   },
   "errors": {
-    "generic": "Something went wrong. Try again later."
+    "generic": "Something went wrong. Try again later.",
+    "invalid": "This field isn't valid.",
+    "invalidEmail": "Enter a valid email address.",
+    "invalidNumber": "Enter a valid number.",
+    "invalidValue": "This choice isn't valid.",
+    "tooShort": "Must be at least {{min}} characters.",
+    "tooLong": "Must be at most {{max}} characters.",
+    "tooLow": "Must be at least {{min}}.",
+    "tooHigh": "Must be at most {{max}}.",
+    "tooMany": "At most {{max}} items.",
+    "rules": {
+      "attractionUnique": "Pick each option only once.",
+      "valuesUnique": "Pick each value only once.",
+      "ageRangeOrder": "The minimum age must not exceed the maximum age.",
+      "willingToQuitOccasionalOnly": "This only applies to occasional smokers.",
+      "inviteCodeFormat": "An invite code is 16 letters and digits."
+    }
+  },
+  "errorBoundary": {
+    "title": "Something went wrong",
+    "body": "Please try again later."
+  },
+  "app": {
+    "title": "Bowerbird — a dating community without games",
+    "description": "Bowerbird is an invite-only dating community for Belgium. No swipe-deals, no scores or rankings — just people who genuinely want to meet someone."
   },
   "bower": {
     "title": "Your bower",

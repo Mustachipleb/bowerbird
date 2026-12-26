@@ -192,7 +192,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
 
 ## P0 — Existing defects & hardening (do first)
 
-### [ ] P0-1 — Fix invite budget to cap the banked balance, not lifetime invites (Audit F1)
+### [x] P0-1 — Fix invite budget to cap the banked balance, not lifetime invites (Audit F1)
 - Files: `apps/api/src/invites/balance.ts`, `balance.spec.ts`,
   `invites.service.ts`, `identity.integration-spec.ts`.
 - Model: monthly accrual adds `perMonth` at each whole-month anniversary,
@@ -206,7 +206,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
   yields 2 available each month; (b) never issuing caps at 5; (c) existing
   integration assertions updated; (d) no behavioural inputs.
 
-### [ ] P0-2 — Make the error envelope truly global (Audit F2)
+### [x] P0-2 — Make the error envelope truly global (Audit F2)
 - Files: `apps/api/src/common/error-envelope.filter.ts`, tests, `configure-app.ts`.
 - Catch non-`HttpException` errors too; every non-2xx returns
   `{ code, message }` with no internals (`internal_error` for 5xx),
@@ -215,7 +215,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
 - Acceptance: contract `errorResponseSchema` safe-parses all API errors;
   no `statusCode` field leaks.
 
-### [ ] P0-3 — Localise validation errors and the error page (Audit F3)
+### [x] P0-3 — Localise validation errors and the error page (Audit F3)
 - Files: `packages/contracts` schemas/errors, `api/src/common/zod.pipe.ts`,
   web components using `fieldError`, `SectionCard.tsx`, `root.tsx`, catalogues.
 - Stop rendering raw server English validation strings in nl/fr UI. Return

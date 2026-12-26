@@ -7,6 +7,7 @@ import type { InviteRedeemRequest } from "@bowerbird/contracts";
 
 import { LOCALES, isSupportedLocale, type Locale } from "~/i18n/locales";
 import { api, ApiError } from "~/lib/api";
+import { validationFieldError } from "~/lib/field-errors";
 
 import { Button } from "~/components/ui/Button";
 import { CheckboxField, Field, SelectInput, TextInput } from "~/components/ui/Field";
@@ -47,9 +48,7 @@ export default function InvitePage() {
   });
 
   const fieldError = (field: string): string | undefined =>
-    mutation.error instanceof ApiError && mutation.error.isValidation
-      ? mutation.error.fields?.[field]?.[0]
-      : undefined;
+    validationFieldError(mutation.error, field);
 
   // 404 invite_invalid: one generic message for unknown/expired/used codes —
   // the API deliberately does not distinguish them.

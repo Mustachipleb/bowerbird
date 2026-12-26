@@ -1,8 +1,8 @@
 import { useEffect } from "react";
-import { Outlet, useParams } from "react-router";
+import { Outlet, useParams, type MetaFunction } from "react-router";
 
 import i18n from "~/i18n/config";
-import { isSupportedLocale } from "~/i18n/locales";
+import { DEFAULT_LOCALE, isSupportedLocale } from "~/i18n/locales";
 import NotFoundPage from "~/components/NotFoundPage";
 
 /**
@@ -12,6 +12,15 @@ import NotFoundPage from "~/components/NotFoundPage";
  * In SPA mode only the root route may carry a loader, so locale handling is
  * necessarily client-side. TODO(M1): per-locale pre-rendering for landing pages.
  */
+
+/** Localized document title + meta description per locale (audit F3). */
+export const meta: MetaFunction = ({ params }) => {
+  const lng = isSupportedLocale(params.lang) ? params.lang : DEFAULT_LOCALE;
+  return [
+    { title: i18n.t("app.title", { lng }) },
+    { name: "description", content: i18n.t("app.description", { lng }) },
+  ];
+};
 export default function LocaleLayout() {
   const { lang } = useParams();
   const isValid = isSupportedLocale(lang);

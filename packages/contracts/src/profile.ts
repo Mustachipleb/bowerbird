@@ -39,7 +39,10 @@ export type Attraction = z.infer<typeof attractionSchema>;
 export const attractionSetSchema = z
   .array(attractionSchema)
   .max(3)
-  .refine((set) => new Set(set).size === set.length, "Attraction options must be unique");
+  .refine((set) => new Set(set).size === set.length, {
+    message: "Attraction options must be unique",
+    params: { rule: "attractionUnique" },
+  });
 
 // --- what you're looking for ---------------------------------------------------
 
@@ -117,6 +120,7 @@ export const smokingSchema = z
   .refine((s) => s.habit === "occasional" || s.willingToQuit === undefined, {
     message: "willingToQuit applies to occasional smokers only",
     path: ["willingToQuit"],
+    params: { rule: "willingToQuitOccasionalOnly" },
   });
 
 export const dealbreakersSchema = z.object({
@@ -171,7 +175,10 @@ export const QUESTIONNAIRE_VALUES = [
 export const questionnaireValuesSchema = z
   .array(z.enum(QUESTIONNAIRE_VALUES))
   .max(5)
-  .refine((values) => new Set(values).size === values.length, "Values must be unique");
+  .refine((values) => new Set(values).size === values.length, {
+    message: "Values must be unique",
+    params: { rule: "valuesUnique" },
+  });
 
 export const meetingPaceSchema = z.enum(["meet_soon", "chat_first", "slow"]);
 export const messagingRhythmSchema = z.enum(["daily", "weekly", "depends"]);
@@ -215,7 +222,11 @@ export const profileUpdateSchema = z
   })
   .refine(
     (p) => p.ageRangeMin == null || p.ageRangeMax == null || p.ageRangeMin <= p.ageRangeMax,
-    "ageRangeMin must not exceed ageRangeMax",
+    {
+      message: "ageRangeMin must not exceed ageRangeMax",
+      path: ["ageRangeMin"],
+      params: { rule: "ageRangeOrder" },
+    },
   );
 
 export type ProfileUpdate = z.infer<typeof profileUpdateSchema>;

@@ -15,12 +15,30 @@ export const errorResponseSchema = z.object({
 export type ErrorResponse = z.infer<typeof errorResponseSchema>;
 
 /**
+ * One field-level validation issue.
+ *
+ * `code` is a stable machine-readable identifier (Zod's issue codes, plus
+ * explicit `rule` params on custom refines); `params` carries the primitive
+ * details that fill localized templates (minimum/maximum/origin/format/…).
+ * `message` is the English fallback — for logs and debugging only. The web
+ * translates `code`/`params` in nl/fr/en and must never render raw server
+ * text (audit F3).
+ */
+export const fieldIssueSchema = z.object({
+  code: z.string(),
+  message: z.string(),
+  params: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).optional(),
+});
+
+export type FieldIssue = z.infer<typeof fieldIssueSchema>;
+
+/**
  * Validation failures carry per-field details so forms can highlight inputs
  * without re-implementing validation client-side.
  */
 export const validationErrorSchema = errorResponseSchema.extend({
   code: z.literal("validation_failed"),
-  fields: z.record(z.string(), z.array(z.string())),
+  fields: z.record(z.string(), z.array(fieldIssueSchema)),
 });
 
 export type ValidationErrorResponse = z.infer<typeof validationErrorSchema>;

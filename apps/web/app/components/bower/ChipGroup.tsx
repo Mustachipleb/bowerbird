@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 /**
  * Chip group for multi-select declarations (M2): attraction and questionnaire
  * values. Chips are buttons with `aria-pressed` (a toggle, not a link); when
@@ -20,6 +22,8 @@ export interface ChipGroupProps<T extends string> {
   max?: number;
   /** Accessible name for the group (also announced with the chips). */
   label: string;
+  /** Localized server-side validation error for the whole pick set. */
+  error?: string;
 }
 
 export function ChipGroup<T extends string>({
@@ -28,33 +32,47 @@ export function ChipGroup<T extends string>({
   onToggle,
   max,
   label,
+  error,
 }: ChipGroupProps<T>) {
   const atCap = max !== undefined && selected.length >= max;
+  const errorId = useId();
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
-      {options.map((option) => {
-        const isSelected = selected.includes(option.value);
-        const disabled = !isSelected && atCap;
-        return (
-          <button
-            key={option.value}
-            type="button"
-            aria-pressed={isSelected}
-            disabled={disabled}
-            onClick={() => onToggle(option.value)}
-            className={
-              "rounded-full border px-3 py-1.5 text-sm transition-colors " +
-              "focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:ring-offset-1 " +
-              (isSelected
-                ? "border-emerald-800 bg-emerald-800 text-white"
-                : "border-stone-300 bg-white text-stone-700 hover:border-emerald-800 hover:text-emerald-900") +
-              (disabled ? " cursor-not-allowed opacity-40" : "")
-            }
-          >
-            {option.label}
-          </button>
-        );
-      })}
+    <div className="flex flex-col gap-1.5">
+      <div
+        role="group"
+        aria-label={label}
+        aria-describedby={error !== undefined ? errorId : undefined}
+        className="flex flex-wrap gap-2"
+      >
+        {options.map((option) => {
+          const isSelected = selected.includes(option.value);
+          const disabled = !isSelected && atCap;
+          return (
+            <button
+              key={option.value}
+              type="button"
+              aria-pressed={isSelected}
+              disabled={disabled}
+              onClick={() => onToggle(option.value)}
+              className={
+                "rounded-full border px-3 py-1.5 text-sm transition-colors " +
+                "focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:ring-offset-1 " +
+                (isSelected
+                  ? "border-emerald-800 bg-emerald-800 text-white"
+                  : "border-stone-300 bg-white text-stone-700 hover:border-emerald-800 hover:text-emerald-900") +
+                (disabled ? " cursor-not-allowed opacity-40" : "")
+              }
+            >
+              {option.label}
+            </button>
+          );
+        })}
+      </div>
+      {error !== undefined ? (
+        <p id={errorId} role="alert" className="text-sm text-red-700">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }

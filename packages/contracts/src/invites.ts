@@ -22,7 +22,10 @@ export const inviteCodeSchema = z
   .transform(normalizeInviteCode)
   .refine(
     (code) => code.length === INVITE_CODE_LENGTH && /^[0-9A-Z]+$/.test(code),
-    "Invite code must be 16 letters/digits",
+    {
+      message: "Invite code must be 16 letters/digits",
+      params: { rule: "inviteCodeFormat" },
+    },
   );
 
 export type InviteCode = z.infer<typeof inviteCodeSchema>;

@@ -1,5 +1,6 @@
 import {
   isRouteErrorResponse,
+  Link,
   Links,
   Meta,
   Outlet,
@@ -8,7 +9,8 @@ import {
 } from "react-router";
 
 import type { Route } from "./+types/root";
-import "~/i18n/config";
+import i18n from "~/i18n/config";
+import { DEFAULT_LOCALE, isSupportedLocale, type Locale } from "~/i18n/locales";
 import { SessionProvider } from "~/lib/session";
 import "./app.css";
 
@@ -44,17 +46,30 @@ export default function App() {
   );
 }
 
-export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  let message = "Oops!";
-  let details = "An unexpected error occurred.";
-  let stack: string | undefined;
+/**
+ * The boundary renders outside the locale layout's effects, so take the
+ * visitor's language straight from the URL segment (audit F3: no hardcoded
+ * English error text). Framework `statusText` is English — never rendered.
+ */
+function boundaryLocale(): Locale {
+  if (typeof window !== "undefined") {
+    const segment = window.location.pathname.split("/").filter(Boolean)[0];
+    if (isSupportedLocale(segment)) return segment;
+  }
+  return DEFAULT_LOCALE;
+}
 
-  if (isRouteErrorResponse(error)) {
-    message = error.status === 404 ? "404" : "Error";
-    details =
-      error.status === 404 ? "The requested page could not be found." : error.statusText || details;
-  } else if (import.meta.env.DEV && error && error instanceof Error) {
-    details = error.message;
+export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  const lng = boundaryLocale();
+  const t = (key: string): string => i18n.t(key, { lng });
+
+  const notFound = isRouteErrorResponse(error) && error.status === 404;
+  const message = notFound ? t("notFound.title") : t("errorBoundary.title");
+  const details = notFound ? t("notFound.body") : t("errorBoundary.body");
+
+  // Dev-only diagnostics; production shows nothing but the localized copy.
+  let stack: string | undefined;
+  if (!notFound && import.meta.env.DEV && error instanceof Error) {
     stack = error.stack;
   }
 
@@ -62,11 +77,16 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
     <main className="mx-auto flex min-h-dvh max-w-prose flex-col justify-center gap-4 p-6">
       <h1 className="text-3xl font-semibold">{message}</h1>
       <p className="text-lg leading-relaxed">{details}</p>
-      {stack && (
+      {notFound ? (
+        <Link to={`/${lng}`} className="text-emerald-800 underline underline-offset-4">
+          {t("notFound.home")}
+        </Link>
+      ) : null}
+      {stack !== undefined ? (
         <pre className="w-full overflow-x-auto p-4">
           <code>{stack}</code>
         </pre>
-      )}
+      ) : null}
     </main>
   );
 }

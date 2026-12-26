@@ -102,7 +102,31 @@
     "locale": "Taal"
   },
   "errors": {
-    "generic": "Er ging iets mis. Probeer het later opnieuw."
+    "generic": "Er ging iets mis. Probeer het later opnieuw.",
+    "invalid": "Dit veld is niet geldig.",
+    "invalidEmail": "Vul een geldig e-mailadres in.",
+    "invalidNumber": "Vul een geldig getal in.",
+    "invalidValue": "Deze keuze is niet geldig.",
+    "tooShort": "Moest minstens {{min}} tekens bevatten.",
+    "tooLong": "Mag maximaal {{max}} tekens bevatten.",
+    "tooLow": "Moest minimaal {{min}} zijn.",
+    "tooHigh": "Mag maximaal {{max}} zijn.",
+    "tooMany": "Maximaal {{max}} items toegestaan.",
+    "rules": {
+      "attractionUnique": "Kies elke optie maar één keer.",
+      "valuesUnique": "Kies elke waarde maar één keer.",
+      "ageRangeOrder": "De minimumleeftijd mag niet hoger zijn dan de maximumleeftijd.",
+      "willingToQuitOccasionalOnly": "Dit geldt alleen voor mensen die af en toe roken.",
+      "inviteCodeFormat": "Een uitnodigingscode bestaat uit 16 letters en cijfers."
+    }
+  },
+  "errorBoundary": {
+    "title": "Er ging iets mis",
+    "body": "Probeer het later opnieuw."
+  },
+  "app": {
+    "title": "Bowerbird — een datingcommunity zonder spelletjes",
+    "description": "Bowerbird is een uitnodigings-only datingcommunity voor België. Geen swipe-deals, geen scores of ranglijsten — gewoon mensen die echt iemand willen ontmoeten."
   },
   "bower": {
     "title": "Je bower",

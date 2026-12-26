@@ -66,7 +66,15 @@ describe("ErrorEnvelopeFilter", () => {
     const envelope = {
       code: "validation_failed",
       message: "Validation failed",
-      fields: { attraction: ["Attraction options must be unique"] },
+      fields: {
+        attraction: [
+          {
+            code: "custom",
+            message: "Attraction options must be unique",
+            params: { rule: "attractionUnique" },
+          },
+        ],
+      },
     };
     const { status, body } = run(new BadRequestException(envelope));
     expect(status).toBe(400);

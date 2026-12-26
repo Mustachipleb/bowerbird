@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { QUESTIONNAIRE_VALUES, type Profile, type Questionnaire } from "@bowerbird/contracts";
 
 import { ChipGroup, type ChipOption } from "~/components/bower/ChipGroup";
-import { SectionCard } from "~/components/bower/SectionCard";
+import { SectionCard, fieldError } from "~/components/bower/SectionCard";
 import { useSectionSave } from "~/components/bower/use-section-save";
 import { Field, SelectInput } from "~/components/ui/Field";
 
@@ -82,6 +82,11 @@ export function QuestionnaireSection({ profile }: { profile: Profile }) {
           selected={values}
           onToggle={toggleValue}
           max={5}
+          // Values are a pathless set: cap violations key under
+          // "questionnaire.values", the uniqueness refine is pathless ("_").
+          error={
+            fieldError(mutation, "questionnaire.values") ?? fieldError(mutation, "_")
+          }
         />
       </div>
 
@@ -93,10 +98,11 @@ export function QuestionnaireSection({ profile }: { profile: Profile }) {
         <Field
           label={t("bower.questionnaire.meetingPace")}
           htmlFor="bower-meeting-pace"
-          error={undefined}
+          error={fieldError(mutation, "questionnaire.paceCard.meetingPace")}
         >
           <SelectInput
             id="bower-meeting-pace"
+            error={fieldError(mutation, "questionnaire.paceCard.meetingPace")}
             value={meetingPace}
             onChange={(event) => setMeetingPace(event.target.value)}
             disabled={mutation.isPending}
@@ -113,10 +119,11 @@ export function QuestionnaireSection({ profile }: { profile: Profile }) {
         <Field
           label={t("bower.questionnaire.messagingRhythm")}
           htmlFor="bower-messaging-rhythm"
-          error={undefined}
+          error={fieldError(mutation, "questionnaire.paceCard.messagingRhythm")}
         >
           <SelectInput
             id="bower-messaging-rhythm"
+            error={fieldError(mutation, "questionnaire.paceCard.messagingRhythm")}
             value={messagingRhythm}
             onChange={(event) => setMessagingRhythm(event.target.value)}
             disabled={mutation.isPending}
@@ -133,10 +140,11 @@ export function QuestionnaireSection({ profile }: { profile: Profile }) {
         <Field
           label={t("bower.questionnaire.dateStyle")}
           htmlFor="bower-date-style"
-          error={undefined}
+          error={fieldError(mutation, "questionnaire.paceCard.dateStyle")}
         >
           <SelectInput
             id="bower-date-style"
+            error={fieldError(mutation, "questionnaire.paceCard.dateStyle")}
             value={dateStyle}
             onChange={(event) => setDateStyle(event.target.value)}
             disabled={mutation.isPending}

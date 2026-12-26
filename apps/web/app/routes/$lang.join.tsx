@@ -7,6 +7,7 @@ import type { SessionResponse } from "@bowerbird/contracts";
 
 import { isSupportedLocale } from "~/i18n/locales";
 import { api, ApiError } from "~/lib/api";
+import { validationFieldError } from "~/lib/field-errors";
 import { assertionToPayload, toRequestOptions } from "~/lib/webauthn";
 
 import { Button } from "~/components/ui/Button";
@@ -56,10 +57,7 @@ export default function JoinPage() {
     mutation.mutate();
   }
 
-  const fieldError =
-    mutation.error instanceof ApiError && mutation.error.isValidation
-      ? mutation.error.fields?.email?.[0]
-      : undefined;
+  const fieldError = validationFieldError(mutation.error, "email");
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-prose flex-col gap-6 p-6">

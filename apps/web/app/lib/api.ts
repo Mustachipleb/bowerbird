@@ -8,6 +8,7 @@ import {
   sessionResponseSchema,
   validationErrorSchema,
   type AcceptedResponse,
+  type FieldIssue,
   type IntakeRequest,
   type InviteBalance,
   type InviteCreateResponse,
@@ -32,9 +33,13 @@ import {
  *   without re-implementing validation.
  */
 
-export interface ApiFieldErrors {
-  [field: string]: string[];
-}
+/**
+ * Field-level validation details: dotted field path → issues. Each issue
+ * carries a stable machine code (+ primitive params) that the web translates
+ * (see `lib/field-errors`); the English `message` is logs-only and is never
+ * rendered (audit F3).
+ */
+export type ApiFieldErrors = Record<string, FieldIssue[]>;
 
 export class ApiError extends Error {
   readonly status: number;

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { UseMutationResult } from "@tanstack/react-query";
 import { ApiError } from "~/lib/api";
+import { validationFieldError } from "~/lib/field-errors";
 import type { Profile, ProfileUpdate } from "@bowerbird/contracts";
 
 import { Button } from "~/components/ui/Button";
@@ -53,16 +54,16 @@ export function SectionCard({ title, intro, mutation, onSave, disabled, children
   );
 }
 
-/** First server-side field error for a control (validation envelopes only). */
+/**
+ * First localized server-side field error for a control (validation
+ * envelopes only). Server issues carry stable codes, never renderable text —
+ * see `lib/field-errors`.
+ */
 export function fieldError(
   mutation: UseMutationResult<Profile, ApiError, ProfileUpdate>,
   field: string,
 ): string | undefined {
-  const error = mutation.error;
-  if (error instanceof ApiError && error.isValidation) {
-    return error.fields?.[field]?.[0];
-  }
-  return undefined;
+  return validationFieldError(mutation.error, field);
 }
 
 export default SectionCard;

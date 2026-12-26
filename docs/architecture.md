@@ -138,13 +138,19 @@ Decisions made while building M2 (the bower) that refine this document:
    client's content-type; a 10 MB multer limit and a six-photo cap (409 past
    it) bound the surface.
 4. **One error envelope everywhere**: a global `ErrorEnvelopeFilter`
+   (`@Catch()` with no argument, so non-`HttpException` throws — storage I/O,
+   driver failures, defensive `throw new Error` — are covered too)
    normalises every non-2xx to `{code, message}`. Throw-site envelopes pass
    through; framework errors are mapped (413→`payload_too_large`,
    415→`unsupported_media_type`, 5xx→`internal_error`, unmapped 4xx→
    `request_failed`) and Nest's default `statusCode`/`error` fields dropped.
    This is what makes the contracts' "every error carries `{code,message}`"
    true even for multer/busboy/framework failures, which Nest transforms into
-   `HttpException`s with its own shape.
+   `HttpException`s with its own shape. Field-level validation issues are
+   serialised as stable machine codes plus primitive params
+   (`{code, message, params}` — `fieldIssueSchema` in `packages/contracts`):
+   the web translates them into nl/fr/en and never renders server text; the
+   English `message` is a logs-only fallback (audit F2/F3).
 5. **Binary responses**: Nest 12 JSON-serialises a returned `Buffer`
    (`{"type":"Buffer",…}`); photo bytes go back through `StreamableFile` with
    the stored content type.

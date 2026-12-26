@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Dealbreakers, Profile } from "@bowerbird/contracts";
 
-import { SectionCard } from "~/components/bower/SectionCard";
+import { SectionCard, fieldError } from "~/components/bower/SectionCard";
 import { useSectionSave } from "~/components/bower/use-section-save";
 import { CheckboxField, Field, SelectInput } from "~/components/ui/Field";
 
@@ -137,10 +137,11 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
       <Field
         label={t("bower.dealbreakers.children")}
         htmlFor="bower-children"
-        error={undefined}
+        error={fieldError(mutation, "dealbreakers.children.position")}
       >
         <SelectInput
           id="bower-children"
+          error={fieldError(mutation, "dealbreakers.children.position")}
           value={state.childrenPosition}
           onChange={(event) => set("childrenPosition", event.target.value)}
           disabled={mutation.isPending}
@@ -160,9 +161,14 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
         <legend className="text-sm font-medium text-stone-700">
           {t("bower.dealbreakers.smoking")}
         </legend>
-        <Field label={t("bower.dealbreakers.smokingHabit")} htmlFor="bower-smoking-habit">
+        <Field
+          label={t("bower.dealbreakers.smokingHabit")}
+          htmlFor="bower-smoking-habit"
+          error={fieldError(mutation, "dealbreakers.smoking.habit")}
+        >
           <SelectInput
             id="bower-smoking-habit"
+            error={fieldError(mutation, "dealbreakers.smoking.habit")}
             value={state.smokingHabit}
             onChange={(event) => set("smokingHabit", event.target.value)}
             disabled={mutation.isPending}
@@ -184,14 +190,20 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
               label={t("bower.dealbreakers.willingToQuitYes")}
               checked={state.smokingWillingToQuit}
               onChange={(checked) => set("smokingWillingToQuit", checked)}
+              error={fieldError(mutation, "dealbreakers.smoking.willingToQuit")}
               disabled={mutation.isPending}
             />
           </div>
         ) : null}
 
-        <Field label={t("bower.dealbreakers.smokingPartner")} htmlFor="bower-smoking-partner">
+        <Field
+          label={t("bower.dealbreakers.smokingPartner")}
+          htmlFor="bower-smoking-partner"
+          error={fieldError(mutation, "dealbreakers.smoking.partner")}
+        >
           <SelectInput
             id="bower-smoking-partner"
+            error={fieldError(mutation, "dealbreakers.smoking.partner")}
             value={state.smokingPartner}
             onChange={(event) => set("smokingPartner", event.target.value)}
             disabled={mutation.isPending}
@@ -208,9 +220,14 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
 
       <fieldset className="flex flex-col gap-4">
         <legend className="text-sm font-medium text-stone-700">{t("bower.dealbreakers.faith")}</legend>
-        <Field label={t("bower.dealbreakers.faithPractice")} htmlFor="bower-faith-practice">
+        <Field
+          label={t("bower.dealbreakers.faithPractice")}
+          htmlFor="bower-faith-practice"
+          error={fieldError(mutation, "dealbreakers.faith.practice")}
+        >
           <SelectInput
             id="bower-faith-practice"
+            error={fieldError(mutation, "dealbreakers.faith.practice")}
             value={state.faithPractice}
             onChange={(event) => set("faithPractice", event.target.value)}
             disabled={mutation.isPending}
@@ -223,9 +240,14 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
             ))}
           </SelectInput>
         </Field>
-        <Field label={t("bower.dealbreakers.faithPartner")} htmlFor="bower-faith-partner">
+        <Field
+          label={t("bower.dealbreakers.faithPartner")}
+          htmlFor="bower-faith-partner"
+          error={fieldError(mutation, "dealbreakers.faith.partner")}
+        >
           <SelectInput
             id="bower-faith-partner"
+            error={fieldError(mutation, "dealbreakers.faith.partner")}
             value={state.faithPartner}
             onChange={(event) => set("faithPartner", event.target.value)}
             disabled={mutation.isPending}
@@ -244,9 +266,14 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
         <legend className="text-sm font-medium text-stone-700">
           {t("bower.dealbreakers.politics")}
         </legend>
-        <Field label={t("bower.dealbreakers.politicsEngagement")} htmlFor="bower-politics-engagement">
+        <Field
+          label={t("bower.dealbreakers.politicsEngagement")}
+          htmlFor="bower-politics-engagement"
+          error={fieldError(mutation, "dealbreakers.politics.engagement")}
+        >
           <SelectInput
             id="bower-politics-engagement"
+            error={fieldError(mutation, "dealbreakers.politics.engagement")}
             value={state.politicsEngagement}
             onChange={(event) => set("politicsEngagement", event.target.value)}
             disabled={mutation.isPending}
@@ -259,9 +286,14 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
             ))}
           </SelectInput>
         </Field>
-        <Field label={t("bower.dealbreakers.politicsPartner")} htmlFor="bower-politics-partner">
+        <Field
+          label={t("bower.dealbreakers.politicsPartner")}
+          htmlFor="bower-politics-partner"
+          error={fieldError(mutation, "dealbreakers.politics.partner")}
+        >
           <SelectInput
             id="bower-politics-partner"
+            error={fieldError(mutation, "dealbreakers.politics.partner")}
             value={state.politicsPartner}
             onChange={(event) => set("politicsPartner", event.target.value)}
             disabled={mutation.isPending}
@@ -279,10 +311,11 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
       <Field
         label={t("bower.dealbreakers.rsRequirement")}
         htmlFor="bower-rs-requirement"
-        error={undefined}
+        error={fieldError(mutation, "dealbreakers.relationshipStyle.requirement")}
       >
         <SelectInput
           id="bower-rs-requirement"
+          error={fieldError(mutation, "dealbreakers.relationshipStyle.requirement")}
           value={state.rsRequirement}
           onChange={(event) => set("rsRequirement", event.target.value)}
           disabled={mutation.isPending}
