@@ -3,6 +3,8 @@ import {
   inviteBalanceSchema,
   intakeAcceptedSchema,
   passkeyListSchema,
+  photoSchema,
+  profileSchema,
   sessionResponseSchema,
   validationErrorSchema,
   type AcceptedResponse,
@@ -12,6 +14,9 @@ import {
   type InviteRedeemRequest,
   type MagicLinkRequest,
   type PasskeyList,
+  type Photo,
+  type Profile,
+  type ProfileUpdate,
   type SessionResponse,
 } from "@bowerbird/contracts";
 
@@ -185,5 +190,49 @@ export const api = {
 
   passkeyDelete(id: string): Promise<void> {
     return apiFetch(`/auth/passkeys/${encodeURIComponent(id)}`, { method: "DELETE" });
+  },
+
+  // --- the bower (M2, spec §4.1/§4.2) ------------------------------------------
+  getProfile(): Promise<Profile> {
+    return apiFetch("/me/profile").then((body) => profileSchema.parse(body));
+  },
+
+  /**
+   * Section-wise update: only the fields present in `patch` are written
+   * (undefined = untouched, null = clears). Callers send one section at a
+   * time — the bower is built up over weeks, never all at once.
+   */
+  updateProfile(patch: ProfileUpdate): Promise<Profile> {
+    return apiFetch("/me/profile", { method: "PUT", body: JSON.stringify(patch) }).then(
+      (body) => profileSchema.parse(body),
+    );
+  },
+
+  // --- photos (M2) --------------------------------------------------------------
+  listPhotos(): Promise<Photo[]> {
+    return apiFetch("/me/photos").then((body) =>
+      (body as unknown[]).map((item) => photoSchema.parse(item)),
+    );
+  },
+
+  /**
+   * Upload one photo. Deliberately not apiFetch: multipart needs the browser
+   * to set its own Content-Type (with the boundary) — the server re-encodes
+   * the bytes (EXIF/GPS stripped) before storing them.
+   */
+  async uploadPhoto(file: File): Promise<Photo> {
+    const form = new FormData();
+    form.append("file", file);
+    const res = await fetch("/api/me/photos", {
+      method: "POST",
+      credentials: "include",
+      body: form,
+    });
+    if (!res.ok) throw await parseError(res);
+    return photoSchema.parse(await res.json());
+  },
+
+  deletePhoto(id: string): Promise<void> {
+    return apiFetch(`/me/photos/${encodeURIComponent(id)}`, { method: "DELETE" });
   },
 } as const;
