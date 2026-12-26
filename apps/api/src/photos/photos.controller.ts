@@ -5,6 +5,7 @@ import {
   HttpCode,
   Param,
   Post,
+  Res,
   UploadedFile,
   UseGuards,
   UseInterceptors,
@@ -13,6 +14,7 @@ import {
   StreamableFile,
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
+import type { Response } from "express";
 import { z } from "zod";
 import { ErrorCodes, photoSchema, type Photo } from "@bowerbird/contracts";
 
@@ -54,7 +56,12 @@ export class PhotosController {
 
   /** The member's own photos, oldest first. */
   @Get()
-  async list(@CurrentUser() user: User): Promise<Photo[]> {
+  async list(
+    @CurrentUser() user: User,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<Photo[]> {
+    // Owner-only photo data: no shared/proxy cache may retain it (audit F4).
+    res.setHeader("Cache-Control", "private, no-store");
     return photoListSchema.parse(await this.photos.list(user.id));
   }
 
@@ -63,7 +70,10 @@ export class PhotosController {
   async file(
     @CurrentUser() user: User,
     @Param("id", new ZodPipe(photoIdSchema)) id: string,
+    @Res({ passthrough: true }) res: Response,
   ): Promise<StreamableFile> {
+    // Owner-only photo data: no shared/proxy cache may retain it (audit F4).
+    res.setHeader("Cache-Control", "private, no-store");
     const found = await this.photos.getForOwner(user.id, id);
     if (found === null) {
       throw new NotFoundException({

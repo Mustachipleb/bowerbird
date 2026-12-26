@@ -53,6 +53,10 @@ export const ErrorCodes = {
   CONFLICT: "conflict",
   RATE_LIMITED: "rate_limited",
   ORIGIN_REJECTED: "origin_rejected",
+  /** Oversized payload — multer's limit and the photo pipeline share it (F4). */
+  PAYLOAD_TOO_LARGE: "payload_too_large",
+  /** Storage backend unavailable; retrying the operation is safe (F4). */
+  STORAGE_UNAVAILABLE: "storage_unavailable",
 } as const;
 
 export type ErrorCode = (typeof ErrorCodes)[keyof typeof ErrorCodes];

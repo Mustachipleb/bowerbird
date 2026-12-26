@@ -78,7 +78,7 @@ const CODE_BY_STATUS: Record<number, string> = {
   405: "method_not_allowed",
   409: ErrorCodes.CONFLICT,
   410: ErrorCodes.GONE,
-  413: "payload_too_large",
+  413: ErrorCodes.PAYLOAD_TOO_LARGE,
   415: "unsupported_media_type",
   429: ErrorCodes.RATE_LIMITED,
 };

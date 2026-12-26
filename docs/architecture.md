@@ -135,8 +135,15 @@ Decisions made while building M2 (the bower) that refine this document:
    stripped before storage** (proved on the bytes served back out of storage,
    in both the integration suite and the browser E2E). Accepted formats are
    sniffed from the bytes with sharp metadata (jpeg/png/webp), not the
-   client's content-type; a 10 MB multer limit and a six-photo cap (409 past
-   it) bound the surface.
+   client's content-type; a 10 MB limit (multer's and the pipeline's share
+   the `payload_too_large` code) and a six-photo cap (409 past it) bound the
+   surface. The cap is enforced under an owner-row lock inside a transaction
+   (the invite-issuance pattern), so concurrent uploads serialise instead of
+   racing past the cap (audit F4); a lost upload's artifact is rolled back.
+   Delete removes the artifact **before** the row and answers
+   `storage_unavailable` (503, retry-safe — both drivers' delete is
+   idempotent) when storage is down, so no half-deleted state exists;
+   owner-only photo responses carry `Cache-Control: private, no-store`.
 4. **One error envelope everywhere**: a global `ErrorEnvelopeFilter`
    (`@Catch()` with no argument, so non-`HttpException` throws — storage I/O,
    driver failures, defensive `throw new Error` — are covered too)

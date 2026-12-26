@@ -9,15 +9,14 @@ import {
 /**
  * Structurally-typed Zod schema (avoids fighting Zod's versioned generics).
  * Issues are typed loosely: the pipe only reads `code`/`message`/`path` plus
- * a whitelist of structured detail fields, so it does not depend on Zod's
- * issue-union internals.
+ * a whitelist of structured detail fields (read defensively in
+ * `toFieldIssue`), so it does not depend on Zod's issue-union internals.
  */
 interface ParsableIssue {
   code: string;
   message: string;
   path: ReadonlyArray<PropertyKey>;
   params?: Record<string, unknown>;
-  [detail: string]: unknown;
 }
 
 interface Parsable<T> {
@@ -45,9 +44,13 @@ const ISSUE_PARAM_KEYS = [
 ] as const;
 
 function toFieldIssue(issue: ParsableIssue): FieldIssue {
+  // Detail fields (expected/minimum/format/…) live on the issue itself in
+  // Zod 4; read them defensively rather than depending on the issue-union
+  // internals.
+  const detail = issue as unknown as Record<string, unknown>;
   const params: Record<string, string | number | boolean> = {};
   for (const key of ISSUE_PARAM_KEYS) {
-    const value = issue[key];
+    const value = detail[key];
     if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
       params[key] = value;
     }

@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { api, ApiError } from "~/lib/api";
+import { api } from "~/lib/api";
 
 /**
  * Photo manager (M2, spec §4.1): a few good photos, not a gallery. Uploads
@@ -27,6 +27,10 @@ export function PhotosSection() {
     mutationFn: (file: File) => api.uploadPhoto(file),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["photos"] });
+    },
+    // Whatever the outcome, clear the input so picking the same file again
+    // re-fires onChange (audit F4).
+    onSettled: () => {
       if (fileInput.current !== null) fileInput.current.value = "";
     },
   });
@@ -42,9 +46,11 @@ export function PhotosSection() {
   const atCap = photos.length >= MAX_PHOTOS;
   const busy = uploadMutation.isPending || deleteMutation.isPending;
 
-  const uploadError =
-    uploadMutation.error instanceof ApiError ? t("bower.photos.uploadError") : undefined;
-  const deleteError = deleteMutation.error instanceof ApiError ? t("bower.photos.deleteError") : undefined;
+  // Any failure — API envelope, network error, unknown exception — gets the
+  // localized message (audit F4: previously only ApiError showed anything,
+  // so a fetch failure was silent).
+  const uploadError = uploadMutation.isError ? t("bower.photos.uploadError") : undefined;
+  const deleteError = deleteMutation.isError ? t("bower.photos.deleteError") : undefined;
 
   return (
     <section className="flex flex-col gap-4 rounded-lg border border-stone-200 bg-white p-5">

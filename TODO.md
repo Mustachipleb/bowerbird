@@ -228,7 +228,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
 - Acceptance: tests on `/nl` and `/fr` show no raw English/server schema
   text; every form with a validation failure shows accessible feedback.
 
-### [ ] P0-4 — Photo upload/delete hardening (Audit F4)
+### [x] P0-4 — Photo upload/delete hardening (Audit F4)
 - Lock the owner row or use a transactional/constraint-safe cap check so
   concurrent uploads cannot exceed 6; test concurrency.
 - Fix delete consistency (artifact + row; no orphan/500 half-state) and
