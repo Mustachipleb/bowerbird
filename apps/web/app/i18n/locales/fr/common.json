@@ -23,6 +23,8 @@
     "body": "Indique ton adresse e-mail et nous t'enverrons un lien de connexion. Nous ne confirmons pas sciemment si une adresse est connue, afin que personne ne puisse vérifier qui est membre.",
     "submit": "Envoyer le lien de connexion",
     "submitting": "En cours…",
+    "passkey": "Se connecter avec une clé d'accès",
+    "passkeyError": "La connexion par clé d'accès a échoué. Tu peux aussi te connecter avec un lien de connexion.",
     "haveInvite": "J'ai une invitation"
   },
   "invite": {
@@ -64,6 +66,8 @@
     "addPasskey": "Ajouter une clé d'accès",
     "addPasskeyPending": "En cours…",
     "passkeyError": "L'ajout a échoué. Réessaie ou utilise un autre appareil.",
+    "removePasskey": "Supprimer",
+    "removePasskeyError": "La suppression a échoué. Réessaie.",
     "invitesTitle": "Tes invitations",
     "invitesBody": "Ton solde se remplit tout seul : deux par mois, jusqu'à cinq au maximum. Il ne dépend que du temps — pas de ton comportement.",
     "invitesPaused": "La création de nouvelles invitations est temporairement en pause. Les codes existants continuent de fonctionner.",

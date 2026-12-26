@@ -23,6 +23,8 @@
     "body": "Vul je e-mailadres in en we sturen je een inloglink. We bevestigen bewust niet of een adres bekend is, zodat niemand kan nagaan wie er lid is.",
     "submit": "Stuur de inloglink",
     "submitting": "Bezig…",
+    "passkey": "Log in met passkey",
+    "passkeyError": "Inloggen met passkey lukte niet. Je kunt ook inloggen met een inloglink.",
     "haveInvite": "Ik heb een uitnodiging"
   },
   "invite": {
@@ -64,6 +66,8 @@
     "addPasskey": "Passkey toevoegen",
     "addPasskeyPending": "Bezig…",
     "passkeyError": "Toevoegen lukte niet. Probeer het opnieuw of gebruik een ander apparaat.",
+    "removePasskey": "Verwijderen",
+    "removePasskeyError": "Verwijderen lukte niet. Probeer het opnieuw.",
     "invitesTitle": "Jouw uitnodigingen",
     "invitesBody": "Je balans vult zich vanzelf: twee per maand, opgespaard tot vijf. Hij hangt alleen van de tijd af — niet van je gedrag.",
     "invitesPaused": "Het aanmaken van nieuwe uitnodigingen is tijdelijk gepauzeerd. Bestaande codes blijven werken.",

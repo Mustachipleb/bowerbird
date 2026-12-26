@@ -9,8 +9,8 @@ import { Button } from "~/components/ui/Button";
 /**
  * Passkey management (optional add-on — magic link stays primary, spec
  * §4/architecture §8). Lists the member's credentials (id + timestamps
- * only — no device metrics) and runs the WebAuthn registration ceremony
- * through the browser.
+ * only — no device metrics), runs the WebAuthn registration ceremony
+ * through the browser, and removes credentials on request.
  */
 export function PasskeySection() {
   const { t, i18n } = useTranslation();
@@ -29,6 +29,14 @@ export function PasskeySection() {
       }
       await api.passkeyRegisterVerify(challengeId, registrationToPayload(credential));
     },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["passkeys"] });
+      void queryClient.invalidateQueries({ queryKey: ["session"] });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => api.passkeyDelete(id),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["passkeys"] });
       void queryClient.invalidateQueries({ queryKey: ["session"] });
@@ -58,22 +66,32 @@ export function PasskeySection() {
           {passkeys.map((passkey) => (
             <li
               key={passkey.id}
-              className="flex items-baseline justify-between gap-4 rounded-md border border-stone-200 bg-white px-3 py-2 text-sm"
+              className="flex items-center justify-between gap-4 rounded-md border border-stone-200 bg-white px-3 py-2 text-sm"
             >
               <span className="font-mono text-xs text-stone-500">{passkey.id.slice(0, 8)}…</span>
-              <span className="text-stone-600">
-                {t("account.passkeyAddedOn", {
-                  date: new Date(passkey.createdAt).toLocaleDateString(i18n.language),
-                })}
+              <span className="flex items-center gap-3">
+                <span className="text-stone-600">
+                  {t("account.passkeyAddedOn", {
+                    date: new Date(passkey.createdAt).toLocaleDateString(i18n.language),
+                  })}
+                </span>
+                <Button
+                  variant="ghost"
+                  className="text-xs"
+                  disabled={deleteMutation.isPending}
+                  onClick={() => deleteMutation.mutate(passkey.id)}
+                >
+                  {t("account.removePasskey")}
+                </Button>
               </span>
             </li>
           ))}
         </ul>
       )}
 
-      {registerMutation.isError ? (
+      {registerMutation.isError || deleteMutation.isError ? (
         <p role="alert" className="text-sm text-red-700">
-          {t("account.passkeyError")}
+          {deleteMutation.isError ? t("account.removePasskeyError") : t("account.passkeyError")}
         </p>
       ) : null}
 

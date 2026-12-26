@@ -62,6 +62,15 @@ export interface RegistrationOptionsJSON {
   [key: string]: unknown;
 }
 
+/** SimpleWebAuthn's authentication-options JSON (web does not depend on the server package). */
+export interface AuthenticationOptionsJSON {
+  challenge: string;
+  rpId?: string;
+  allowCredentials?: { id: string; type: "public-key"; transports?: AuthenticatorTransport[] }[];
+  timeout?: number;
+  userVerification?: "required" | "preferred" | "discouraged";
+}
+
 async function parseError(res: Response): Promise<ApiError> {
   let code = `http_${res.status}`;
   let message = "The request failed";
@@ -150,5 +159,31 @@ export const api = {
 
   listPasskeys(): Promise<PasskeyList> {
     return apiFetch("/auth/passkeys").then((body) => passkeyListSchema.parse(body));
+  },
+
+  passkeyLoginOptions(email: string): Promise<{
+    challengeId: string;
+    options: AuthenticationOptionsJSON;
+  }> {
+    return apiFetch("/auth/passkeys/login/options", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    });
+  },
+
+  /** Passkey login, step 2: verify → session cookie → the session user. */
+  passkeyLoginVerify(
+    email: string,
+    challengeId: string,
+    credential: unknown,
+  ): Promise<SessionResponse> {
+    return apiFetch("/auth/passkeys/login/verify", {
+      method: "POST",
+      body: JSON.stringify({ email, challengeId, credential }),
+    }).then((body) => sessionResponseSchema.parse(body));
+  },
+
+  passkeyDelete(id: string): Promise<void> {
+    return apiFetch(`/auth/passkeys/${encodeURIComponent(id)}`, { method: "DELETE" });
   },
 } as const;

@@ -41,6 +41,24 @@ export function toCreationOptions(json: {
   };
 }
 
+/** Authentication options JSON (from the API) → navigator.credentials.get input. */
+export function toRequestOptions(json: {
+  challenge: string;
+  rpId?: string;
+  allowCredentials?: { id: string; type: "public-key"; transports?: AuthenticatorTransport[] }[];
+  timeout?: number;
+  userVerification?: "required" | "preferred" | "discouraged";
+}): PublicKeyCredentialRequestOptions {
+  return {
+    ...json,
+    challenge: base64UrlToBuffer(json.challenge),
+    allowCredentials: json.allowCredentials?.map((cred) => ({
+      ...cred,
+      id: base64UrlToBuffer(cred.id),
+    })),
+  };
+}
+
 /**
  * A credential from navigator.credentials.create() → the API's verify body.
  * The envelope is deliberately permissive server-side (SimpleWebAuthn does
@@ -69,6 +87,36 @@ export function registrationToPayload(credential: PublicKeyCredential): Record<s
     response: {
       attestationObject: bufferToBase64Url(attestationObject),
       clientDataJSON: bufferToBase64Url(clientDataJSON),
+    },
+  };
+}
+
+/**
+ * A credential from navigator.credentials.get() → the API's verify body.
+ * Same WebAuthn-L4 read-only-property note as {@link registrationToPayload}.
+ * `userHandle` is optional in the assertion response; it goes out only when
+ * the authenticator returned one.
+ */
+export function assertionToPayload(credential: PublicKeyCredential): Record<string, unknown> {
+  const response = credential.response;
+  if (!(response instanceof AuthenticatorAssertionResponse)) {
+    throw new Error("Unexpected credential type from the authenticator");
+  }
+  const authenticatorData = response.authenticatorData;
+  const clientDataJSON = response.clientDataJSON;
+  if (!(authenticatorData instanceof ArrayBuffer) || !(clientDataJSON instanceof ArrayBuffer)) {
+    throw new Error("This browser's WebAuthn implementation is not supported");
+  }
+  const userHandle = response.userHandle;
+  return {
+    id: credential.id,
+    rawId: bufferToBase64Url(credential.rawId),
+    type: credential.type,
+    clientExtensionResults: {},
+    response: {
+      authenticatorData: bufferToBase64Url(authenticatorData),
+      clientDataJSON: bufferToBase64Url(clientDataJSON),
+      ...(userHandle instanceof ArrayBuffer ? { userHandle: bufferToBase64Url(userHandle) } : {}),
     },
   };
 }

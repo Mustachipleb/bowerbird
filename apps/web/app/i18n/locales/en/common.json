@@ -23,6 +23,8 @@
     "body": "Enter your email address and we'll send you a sign-in link. We deliberately don't confirm whether an address is known, so nobody can check who is a member.",
     "submit": "Send the sign-in link",
     "submitting": "Working…",
+    "passkey": "Log in with a passkey",
+    "passkeyError": "Passkey sign-in didn't work. You can also sign in with a sign-in link.",
     "haveInvite": "I have an invite"
   },
   "invite": {
@@ -64,6 +66,8 @@
     "addPasskey": "Add a passkey",
     "addPasskeyPending": "Working…",
     "passkeyError": "Adding it didn't work. Try again or use another device.",
+    "removePasskey": "Remove",
+    "removePasskeyError": "Removing it didn't work. Try again.",
     "invitesTitle": "Your invites",
     "invitesBody": "Your balance refills on its own: two per month, banked up to five. It depends only on time — not on your behaviour.",
     "invitesPaused": "Creating new invites is temporarily paused. Existing codes keep working.",

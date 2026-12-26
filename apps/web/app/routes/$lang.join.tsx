@@ -1,23 +1,28 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+
+import type { SessionResponse } from "@bowerbird/contracts";
 
 import { isSupportedLocale } from "~/i18n/locales";
 import { api, ApiError } from "~/lib/api";
+import { assertionToPayload, toRequestOptions } from "~/lib/webauthn";
 
 import { Button } from "~/components/ui/Button";
 import { Field, TextInput } from "~/components/ui/Field";
 
 /**
- * Sign in for existing members: request a magic link. The API answers
- * identically whether or not the address has an account (no enumeration),
- * so this page always proceeds to the check-email state.
+ * Sign in for existing members: request a magic link, or — for members who
+ * added one — sign in with a passkey. The API answers identically whether or
+ * not the address has an account (no enumeration), so this page always
+ * proceeds to the check-email state, and passkey failures stay generic.
  */
 export default function JoinPage() {
   const { t } = useTranslation();
   const { lang } = useParams();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const locale = isSupportedLocale(lang) ? lang : "nl";
 
   const [email, setEmail] = useState("");
@@ -25,6 +30,25 @@ export default function JoinPage() {
   const mutation = useMutation({
     mutationFn: () => api.requestMagicLink({ email: email.trim(), locale }),
     onSuccess: () => navigate(`/${locale}/check-email`),
+  });
+
+  const passkeyMutation = useMutation({
+    mutationFn: async (): Promise<SessionResponse> => {
+      const normalized = email.trim();
+      const { challengeId, options } = await api.passkeyLoginOptions(normalized);
+      const credential = await navigator.credentials.get({
+        publicKey: toRequestOptions(options),
+      });
+      if (credential === null || !(credential instanceof PublicKeyCredential)) {
+        throw new Error("The authenticator did not return a credential");
+      }
+      return api.passkeyLoginVerify(normalized, challengeId, assertionToPayload(credential));
+    },
+    onSuccess: (session) => {
+      // Same shared session state the magic-link flow ends up in.
+      queryClient.setQueryData(["session"], session);
+      navigate(`/${locale}`);
+    },
   });
 
   function handleSubmit(event: FormEvent) {
@@ -65,9 +89,25 @@ export default function JoinPage() {
           </p>
         ) : null}
 
-        <Button type="submit" disabled={mutation.isPending}>
-          {mutation.isPending ? t("join.submitting") : t("join.submit")}
-        </Button>
+        {passkeyMutation.isError ? (
+          <p role="alert" className="text-sm text-red-700">
+            {t("join.passkeyError")}
+          </p>
+        ) : null}
+
+        <div className="flex flex-col gap-2">
+          <Button type="submit" disabled={mutation.isPending}>
+            {mutation.isPending ? t("join.submitting") : t("join.submit")}
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={email.trim() === "" || passkeyMutation.isPending}
+            onClick={() => passkeyMutation.mutate()}
+          >
+            {passkeyMutation.isPending ? t("join.submitting") : t("join.passkey")}
+          </Button>
+        </div>
       </form>
 
       <p className="text-sm text-stone-500">

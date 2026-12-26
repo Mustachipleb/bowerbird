@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { base64UrlToBuffer, bufferToBase64Url, toCreationOptions } from "~/lib/webauthn";
+import {
+  base64UrlToBuffer,
+  bufferToBase64Url,
+  toCreationOptions,
+  toRequestOptions,
+} from "~/lib/webauthn";
 
 /** Deterministic byte pattern covering 0, 255, and values that produce +//in base64. */
 function testBytes(length: number): Uint8Array {
@@ -79,5 +84,37 @@ describe("toCreationOptions", () => {
     expect(options.excludeCredentials).toBeUndefined();
     expect(options.challenge).toBeInstanceOf(ArrayBuffer);
     expect(options.user.id).toBeInstanceOf(ArrayBuffer);
+  });
+});
+
+describe("toRequestOptions", () => {
+  it("converts challenge and allow-list ids to ArrayBuffer and preserves the rest", () => {
+    const options = toRequestOptions({
+      challenge: bufferToBase64Url(testBuffer(32)),
+      rpId: "localhost",
+      allowCredentials: [
+        { id: bufferToBase64Url(testBuffer(16)), type: "public-key" },
+        { id: bufferToBase64Url(testBuffer(32)), type: "public-key", transports: ["internal"] },
+      ],
+      timeout: 60_000,
+      userVerification: "preferred",
+    });
+
+    expect(options.challenge).toBeInstanceOf(ArrayBuffer);
+    expect(options.challenge.byteLength).toBe(32);
+    expect(options.allowCredentials?.[0]?.id).toBeInstanceOf(ArrayBuffer);
+    expect(options.allowCredentials?.[1]?.id.byteLength).toBe(32);
+    expect(options.rpId).toBe("localhost");
+    expect(options.timeout).toBe(60_000);
+    expect(options.userVerification).toBe("preferred");
+  });
+
+  it("works without allowCredentials (the no-enumeration empty case)", () => {
+    const options = toRequestOptions({
+      challenge: bufferToBase64Url(testBuffer(32)),
+      rpId: "localhost",
+    });
+    expect(options.allowCredentials).toBeUndefined();
+    expect(options.challenge).toBeInstanceOf(ArrayBuffer);
   });
 });
