@@ -9,5 +9,6 @@ export default [
     route("check-email", "routes/$lang.check-email.tsx"),
     route("magic-link-error", "routes/$lang.magic-link-error.tsx"),
     route("account", "routes/$lang.account.tsx"),
+    route("bower", "routes/$lang.bower.tsx"),
   ]),
 ] satisfies RouteConfig;
