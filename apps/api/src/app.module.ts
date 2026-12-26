@@ -11,13 +11,16 @@ import { HealthModule } from "./health/health.module.js";
 import { HousekeepingModule } from "./housekeeping/housekeeping.module.js";
 import { IntakeModule } from "./intake/intake.module.js";
 import { InvitesModule } from "./invites/invites.module.js";
+import { PhotosModule } from "./photos/photos.module.js";
+import { ProfilesModule } from "./profiles/profiles.module.js";
 import { UsersModule } from "./users/users.module.js";
 
 /**
  * M1 wiring: identity (magic link + passkey sessions), invites, curated
- * intake, housekeeping. Global defenses: throttling (in-memory; fine for the
- * single-instance beta) and the Origin allow-list for cookie-authenticated
- * state changes (CSRF defense-in-depth on top of SameSite=Lax).
+ * intake, housekeeping. M2 adds the bower (profiles + photos). Global
+ * defenses: throttling (in-memory; fine for the single-instance beta) and
+ * the Origin allow-list for cookie-authenticated state changes (CSRF
+ * defense-in-depth on top of SameSite=Lax).
  *
  * TODO(M2): pino structured logging (nestjs-pino) with redaction.
  */
@@ -30,6 +33,8 @@ import { UsersModule } from "./users/users.module.js";
     AuthModule,
     InvitesModule,
     IntakeModule,
+    ProfilesModule,
+    PhotosModule,
     HousekeepingModule,
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
     ScheduleModule.forRoot(),
