@@ -61,8 +61,21 @@ services:
     environment:
       NODE_ENV: production
       PORT: "3000"
-      # TODO(M1): DATABASE_URL, SMTP_*, session signing material — passed
-      # through deploy/.env on the server (mode 600), never baked into images.
+      # Database: explicit connection string (set DATABASE_URL in deploy/.env).
+      # Not derived from POSTGRES_* below: URL parsing breaks silently when the
+      # password contains @ or / — see deploy/.env.example for the exact format.
+      DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL in deploy/.env}
+      # Public app origin: magic-link redirects and WebAuthn origin checks.
+      WEB_APP_URL: ${WEB_APP_URL:?set WEB_APP_URL in deploy/.env}
+      # Email delivery — MAIL_MODE=memory is refused in production by design.
+      MAIL_MODE: smtp
+      SMTP_HOST: ${SMTP_HOST:?set SMTP_HOST in deploy/.env}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:?set SMTP_FROM in deploy/.env}
+      # WebAuthn relying party id (defaults to WEB_APP_URL's hostname).
+      WEBAUTHN_RP_ID: ${WEBAUTHN_RP_ID:-}
     depends_on:
       postgres:
         condition: service_healthy

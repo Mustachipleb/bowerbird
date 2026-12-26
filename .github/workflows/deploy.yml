@@ -3,8 +3,10 @@ name: Deploy
 # Deploy the images built by release.yml to the VPS:
 #   1. sync deploy/compose.yml + Caddyfile (the server's deploy/.env is
 #      operator-managed and never overwritten by CI),
-#   2. run database migrations — placeholder until M1 adds a schema,
-#   3. docker compose pull && docker compose up -d.
+#   2. pull the new images,
+#   3. run database migrations as a one-shot job (before the new code starts,
+#      so it never runs against an older schema),
+#   4. docker compose up -d.
 #
 # Triggers: automatically after a successful Release run, or manually.
 # Required repository secrets (see README.md "Deployment secrets"):
@@ -73,15 +75,23 @@ jobs:
           scp deploy/compose.yml deploy/Caddyfile \
             "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/deploy/"
 
-      - name: Run database migrations (placeholder until M1)
+      - name: Pull new images
         run: |
           ssh "$DEPLOY_USER@$DEPLOY_HOST" \
-            "cd '$DEPLOY_PATH' && echo 'TODO(M1): run drizzle migrations as a one-shot job (no schema exists yet) — succeeding as placeholder'"
+            "cd '$DEPLOY_PATH' && docker compose -f deploy/compose.yml pull"
 
-      - name: Pull images and restart
+      - name: Run database migrations (one-shot)
+        # Runs the API image's migration runner before any new code starts;
+        # compose brings up (and waits for) the postgres dependency first.
+        # Fails the deploy if migrations fail — the old version keeps running.
         run: |
           ssh "$DEPLOY_USER@$DEPLOY_HOST" \
-            "cd '$DEPLOY_PATH' && docker compose -f deploy/compose.yml pull && docker compose -f deploy/compose.yml up -d --remove-orphans"
+            "cd '$DEPLOY_PATH' && docker compose -f deploy/compose.yml run --rm api node apps/api/dist/db/migrate.js"
+
+      - name: Restart services
+        run: |
+          ssh "$DEPLOY_USER@$DEPLOY_HOST" \
+            "cd '$DEPLOY_PATH' && docker compose -f deploy/compose.yml up -d --remove-orphans"
 
       - name: Show service status
         run: |

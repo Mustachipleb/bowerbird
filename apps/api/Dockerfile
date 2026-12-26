@@ -45,6 +45,9 @@ COPY --from=build /repo/node_modules ./node_modules
 COPY --from=build /repo/apps/api/node_modules ./apps/api/node_modules
 COPY --from=build /repo/packages/contracts/node_modules ./packages/contracts/node_modules
 COPY --from=build /repo/apps/api/dist ./apps/api/dist
+# Migration SQL ships in the runtime image: the deploy workflow runs
+# `node apps/api/dist/db/migrate.js` as a one-shot job before restarting.
+COPY --from=build /repo/apps/api/migrations ./apps/api/migrations
 COPY --from=build /repo/packages/contracts/dist ./packages/contracts/dist
 
 USER node

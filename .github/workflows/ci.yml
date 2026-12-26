@@ -50,6 +50,49 @@ jobs:
       - name: i18n key-parity check
         run: pnpm i18n:check
 
+  integration:
+    name: API integration tests (Postgres)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: bowerbird
+          POSTGRES_PASSWORD: bowerbird
+          POSTGRES_DB: bowerbird
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U bowerbird -d bowerbird"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      # MAIL_MODE is forced to "memory" by test/setup-test-env.ts (required
+      # before imports — see the file header); no SMTP service needed.
+      DATABASE_URL: postgresql://bowerbird:bowerbird@localhost:5432/bowerbird
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup pnpm (version from packageManager field)
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: API integration tests
+        # The suite applies migrations and TRUNCATEs the service container —
+        # it never touches anything else (test/helpers/db.ts warns about this).
+        run: pnpm --filter @bowerbird/api test:integration
+
   docker-build:
     name: Docker build smoke
     runs-on: ubuntu-latest

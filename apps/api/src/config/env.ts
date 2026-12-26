@@ -11,6 +11,16 @@ import { z } from "zod";
 /** Matches `deploy/compose.dev.yml` defaults — local dev works out of the box. */
 export const DEV_DATABASE_URL_DEFAULT = "postgresql://bowerbird:bowerbird@localhost:5432/bowerbird";
 
+/**
+ * Optional strings treat "" as unset. Docker Compose passes empty variables
+ * through as empty strings, which would otherwise turn "not configured" into
+ * "configured with nothing" (empty SMTP auth, empty WebAuthn rp id).
+ */
+const optionalText = z
+  .string()
+  .optional()
+  .transform((value) => (value === "" ? undefined : value));
+
 export const envSchema = z
   .object({
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
@@ -33,13 +43,13 @@ export const envSchema = z
     MAIL_MODE: z.enum(["smtp", "memory"]).default("smtp"),
     SMTP_HOST: z.string().default("localhost"),
     SMTP_PORT: z.coerce.number().int().positive().default(1025),
-    SMTP_USER: z.string().optional(),
-    SMTP_PASSWORD: z.string().optional(),
+    SMTP_USER: optionalText,
+    SMTP_PASSWORD: optionalText,
     SMTP_FROM: z.string().default("Bowerbird <no-reply@bowerbird.example>"),
 
     // --- WebAuthn relying party (M1) -------------------------------------------
     /** Defaults to the hostname of WEB_APP_URL; set explicitly per domain. */
-    WEBAUTHN_RP_ID: z.string().optional(),
+    WEBAUTHN_RP_ID: optionalText,
     WEBAUTHN_RP_NAME: z.string().default("Bowerbird"),
 
     // --- Invite budget (spec §3.1: 2/month, banked to 5, 30-day codes) ---------

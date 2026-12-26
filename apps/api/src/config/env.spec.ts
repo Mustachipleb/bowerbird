@@ -43,6 +43,13 @@ describe("loadEnv (M1 additions)", () => {
     expect(env.WEB_APP_URL).toBe("https://bowerbird.example.org");
   });
 
+  it("treats empty optional strings as unset (compose passes empties through)", () => {
+    const env = loadEnv(baseEnv({ SMTP_USER: "", SMTP_PASSWORD: "", WEBAUTHN_RP_ID: "" }));
+    expect(env.SMTP_USER).toBeUndefined();
+    expect(env.SMTP_PASSWORD).toBeUndefined();
+    expect(env.WEBAUTHN_RP_ID).toBeUndefined();
+  });
+
   it("rejects malformed numbers and emails early", () => {
     expect(() => loadEnv(baseEnv({ PORT: "not-a-port" }))).toThrow(/PORT/);
     expect(() => loadEnv(baseEnv({ SESSION_TTL_DAYS: "-3" }))).toThrow(/SESSION_TTL_DAYS/);
