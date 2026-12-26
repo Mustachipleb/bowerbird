@@ -110,6 +110,65 @@ Decisions made while building M1 (identity) that refine this document:
     the vendor decision stays open — the integration hook is the
     `ageConfirmed` field plus the auth module.
 
+### M2 (2026-12-26)
+
+Decisions made while building M2 (the bower) that refine this document:
+
+1. **Scope (approved by the human, v3 final, 2026-12-26)**: the bower editor
+   is six section cards — identity (gender + optional note + pronouns +
+   attraction), looking-for (intent, relationship style, birth year, city,
+   age range), story (bio), photos, dealbreakers (children / smoking / faith
+   / politics / relationship style), and the questionnaire (18 curated value
+   slugs, pick up to five, **never ranked** + the pace card). Attraction is a
+   plain set of *women / men / nonbinary people* (all three = everyone) —
+   **no orientation labels are collected**. There is **no completeness
+   metric** anywhere: the bower is built up over weeks and nothing measures
+   how "done" it is (spec §4.1).
+2. **Photo storage (resolves open question #2)**: M2 stores photos on a local
+   Docker volume; the S3/Hetzner driver is implemented and unit-tested and
+   switched on via `STORAGE_DRIVER=local|s3` when a bucket exists. Keys are
+   server-generated (`photos/<userId>/<uuid>.jpg` — never the client's
+   filename); photos are owner-only in M2 (read + delete through the
+   authenticated endpoint).
+3. **Photo pipeline**: every upload is re-encoded with sharp — auto-orient →
+   resize to ≤1600px longest edge → JPEG q82 (mozjpeg) — so **EXIF/GPS is
+   stripped before storage** (proved on the bytes served back out of storage,
+   in both the integration suite and the browser E2E). Accepted formats are
+   sniffed from the bytes with sharp metadata (jpeg/png/webp), not the
+   client's content-type; a 10 MB multer limit and a six-photo cap (409 past
+   it) bound the surface.
+4. **One error envelope everywhere**: a global `ErrorEnvelopeFilter`
+   normalises every non-2xx to `{code, message}`. Throw-site envelopes pass
+   through; framework errors are mapped (413→`payload_too_large`,
+   415→`unsupported_media_type`, 5xx→`internal_error`, unmapped 4xx→
+   `request_failed`) and Nest's default `statusCode`/`error` fields dropped.
+   This is what makes the contracts' "every error carries `{code,message}`"
+   true even for multer/busboy/framework failures, which Nest transforms into
+   `HttpException`s with its own shape.
+5. **Binary responses**: Nest 12 JSON-serialises a returned `Buffer`
+   (`{"type":"Buffer",…}`); photo bytes go back through `StreamableFile` with
+   the stored content type.
+6. **Profile semantics**: `profiles` is 1:1 with `users` and is created empty
+   on first read. The editor saves **section-wise**: a `PUT` patch where
+   `undefined` fields are untouched and `null` clears (attraction `null`
+   normalises to `[]` — the column is `NOT NULL`). Dealbreakers replace the
+   whole structured value; smoking `willingToQuit` is only accepted — and only
+   sent by the UI — for the *occasional* habit (the server rejects it
+   otherwise).
+7. **Declaration data only**: birth **year** (never date of birth) and a
+   coarse city — enough for mutual age-range matching, no precise location
+   (spec §4.2 / §5 minimisation).
+8. **Docker volume ownership**: a fresh named volume is root-owned while the
+   API runs as `USER node`, so the first upload would hit `EACCES`; the API
+   Dockerfile pre-creates `/data/photos` `chown node:node` before dropping
+   privileges.
+9. **Browser E2E**: a real Firefox (headless) suite driven over W3C/WebDriver
+   (geckodriver) against the production Docker stack walks the whole bower
+   flow — sign-in, all six sections, persistence across reload, photo resize
+   + EXIF stripping on the served bytes, the six-photo cap, the conditional
+   smoking follow-up, the questionnaire cap, and the fr/en surfaces (21
+   checks). It is a local harness (like the M1 browser suite), not committed.
+
 ---
 
 ## 1. Decisions at a glance
@@ -265,7 +324,7 @@ Hetzner Object Storage: photos (S3-compatible, EU)
 |---|---|
 | **M0 — Foundations** | Monorepo scaffold; CI; Dockerfiles; compose + Caddy; ghcr push + first deploy of a hello-world. |
 | **M1 — Identity** | Schema baseline; auth (magic link + passkey, sessions); invite flow (codes, vouchers, budgets, interest form); admin seed. |
-| **M2 — Bower** | Profile sections; identity/pronouns/orientation; hours; photos with EXIF stripping; deeper questionnaire (values, dealbreakers, pace card); nl/fr/en i18n live. |
+| **M2 — Bower** ✅ | Section-wise profile editor; identity/pronouns/attraction (no orientation labels); photos with EXIF stripping; dealbreakers + questionnaire (18 values, pace card); nl/fr/en i18n live. (§0 M2.) |
 | **M3 — Matching** | Eligibility filters; alignment bands; fair-exposure scheduler; daily sets (3–5); one outgoing interest per day; match/silence; "why you're seeing them". |
 | **M4 — Conversation** | Shared-prompt openers; graceful close; dormant archiving; notifications (opt-in). |
 | **M5 — Trust** | Report/block; moderation queue + audit log; DSA records; export/delete flows; retention jobs. |

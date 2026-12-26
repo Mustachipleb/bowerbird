@@ -5,9 +5,11 @@ Belgium: invite-only national beta, 18+, Dutch/French/English, co-op/non-profit
 (vzw/ASBL) funded and donation-funded. Courtship as care, not extraction — the
 platform is deliberately designed to be _finished with_.
 
-This repository is currently at **M1 — Identity**: magic-link + passkey
-auth, invite-only onboarding (schema baseline, sessions, invite budgets,
-curated intake) and an admin seed — on top of the M0 monorepo skeleton.
+This repository is currently at **M2 — Bower**: the section-wise profile
+editor (identity/pronouns/attraction, looking-for, story, photos with EXIF
+stripping, dealbreakers, and the values + pace-card questionnaire), on top of
+the M1 identity foundation (magic-link + passkey auth, invite-only onboarding)
+and the M0 monorepo skeleton.
 
 ## Documentation
 
@@ -72,6 +74,37 @@ pnpm dev:web
 
 Magic links are single-use with a 15-minute TTL; every failure mode lands
 on the same generic error page (no account enumeration by design).
+
+## Building your bower locally (M2)
+
+Sign in, then open **your bower** from the account page (`/nl/bower`). It is
+six cards, each with its own save — the bower is built up over weeks and
+nothing measures how "done" it is (no completeness metric):
+
+1. **Identity** — gender, an optional note, pronouns and attraction. Attraction
+   is a plain set (*women / men / nonbinary people*; all three = everyone) —
+   no orientation labels are collected. Every field is optional: this is
+   GDPR Art. 9 special-category data.
+2. **Looking for** — intent, relationship style, birth **year** (declaration
+   data for mutual age-range matching — never date of birth), a coarse city,
+   and the age range you're open to.
+3. **Your story** — a bio in your own voice. No prompts, no scored counters.
+4. **Photos** — up to six. Every upload is re-encoded server-side (resized to
+   ≤1600px, **EXIF/GPS stripped before storage**) and the card says so, because
+   it's a privacy promise members should see. Photos are owner-only in M2.
+5. **Dealbreakers** — structured boundaries (children / smoking / faith /
+   politics / relationship style), not a scored quiz. The smoking topic asks
+   "would you quit entirely?" only for occasional smokers.
+6. **Values & pace** — pick up to five of 18 curated values (a set, never
+   ranked) plus the pace card (meeting pace / messaging rhythm / date style).
+
+Photos land on a local Docker volume by default (`STORAGE_DRIVER=local`,
+`STORAGE_LOCAL_DIR=/data/photos`); the S3/Hetzner driver is implemented and
+switched on via env (`STORAGE_DRIVER=s3` + `STORAGE_S3_*`) when a bucket
+exists. Running the API on the host (dev), point `STORAGE_LOCAL_DIR` at a
+writable directory (the `/data/photos` default is root-owned and only exists
+inside the container). The `profiles` row is created empty on first read; the
+editor saves section-wise (an omitted field is untouched, `null` clears it).
 
 ## Quality gates
 
@@ -178,10 +211,10 @@ flake.nix       Nix dev shell (Node 24 + pnpm 12)
 
 ## Roadmap
 
-**M0 Foundations + M1 Identity (done)** → M2 Bower (profiles, questionnaire)
-→ M3 Matching (declared-only, fair exposure) → M4 Conversation → M5 Trust
-(moderation, DSA records, export/delete) → M6 Launch readiness. Details in
-[`docs/architecture.md`](./docs/architecture.md) §8; M1 build decisions in §0.
+**M0 Foundations + M1 Identity + M2 Bower (done)** → M3 Matching
+(declared-only, fair exposure) → M4 Conversation → M5 Trust (moderation, DSA
+records, export/delete) → M6 Launch readiness. Details in
+[`docs/architecture.md`](./docs/architecture.md) §8; build decisions in §0.
 
 ## Privacy & principles (short version)
 
