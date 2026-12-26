@@ -109,6 +109,32 @@ default `latest` for local builds); `.github/workflows/release.yml` builds and
 pushes `ghcr.io/<owner>/bowerbird-{web,api}` with immutable `sha-<short>` tags
 on every push to `main`.
 
+### Verify the production stack locally
+
+The strongest local check runs the _same_ images and order as a real deploy —
+build, migrate as a one-shot, bring it up, seed — and walks the identity flow
+through the Caddy TLS edge (not the dev server):
+
+```sh
+cp deploy/.env.example deploy/.env   # set IMAGE_OWNER, POSTGRES_PASSWORD, and
+                                     # DATABASE_URL / WEB_APP_URL / SMTP_HOST / SMTP_FROM
+cd deploy
+docker compose -f compose.yml build
+docker compose -f compose.yml run --rm api node apps/api/dist/db/migrate.js
+docker compose -f compose.yml up -d
+docker compose -f compose.yml run --rm api node apps/api/dist/scripts/seed.js \
+  --email ops@example.org --genesis 5
+```
+
+Then sign in at the stack's web origin and repeat the identity flow above —
+for email, run the Mailpit from `compose.dev.yml` and point `SMTP_HOST` at it
+(`host.docker.internal` from inside the stack; under rootless Docker, where
+that address is unreachable, attach the Mailpit container to the stack's
+network instead). A rootless Docker host can't bind ports `< 1024`, so map
+Caddy's `:80/:443` to unprivileged host ports with a small override
+(`8081:80`, `8443:443`) and set `WEB_APP_URL` to match. Keep the stack's
+Postgres private — the API reaches it by the internal service name.
+
 ## Deployment secrets (configure before the first deploy)
 
 `.github/workflows/deploy.yml` (runs after a successful Release, or manually)
