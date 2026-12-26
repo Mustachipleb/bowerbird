@@ -1,8 +1,11 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
+  NotFoundException,
+  Param,
   Post,
   Res,
   UnauthorizedException,
@@ -140,6 +143,21 @@ export class PasskeysController {
         lastUsedAt: p.lastUsedAt?.toISOString() ?? null,
       })),
     });
+  }
+
+  /** Remove one of the signed-in user's own passkeys. */
+  @Delete(":id")
+  @UseGuards(SessionGuard)
+  @HttpCode(204)
+  async deletePasskey(@CurrentUser() user: User, @Param("id") id: string): Promise<void> {
+    const deleted = await this.passkeys.deleteCredential(user.id, id);
+    if (!deleted) {
+      // One honest 404 for "not yours" and "doesn't exist" — same shape.
+      throw new NotFoundException({
+        code: "passkey_not_found",
+        message: "No such passkey",
+      });
+    }
   }
 
   /** Map passkey failures onto honest, non-probing HTTP errors. */

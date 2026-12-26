@@ -538,6 +538,120 @@ describe("Identity flows (integration)", () => {
     expect(replay.body.code).toBe("passkey_challenge_invalid");
   });
 
+  it("deletes one of the member's own passkeys", async () => {
+    // The list exposes the credential's row id; diff before/after a
+    // registration to find the new one, then delete it.
+    const beforeList = await request(app.getHttpServer())
+      .get("/api/auth/passkeys")
+      .set("Cookie", inviterCookie as string)
+      .expect(200);
+
+    const regOptions = await request(app.getHttpServer())
+      .post("/api/auth/passkeys/register/options")
+      .set("Cookie", inviterCookie as string)
+      .expect(200);
+    const credential = buildRegistrationCredential({
+      challenge: regOptions.body.options.challenge as string,
+      origin: WEB_APP_URL,
+      rpId: "localhost",
+    });
+    await request(app.getHttpServer())
+      .post("/api/auth/passkeys/register/verify")
+      .set("Cookie", inviterCookie as string)
+      .send({ challengeId: regOptions.body.challengeId, credential: credential.payload })
+      .expect(204);
+
+    const afterList = await request(app.getHttpServer())
+      .get("/api/auth/passkeys")
+      .set("Cookie", inviterCookie as string)
+      .expect(200);
+    expect(afterList.body.passkeys).toHaveLength(beforeList.body.passkeys.length + 1);
+    const added = afterList.body.passkeys.find(
+      (p: { id: string }) => !beforeList.body.passkeys.some((b: { id: string }) => b.id === p.id),
+    ) as { id: string } | undefined;
+    if (added === undefined) {
+      throw new Error("registered credential not found in the list");
+    }
+
+    await request(app.getHttpServer())
+      .delete(`/api/auth/passkeys/${added.id}`)
+      .set("Cookie", inviterCookie as string)
+      .expect(204);
+
+    const finalList = await request(app.getHttpServer())
+      .get("/api/auth/passkeys")
+      .set("Cookie", inviterCookie as string)
+      .expect(200);
+    expect(finalList.body.passkeys).toHaveLength(beforeList.body.passkeys.length);
+    expect(finalList.body.passkeys.map((p: { id: string }) => p.id)).not.toContain(added.id);
+
+    // Deleting it again — or a malformed id — is one honest 404, never a 500.
+    await request(app.getHttpServer())
+      .delete(`/api/auth/passkeys/${added.id}`)
+      .set("Cookie", inviterCookie as string)
+      .expect(404);
+    await request(app.getHttpServer())
+      .delete("/api/auth/passkeys/not-a-uuid")
+      .set("Cookie", inviterCookie as string)
+      .expect(404);
+  });
+
+  it("cannot delete another member's passkey (ownership is enforced)", async () => {
+    // A second member signs in and registers their own credential.
+    await insertUser("othermember@example.org");
+    await request(app.getHttpServer())
+      .post("/api/auth/magic-link")
+      .send({ email: "othermember@example.org", locale: "nl" })
+      .expect(202);
+    const signIn = await request(app.getHttpServer())
+      .get(`/api/auth/magic-link/${latestToken()}`)
+      .expect(302);
+    const otherCookie = sessionCookie(signIn);
+
+    const regOptions = await request(app.getHttpServer())
+      .post("/api/auth/passkeys/register/options")
+      .set("Cookie", otherCookie as string)
+      .expect(200);
+    const credential = buildRegistrationCredential({
+      challenge: regOptions.body.options.challenge as string,
+      origin: WEB_APP_URL,
+      rpId: "localhost",
+    });
+    await request(app.getHttpServer())
+      .post("/api/auth/passkeys/register/verify")
+      .set("Cookie", otherCookie as string)
+      .send({ challengeId: regOptions.body.challengeId, credential: credential.payload })
+      .expect(204);
+
+    const ownerList = await request(app.getHttpServer())
+      .get("/api/auth/passkeys")
+      .set("Cookie", otherCookie as string)
+      .expect(200);
+    const theirCredential = ownerList.body.passkeys[0] as { id: string };
+
+    // The inviter tries to delete it: 404, and it survives for its owner…
+    await request(app.getHttpServer())
+      .delete(`/api/auth/passkeys/${theirCredential.id}`)
+      .set("Cookie", inviterCookie as string)
+      .expect(404);
+    const stillThere = await request(app.getHttpServer())
+      .get("/api/auth/passkeys")
+      .set("Cookie", otherCookie as string)
+      .expect(200);
+    expect(stillThere.body.passkeys.map((p: { id: string }) => p.id)).toContain(theirCredential.id);
+
+    // …and unauthenticated deletes never work.
+    await request(app.getHttpServer())
+      .delete(`/api/auth/passkeys/${theirCredential.id}`)
+      .expect(401);
+
+    // The owner can delete their own.
+    await request(app.getHttpServer())
+      .delete(`/api/auth/passkeys/${theirCredential.id}`)
+      .set("Cookie", otherCookie as string)
+      .expect(204);
+  });
+
   // --- 8. logout --------------------------------------------------------------------
 
   it("logout destroys the session", async () => {

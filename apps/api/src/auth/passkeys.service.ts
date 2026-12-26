@@ -10,7 +10,7 @@ import {
   type AuthenticationResponseJSON,
   type RegistrationResponseJSON,
 } from "@simplewebauthn/server";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import type { Env } from "../config/env.js";
 import { DB, type Database } from "../db/db.module.js";
@@ -26,6 +26,9 @@ import { users, webauthnCredentials, type User } from "../db/schema.js";
  */
 
 const CHALLENGE_TTL_MS = 5 * 60_000;
+
+/** Postgres uuid shape — anything else must not reach a uuid comparison. */
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface StoredChallenge {
   value: string;
@@ -214,6 +217,21 @@ export class PasskeysService {
       })
       .from(webauthnCredentials)
       .where(eq(webauthnCredentials.userId, userId));
+  }
+
+  /**
+   * Remove one of the user's own credentials. The ownership predicate is part
+   * of the query itself, so another member's credential id deletes nothing.
+   * Malformed ids are rejected here rather than blowing up the uuid
+   * comparison (a 404, not a 500). Returns true when a row was removed.
+   */
+  async deleteCredential(userId: string, credentialId: string): Promise<boolean> {
+    if (!UUID_RE.test(credentialId)) return false;
+    const deleted = await this.db
+      .delete(webauthnCredentials)
+      .where(and(eq(webauthnCredentials.id, credentialId), eq(webauthnCredentials.userId, userId)))
+      .returning({ id: webauthnCredentials.id });
+    return deleted.length > 0;
   }
 
   // --- Challenge store (in-process, TTL'd) -----------------------------------
