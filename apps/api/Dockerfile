@@ -41,12 +41,11 @@ WORKDIR /repo
 COPY --from=build /repo/package.json /repo/pnpm-workspace.yaml /repo/pnpm-lock.yaml /repo/.npmrc ./
 COPY --from=build /repo/apps/api/package.json ./apps/api/
 COPY --from=build /repo/packages/contracts/package.json ./packages/contracts/
-COPY --from=build /repo/packages/config/package.json ./packages/config/
 COPY --from=build /repo/node_modules ./node_modules
 COPY --from=build /repo/apps/api/node_modules ./apps/api/node_modules
 COPY --from=build /repo/packages/contracts/node_modules ./packages/contracts/node_modules
-COPY --from=build /repo/packages/config/node_modules ./packages/config/node_modules
 COPY --from=build /repo/apps/api/dist ./apps/api/dist
+COPY --from=build /repo/packages/contracts/dist ./packages/contracts/dist
 
 USER node
 EXPOSE 3000
@@ -54,4 +53,6 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
   CMD wget -qO- http://127.0.0.1:3000/api/health || exit 1
 
-CMD ["node", "dist/main.js"]
+# pnpm workspace layout: the API lives in apps/api, so its entry point is
+# apps/api/dist/main.js relative to the /repo workdir.
+CMD ["node", "apps/api/dist/main.js"]
