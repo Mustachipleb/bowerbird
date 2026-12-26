@@ -277,7 +277,9 @@ Hetzner Object Storage: photos (S3-compatible, EU)
 
 1. ~~**UI kit / styling details**~~ — decided at M1: hand-rolled Tailwind
    components, no headless library (approved by the human; see §0 M1 note 3).
-2. **Object storage vs local volume** — Hetzner Object Storage assumed; local volume acceptable for earliest dev.
+2. ~~**Object storage vs local volume**~~ — decided at M2 planning
+   (2026-12-26): **local Docker volume for M2**; the S3/Hetzner driver is
+   implemented and unit-tested, switched on via env when a bucket exists.
 3. ~~**Identity verification / age assurance vendor**~~ — decided by the
    product owner (2026-12-26): **no third-party age assurance for now.**
    Current age-verification systems (ID-document checks, face-based age
@@ -290,6 +292,8 @@ Hetzner Object Storage: photos (S3-compatible, EU)
    product-owner approval — the spec is not edited without it). Revisit if
    regulation forces verified assurance before a public launch, or if the
    product owner revisits the position.
-4. **Email provider** — Brevo vs Mailjet; both EU, decide at M2.
+4. ~~**Email provider**~~ — deferred to pre-beta (2026-12-26): no M2 code
+   depends on it (`MAIL_MODE=smtp` works with any provider); decide when the
+   deployed stack needs real outbound email.
 5. **Donation rails** — Stripe assumed; decide whether donations open at beta launch or later.
 6. **Sentry vs self-hosted GlitchTip** — Sentry EU is less ops; GlitchTip is fully self-hosted.
