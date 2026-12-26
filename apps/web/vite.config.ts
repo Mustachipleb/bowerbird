@@ -7,4 +7,14 @@ export default defineConfig({
   resolve: {
     tsconfigPaths: true,
   },
+  server: {
+    // Dev: same-origin /api through the Vite server (the API runs on the
+    // host via `pnpm dev:api`). Production gets the same shape from Caddy.
+    proxy: {
+      "/api": {
+        target: "http://localhost:3000",
+        changeOrigin: true,
+      },
+    },
+  },
 });

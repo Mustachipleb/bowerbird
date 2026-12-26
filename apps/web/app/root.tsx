@@ -9,6 +9,7 @@ import {
 
 import type { Route } from "./+types/root";
 import "~/i18n/config";
+import { SessionProvider } from "~/lib/session";
 import "./app.css";
 
 export const links: Route.LinksFunction = () => [];
@@ -36,7 +37,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-  return <Outlet />;
+  return (
+    <SessionProvider>
+      <Outlet />
+    </SessionProvider>
+  );
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {

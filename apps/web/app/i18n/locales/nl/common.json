@@ -1,12 +1,108 @@
 {
-  "smoke": {
-    "title": "Bowerbird wordt gebouwd",
-    "body": "Dit is de M0-fundering: een werkend monorepo-skelet, nog zonder productfuncties. De uitnodiging-only bèta volgt in M1.",
-    "languageLabel": "Kies je taal"
+  "language": {
+    "label": "Kies je taal"
   },
   "notFound": {
     "title": "Pagina niet gevonden",
     "body": "Deze pagina bestaat (nog) niet.",
     "home": "Naar de startpagina"
+  },
+  "landing": {
+    "title": "Een dating community zonder spelletjes",
+    "body": "Bowerbird is een uitnodigings-only dating community voor België. Geen swipe-deals, geen scores of ranglijsten — gewoon mensen die echt iemand willen ontmoeten. Elk lid komt binnen via iemand die ze vertrouwen.",
+    "signedInAs": "Je bent ingelogd als {{email}}.",
+    "goToAccount": "Naar je account",
+    "doors": "Wat wil je doen?",
+    "haveInvite": "Ik heb een uitnodiging",
+    "areMember": "Ik ben al lid",
+    "interestTitle": "Nog geen uitnodiging?",
+    "interestBody": "Laat weten dat je interesse hebt. We selecteren per reeks op openbaar gepubliceerde criteria, met prioriteit voor ondervertegenwoordigde groepen voor de balans. Er is geen positie in een wachtrij en geen nummer dat je kunt volgen — alleen geduld."
+  },
+  "join": {
+    "title": "Inloggen als lid",
+    "body": "Vul je e-mailadres in en we sturen je een inloglink. We bevestigen bewust niet of een adres bekend is, zodat niemand kan nagaan wie er lid is.",
+    "submit": "Stuur de inloglink",
+    "submitting": "Bezig…",
+    "haveInvite": "Ik heb een uitnodiging"
+  },
+  "invite": {
+    "title": "Maak gebruik van je uitnodiging",
+    "body": "Vul de code in die je van een lid hebt gekregen, plus je e-mailadres. Je krijgt dan een inloglink; je account wordt aangemaakt zodra je die link opent.",
+    "codeHint": "16 tekens, zoals XXXX-XXXX-XXXX-XXXX — spaties en streepjes maken niet uit.",
+    "codeInvalid": "Deze code is ongeldig, verlopen of al gebruikt. Vraag een nieuwe aan bij wie je uitnodiging hebt gekregen.",
+    "age": "Ik verklaar dat ik 18 jaar of ouder ben.",
+    "submit": "Stuur de inloglink",
+    "submitting": "Bezig…",
+    "backHome": "Terug naar de startpagina"
+  },
+  "checkEmail": {
+    "title": "Check je mailbox",
+    "body": "Als er een link voor je klaarligt, staat die nu in je mailbox. De link is een tijdje geldig en slechts één keer te gebruiken.",
+    "spam": "Niets gezien? Check ook je spamfolder.",
+    "backHome": "Terug naar de startpagina"
+  },
+  "magicLinkError": {
+    "title": "Deze link werkt niet meer",
+    "body": "Links zijn één keer geldig en verlopen na verloop van tijd. Geen probleem: vraag een nieuwe aan of gebruik een verse uitnodiging.",
+    "next": "Wat nu?",
+    "requestNew": "Vraag een nieuwe inloglink aan",
+    "redeemInvite": "Heb je een uitnodiging? Maak hem hier geldig",
+    "backHome": "Terug naar de startpagina"
+  },
+  "account": {
+    "title": "Je account",
+    "loading": "Laden…",
+    "roleMember": "Lid",
+    "roleAdmin": "Beheerder",
+    "signOut": "Uitloggen",
+    "signingOut": "Uitloggen…",
+    "backHome": "Terug naar de startpagina",
+    "passkeysTitle": "Passkeys",
+    "passkeysBody": "Optioneel: log sneller in met je vingerafdruk of passkey. Magic links blijven altijd werken.",
+    "passkeysEmpty": "Nog geen passkey toegevoegd.",
+    "passkeyAddedOn": "Toegevoegd op {{date}}",
+    "addPasskey": "Passkey toevoegen",
+    "addPasskeyPending": "Bezig…",
+    "passkeyError": "Toevoegen lukte niet. Probeer het opnieuw of gebruik een ander apparaat.",
+    "invitesTitle": "Jouw uitnodigingen",
+    "invitesBody": "Je balans vult zich vanzelf: twee per maand, opgespaard tot vijf. Hij hangt alleen van de tijd af — niet van je gedrag.",
+    "invitesPaused": "Het aanmaken van nieuwe uitnodigingen is tijdelijk gepauzeerd. Bestaande codes blijven werken.",
+    "invitesAvailable": "{{available}} van de {{cap}} uitnodigingen beschikbaar",
+    "invitesReplenish": "Er komen {{perMonth}} bij per maand.",
+    "inviteCreated": "Je uitnodiging staat klaar — één keer te gebruiken:",
+    "inviteExpires": "Geldig tot {{date}}.",
+    "inviteCopy": "Kopieer code",
+    "inviteCopied": "Gekopieerd!",
+    "createInvite": "Nieuwe uitnodiging",
+    "creating": "Bezig…"
+  },
+  "intake": {
+    "successTitle": "Bedankt voor je interesse",
+    "successBody": "We bewaren je interesse voor de volgende reeks en selecteren op openbaar gepubliceerde criteria. Geen positie in een wachtrij — alleen geduld.",
+    "genderPlaceholder": "Maak een keuze",
+    "gender": {
+      "woman": "Vrouw",
+      "man": "Man",
+      "nonbinary": "Non-binair",
+      "undisclosed": "Zeg ik niet"
+    },
+    "age": "Ik verklaar dat ik 18 jaar of ouder ben.",
+    "submit": "Stuur aan",
+    "submitting": "Bezig…"
+  },
+  "fields": {
+    "email": "E-mailadres",
+    "city": "Stad of regio",
+    "gender": "Gender",
+    "code": "Uitnodigingscode",
+    "locale": "Taal"
+  },
+  "errors": {
+    "generic": "Er ging iets mis. Probeer het later opnieuw."
+  },
+  "locale": {
+    "nl": "Nederlands",
+    "fr": "Français",
+    "en": "English"
   }
 }

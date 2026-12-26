@@ -13,7 +13,7 @@ export function LanguageSwitcher() {
   const currentLocale = LOCALES.find((locale) => pathname.startsWith(`/${locale}`));
 
   return (
-    <nav aria-label={t("smoke.languageLabel")} className="flex gap-2">
+    <nav aria-label={t("language.label")} className="flex gap-2">
       {LOCALES.map((locale) => {
         const isActive = locale === currentLocale;
         return (

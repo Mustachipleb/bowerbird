@@ -1,12 +1,108 @@
 {
-  "smoke": {
-    "title": "Bowerbird is being built",
-    "body": "This is the M0 foundation: a working monorepo skeleton, with no product features yet. The invite-only beta follows in M1.",
-    "languageLabel": "Choose your language"
+  "language": {
+    "label": "Choose your language"
   },
   "notFound": {
     "title": "Page not found",
-    "body": "This page does not exist (yet).",
-    "home": "Go to the start page"
+    "body": "This page doesn't exist (yet).",
+    "home": "Back to the home page"
+  },
+  "landing": {
+    "title": "A dating community without the games",
+    "body": "Bowerbird is an invite-only dating community for Belgium. No compulsive swiping, no scores or leaderboards — just people who genuinely want to meet someone. Every member arrives through someone they trust.",
+    "signedInAs": "You're signed in as {{email}}.",
+    "goToAccount": "Go to your account",
+    "doors": "What would you like to do?",
+    "haveInvite": "I have an invite",
+    "areMember": "I'm already a member",
+    "interestTitle": "No invite yet?",
+    "interestBody": "Let us know you're interested. We select per cohort on published criteria, prioritising under-represented groups for balance. There is no queue position and no number to track — just patience."
+  },
+  "join": {
+    "title": "Member sign-in",
+    "body": "Enter your email address and we'll send you a sign-in link. We deliberately don't confirm whether an address is known, so nobody can check who is a member.",
+    "submit": "Send the sign-in link",
+    "submitting": "Working…",
+    "haveInvite": "I have an invite"
+  },
+  "invite": {
+    "title": "Use your invite",
+    "body": "Enter the code a member gave you, plus your email address. You'll then get a sign-in link; your account is created as soon as you open it.",
+    "codeHint": "16 characters, like XXXX-XXXX-XXXX-XXXX — spaces and dashes don't matter.",
+    "codeInvalid": "This code is invalid, expired or already used. Ask the person who invited you for a new one.",
+    "age": "I confirm I am 18 or older.",
+    "submit": "Send the sign-in link",
+    "submitting": "Working…",
+    "backHome": "Back to the home page"
+  },
+  "checkEmail": {
+    "title": "Check your inbox",
+    "body": "If a link is waiting for you, it's in your inbox now. The link is valid for a while and can only be used once.",
+    "spam": "Seen nothing? Check your spam folder too.",
+    "backHome": "Back to the home page"
+  },
+  "magicLinkError": {
+    "title": "This link no longer works",
+    "body": "Links are single-use and expire after a while. No problem: request a new one or use a fresh invite.",
+    "next": "What now?",
+    "requestNew": "Request a new sign-in link",
+    "redeemInvite": "Have an invite? Redeem it here",
+    "backHome": "Back to the home page"
+  },
+  "account": {
+    "title": "Your account",
+    "loading": "Loading…",
+    "roleMember": "Member",
+    "roleAdmin": "Admin",
+    "signOut": "Sign out",
+    "signingOut": "Signing out…",
+    "backHome": "Back to the home page",
+    "passkeysTitle": "Passkeys",
+    "passkeysBody": "Optional: sign in faster with your fingerprint or passkey. Magic links keep working either way.",
+    "passkeysEmpty": "No passkey added yet.",
+    "passkeyAddedOn": "Added on {{date}}",
+    "addPasskey": "Add a passkey",
+    "addPasskeyPending": "Working…",
+    "passkeyError": "Adding it didn't work. Try again or use another device.",
+    "invitesTitle": "Your invites",
+    "invitesBody": "Your balance refills on its own: two per month, banked up to five. It depends only on time — not on your behaviour.",
+    "invitesPaused": "Creating new invites is temporarily paused. Existing codes keep working.",
+    "invitesAvailable": "{{available}} of {{cap}} invites available",
+    "invitesReplenish": "{{perMonth}} are added each month.",
+    "inviteCreated": "Your invite is ready — single use:",
+    "inviteExpires": "Valid until {{date}}.",
+    "inviteCopy": "Copy code",
+    "inviteCopied": "Copied!",
+    "createInvite": "New invite",
+    "creating": "Working…"
+  },
+  "intake": {
+    "successTitle": "Thanks for your interest",
+    "successBody": "We'll keep your interest for the next cohort and select on published criteria. No queue position — just patience.",
+    "genderPlaceholder": "Choose an option",
+    "gender": {
+      "woman": "Woman",
+      "man": "Man",
+      "nonbinary": "Non-binary",
+      "undisclosed": "Prefer not to say"
+    },
+    "age": "I confirm I am 18 or older.",
+    "submit": "Send",
+    "submitting": "Working…"
+  },
+  "fields": {
+    "email": "Email address",
+    "city": "City or region",
+    "gender": "Gender",
+    "code": "Invite code",
+    "locale": "Language"
+  },
+  "errors": {
+    "generic": "Something went wrong. Try again later."
+  },
+  "locale": {
+    "nl": "Nederlands",
+    "fr": "Français",
+    "en": "English"
   }
 }

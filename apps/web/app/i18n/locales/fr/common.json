@@ -1,12 +1,108 @@
 {
-  "smoke": {
-    "title": "Bowerbird est en cours de construction",
-    "body": "Ceci est le socle M0 : un squelette de monorepo fonctionnel, encore sans fonctionnalités produit. La bêta sur invitation suivra en M1.",
-    "languageLabel": "Choisissez votre langue"
+  "language": {
+    "label": "Choisis ta langue"
   },
   "notFound": {
     "title": "Page introuvable",
-    "body": "Cette page n'existe pas (encore).",
-    "home": "Aller à la page d'accueil"
+    "body": "Cette page n'existe (pas encore).",
+    "home": "Retour à l'accueil"
+  },
+  "landing": {
+    "title": "Une communauté de rencontres sans jeux",
+    "body": "Bowerbird est une communauté de rencontres sur invitation pour la Belgique. Pas de swipe compulsif, pas de scores ni de classements — juste des personnes qui veulent réellement rencontrer quelqu'un. Chaque membre arrive grâce à quelqu'un en qui il a confiance.",
+    "signedInAs": "Tu es connecté·e en tant que {{email}}.",
+    "goToAccount": "Va à ton compte",
+    "doors": "Que veux-tu faire ?",
+    "haveInvite": "J'ai une invitation",
+    "areMember": "Je suis déjà membre",
+    "interestTitle": "Pas encore d'invitation ?",
+    "interestBody": "Fais savoir que ça t'intéresse. Nous sélectionnons par cohorte selon des critères publiés, en priorisant les groupes sous-représentés pour l'équilibre. Il n'y a pas de position dans une file d'attente ni de numéro à suivre — juste de la patience."
+  },
+  "join": {
+    "title": "Connexion des membres",
+    "body": "Indique ton adresse e-mail et nous t'enverrons un lien de connexion. Nous ne confirmons pas sciemment si une adresse est connue, afin que personne ne puisse vérifier qui est membre.",
+    "submit": "Envoyer le lien de connexion",
+    "submitting": "En cours…",
+    "haveInvite": "J'ai une invitation"
+  },
+  "invite": {
+    "title": "Utilise ton invitation",
+    "body": "Saisis le code qu'un membre t'a donné, ainsi que ton adresse e-mail. Tu recevras ensuite un lien de connexion ; ton compte est créé dès que tu l'ouvres.",
+    "codeHint": "16 caractères, comme XXXX-XXXX-XXXX-XXXX — espaces et tirets sans importance.",
+    "codeInvalid": "Ce code est invalide, expiré ou déjà utilisé. Demande-en un nouveau à la personne qui t'a invité.",
+    "age": "Je certifie avoir 18 ans ou plus.",
+    "submit": "Envoyer le lien de connexion",
+    "submitting": "En cours…",
+    "backHome": "Retour à l'accueil"
+  },
+  "checkEmail": {
+    "title": "Consulte ta boîte mail",
+    "body": "Si un lien t'attend, il est maintenant dans ta boîte mail. Le lien est valable un moment et ne peut être utilisé qu'une seule fois.",
+    "spam": "Rien vu ? Jette aussi un œil aux indésirables.",
+    "backHome": "Retour à l'accueil"
+  },
+  "magicLinkError": {
+    "title": "Ce lien n'est plus valide",
+    "body": "Les liens ne servent qu'une fois et expirent avec le temps. Pas de problème : demande-en un nouveau ou utilise une invitation récente.",
+    "next": "Que faire maintenant ?",
+    "requestNew": "Demander un nouveau lien de connexion",
+    "redeemInvite": "Tu as une invitation ? Valide-la ici",
+    "backHome": "Retour à l'accueil"
+  },
+  "account": {
+    "title": "Ton compte",
+    "loading": "Chargement…",
+    "roleMember": "Membre",
+    "roleAdmin": "Administrateur",
+    "signOut": "Se déconnecter",
+    "signingOut": "Déconnexion…",
+    "backHome": "Retour à l'accueil",
+    "passkeysTitle": "Clés d'accès",
+    "passkeysBody": "En option : connecte-toi plus vite avec ton empreinte ou ta clé d'accès. Les liens magiques restent toujours disponibles.",
+    "passkeysEmpty": "Aucune clé d'accès ajoutée pour l'instant.",
+    "passkeyAddedOn": "Ajoutée le {{date}}",
+    "addPasskey": "Ajouter une clé d'accès",
+    "addPasskeyPending": "En cours…",
+    "passkeyError": "L'ajout a échoué. Réessaie ou utilise un autre appareil.",
+    "invitesTitle": "Tes invitations",
+    "invitesBody": "Ton solde se remplit tout seul : deux par mois, jusqu'à cinq au maximum. Il ne dépend que du temps — pas de ton comportement.",
+    "invitesPaused": "La création de nouvelles invitations est temporairement en pause. Les codes existants continuent de fonctionner.",
+    "invitesAvailable": "{{available}} invitations sur {{cap}} disponibles",
+    "invitesReplenish": "{{perMonth}} s'ajoutent chaque mois.",
+    "inviteCreated": "Ton invitation est prête — à usage unique :",
+    "inviteExpires": "Valable jusqu'au {{date}}.",
+    "inviteCopy": "Copier le code",
+    "inviteCopied": "Copié !",
+    "createInvite": "Nouvelle invitation",
+    "creating": "En cours…"
+  },
+  "intake": {
+    "successTitle": "Merci de ton intérêt",
+    "successBody": "Nous conservons ton intérêt pour la prochaine cohorte et sélectionnons selon des critères publiés. Pas de position dans une file — juste de la patience.",
+    "genderPlaceholder": "Choisis une option",
+    "gender": {
+      "woman": "Femme",
+      "man": "Homme",
+      "nonbinary": "Non-binaire",
+      "undisclosed": "Je ne dis pas"
+    },
+    "age": "Je certifie avoir 18 ans ou plus.",
+    "submit": "Envoyer",
+    "submitting": "En cours…"
+  },
+  "fields": {
+    "email": "Adresse e-mail",
+    "city": "Ville ou région",
+    "gender": "Genre",
+    "code": "Code d'invitation",
+    "locale": "Langue"
+  },
+  "errors": {
+    "generic": "Une erreur s'est produite. Réessaie plus tard."
+  },
+  "locale": {
+    "nl": "Nederlands",
+    "fr": "Français",
+    "en": "English"
   }
 }
