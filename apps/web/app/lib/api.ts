@@ -1,0 +1,154 @@
+import {
+  errorResponseSchema,
+  inviteBalanceSchema,
+  intakeAcceptedSchema,
+  passkeyListSchema,
+  sessionResponseSchema,
+  validationErrorSchema,
+  type AcceptedResponse,
+  type IntakeRequest,
+  type InviteBalance,
+  type InviteCreateResponse,
+  type InviteRedeemRequest,
+  type MagicLinkRequest,
+  type PasskeyList,
+  type SessionResponse,
+} from "@bowerbird/contracts";
+
+/**
+ * Thin typed client for the Bowerbird API.
+ *
+ * Conventions (architecture §4/§5):
+ * - relative `/api` paths — same origin through Caddy in production and the
+ *   Vite dev proxy in development, so the session cookie is always same-site;
+ * - `credentials: "include"` for the httpOnly session cookie;
+ * - every non-2xx carries the shared {code, message[, fields]} envelope —
+ *   parsed here into an {@link ApiError} so forms can highlight fields
+ *   without re-implementing validation.
+ */
+
+export interface ApiFieldErrors {
+  [field: string]: string[];
+}
+
+export class ApiError extends Error {
+  readonly status: number;
+  readonly code: string;
+  readonly fields: ApiFieldErrors | null;
+
+  constructor(status: number, code: string, message: string, fields: ApiFieldErrors | null) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.code = code;
+    this.fields = fields;
+  }
+
+  get isValidation(): boolean {
+    return this.code === "validation_failed";
+  }
+}
+
+/** SimpleWebAuthn's registration-options JSON (web does not depend on the server package). */
+export interface RegistrationOptionsJSON {
+  challenge: string;
+  rp: { id: string; name: string };
+  user: { id: string; name: string; displayName: string };
+  pubKeyCredParams: { type: "public-key"; alg: number }[];
+  timeout?: number;
+  excludeCredentials?: { id: string; type: "public-key"; transports?: string[] }[];
+  authenticatorSelection?: Record<string, unknown>;
+  attestation?: string;
+  [key: string]: unknown;
+}
+
+async function parseError(res: Response): Promise<ApiError> {
+  let code = `http_${res.status}`;
+  let message = "The request failed";
+  let fields: ApiFieldErrors | null = null;
+  try {
+    const body: unknown = await res.json();
+    const base = errorResponseSchema.safeParse(body);
+    if (base.success) {
+      code = base.data.code;
+      message = base.data.message;
+    }
+    const validation = validationErrorSchema.safeParse(body);
+    if (validation.success) fields = validation.data.fields;
+  } catch {
+    // Non-JSON error body (proxy hiccup, 502 HTML…) — keep the generic values.
+  }
+  return new ApiError(res.status, code, message, fields);
+}
+
+async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const res = await fetch(`/api${path}`, {
+    credentials: "include",
+    ...init,
+    headers: { "Content-Type": "application/json", ...init.headers },
+  });
+  if (!res.ok) throw await parseError(res);
+  if (res.status === 204) return undefined as T;
+  return (await res.json()) as T;
+}
+
+/** The signed-in user, or null when the session cookie is missing/expired. */
+export async function fetchSession(): Promise<SessionResponse | null> {
+  const res = await fetch("/api/auth/session", { credentials: "include" });
+  if (res.status === 401) return null;
+  if (!res.ok) throw await parseError(res);
+  return sessionResponseSchema.parse(await res.json());
+}
+
+export const api = {
+  // --- auth -------------------------------------------------------------------
+  requestMagicLink(body: MagicLinkRequest): Promise<AcceptedResponse> {
+    return apiFetch("/auth/magic-link", { method: "POST", body: JSON.stringify(body) });
+  },
+
+  logout(): Promise<void> {
+    return apiFetch("/auth/logout", { method: "POST" });
+  },
+
+  // --- invites (spec §3.1) ------------------------------------------------------
+  redeemInvite(body: InviteRedeemRequest): Promise<AcceptedResponse> {
+    return apiFetch("/invites/redeem", { method: "POST", body: JSON.stringify(body) });
+  },
+
+  getInviteBalance(): Promise<InviteBalance> {
+    return apiFetch("/invites/balance").then((body) => inviteBalanceSchema.parse(body));
+  },
+
+  createInvite(): Promise<InviteCreateResponse> {
+    return apiFetch("/invites", { method: "POST" });
+  },
+
+  // --- curated intake (no queue position exists — spec §3.1) ---------------------
+  submitIntake(body: IntakeRequest): Promise<AcceptedResponse> {
+    return apiFetch<AcceptedResponse>("/intake", {
+      method: "POST",
+      body: JSON.stringify(body),
+      // Validate the response too: the accepted shape structurally cannot
+      // carry a waitlist position.
+    }).then((body) => {
+      intakeAcceptedSchema.parse(body);
+      return body;
+    });
+  },
+
+  // --- passkeys (optional add-on) ------------------------------------------------
+  passkeyRegisterOptions(): Promise<{ challengeId: string; options: RegistrationOptionsJSON }> {
+    return apiFetch("/auth/passkeys/register/options", { method: "POST" });
+  },
+
+  passkeyRegisterVerify(challengeId: string, credential: unknown): Promise<void> {
+    return apiFetch("/auth/passkeys/register/verify", {
+      method: "POST",
+      body: JSON.stringify({ challengeId, credential }),
+    });
+  },
+
+  listPasskeys(): Promise<PasskeyList> {
+    return apiFetch("/auth/passkeys").then((body) => passkeyListSchema.parse(body));
+  },
+} as const;
