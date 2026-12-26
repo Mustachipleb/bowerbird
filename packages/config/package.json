@@ -1,0 +1,22 @@
+{
+  "name": "@bowerbird/config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared tsconfig, ESLint and Prettier presets for the Bowerbird monorepo.",
+  "exports": {
+    "./eslint/base": "./eslint/base.js",
+    "./prettier/base": "./prettier/base.js",
+    "./tsconfig/base.json": "./tsconfig/base.json"
+  },
+  "dependencies": {
+    "@eslint/js": "^10.0.1",
+    "globals": "^17.15.1",
+    "typescript-eslint": "^8.77.0"
+  },
+  "devDependencies": {
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "~5.9.3"
+  }
+}

@@ -1,0 +1,20 @@
+packages:
+  - apps/*
+  - packages/*
+
+# pnpm 12 supply-chain gate: packages must age before they are installed by
+# default. ts-jest 29.4.16 is recent; pinned exclusion until it ages in.
+minimumReleaseAgeExclude:
+  - ts-jest@29.4.16
+
+# Build-script policy (pnpm 11+ `allowBuilds`, replaces onlyBuiltDependencies /
+# ignoredBuiltDependencies):
+# - esbuild: true — the bundler's platform binary needs its install script.
+# - @parcel/watcher: false — jest's optional native file-watcher binding;
+#   jest runs fine without it (watch mode is not used in CI or tests).
+# - @scarf/scarf: false — swagger-ui-dist's install-time analytics shim.
+#   Bowerbird ships no telemetry (spec §2.6, HANDOFF §8).
+allowBuilds:
+  esbuild: true
+  "@parcel/watcher": false
+  "@scarf/scarf": false

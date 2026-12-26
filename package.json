@@ -1,0 +1,24 @@
+{
+  "name": "bowerbird",
+  "private": true,
+  "packageManager": "pnpm@12.9.0",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "lint:fix": "pnpm -r lint:fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm --filter @bowerbird/contracts build && pnpm -r typecheck",
+    "test": "pnpm --filter @bowerbird/contracts build && pnpm -r test",
+    "i18n:check": "pnpm --filter @bowerbird/web i18n:check",
+    "dev:api": "pnpm --filter @bowerbird/contracts build && pnpm --filter @bowerbird/api dev",
+    "dev:web": "pnpm --filter @bowerbird/contracts build && pnpm --filter @bowerbird/web dev"
+  },
+  "devDependencies": {
+    "@bowerbird/config": "workspace:*",
+    "prettier": "^3.10.3"
+  }
+}

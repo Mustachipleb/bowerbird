@@ -1,0 +1,5 @@
+# Prose documents owned by the product/planning session — keep their
+# hand-authored formatting; the build agent edits them in-kind, not via Prettier.
+HANDOFF.md
+bowerbird-spec.md
+docs/
