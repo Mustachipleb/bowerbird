@@ -3,15 +3,15 @@
 Bowerbird is an anti-gamification, anti-monetisation dating platform for
 Belgium: invite-only national beta, 18+, Dutch/French/English, co-op/non-profit
 (vzw/ASBL) funded and donation-funded. Courtship as care, not extraction — the
-platform is deliberately designed to be *finished with*.
+platform is deliberately designed to be _finished with_.
 
 This repository is currently at **M0 — Foundations**: a deployable, tested
 monorepo skeleton with zero product features (see the roadmap below).
 
 ## Documentation
 
-- [`bowerbird-spec.md`](./bowerbird-spec.md) — product spec; source of truth for *what* we build.
-- [`docs/architecture.md`](./docs/architecture.md) — stack, repo layout, deployment, milestones; source of truth for *how*.
+- [`bowerbird-spec.md`](./bowerbird-spec.md) — product spec; source of truth for _what_ we build.
+- [`docs/architecture.md`](./docs/architecture.md) — stack, repo layout, deployment, milestones; source of truth for _how_.
 - [`HANDOFF.md`](./HANDOFF.md) — build hand-off: binding constraints, decided items, working agreements.
 
 Rule of precedence: if code or a task conflicts with the spec, the spec wins.
@@ -82,13 +82,13 @@ on every push to `main`.
 `.github/workflows/deploy.yml` (runs after a successful Release, or manually)
 needs these **GitHub repository secrets**:
 
-| Secret | Purpose |
-|---|---|
-| `DEPLOY_HOST` | VPS hostname or IP |
-| `DEPLOY_USER` | Restricted SSH deploy user |
-| `DEPLOY_SSH_KEY` | Private key (ed25519) authorized for that user |
-| `DEPLOY_PATH` *(optional)* | Deploy directory — default `/opt/bowerbird` |
-| `DEPLOY_KNOWN_HOSTS` *(optional)* | Pinned `known_hosts` line; falls back to `ssh-keyscan` when unset |
+| Secret                            | Purpose                                                           |
+| --------------------------------- | ----------------------------------------------------------------- |
+| `DEPLOY_HOST`                     | VPS hostname or IP                                                |
+| `DEPLOY_USER`                     | Restricted SSH deploy user                                        |
+| `DEPLOY_SSH_KEY`                  | Private key (ed25519) authorized for that user                    |
+| `DEPLOY_PATH` _(optional)_        | Deploy directory — default `/opt/bowerbird`                       |
+| `DEPLOY_KNOWN_HOSTS` _(optional)_ | Pinned `known_hosts` line; falls back to `ssh-keyscan` when unset |
 
 On the server:
 
