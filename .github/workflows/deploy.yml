@@ -1,0 +1,93 @@
+name: Deploy
+
+# Deploy the images built by release.yml to the VPS:
+#   1. sync deploy/compose.yml + Caddyfile (the server's deploy/.env is
+#      operator-managed and never overwritten by CI),
+#   2. run database migrations — placeholder until M1 adds a schema,
+#   3. docker compose pull && docker compose up -d.
+#
+# Triggers: automatically after a successful Release run, or manually.
+# Required repository secrets (see README.md "Deployment secrets"):
+#   DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY
+# Optional:
+#   DEPLOY_PATH (default /opt/bowerbird), DEPLOY_KNOWN_HOSTS (pinned; falls
+#   back to ssh-keyscan when unset)
+
+on:
+  workflow_run:
+    workflows: ["Release"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to VPS
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # GitHub Environment protection rules can be attached here if wanted.
+    environment: production
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+      DEPLOY_PATH: ${{ secrets.DEPLOY_PATH || '/opt/bowerbird' }}
+      SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+      KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Check required secrets
+        run: |
+          missing=0
+          for name in DEPLOY_HOST DEPLOY_USER SSH_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Required secret $name is not set"
+              missing=1
+            fi
+          done
+          exit $missing
+
+      - name: Prepare SSH
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          if [ -n "$KNOWN_HOSTS" ]; then
+            printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else
+            ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          fi
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Sync compose files
+        run: |
+          ssh "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p '$DEPLOY_PATH/deploy'"
+          scp deploy/compose.yml deploy/Caddyfile \
+            "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/deploy/"
+
+      - name: Run database migrations (placeholder until M1)
+        run: |
+          ssh "$DEPLOY_USER@$DEPLOY_HOST" \
+            "cd '$DEPLOY_PATH' && echo 'TODO(M1): run drizzle migrations as a one-shot job (no schema exists yet) — succeeding as placeholder'"
+
+      - name: Pull images and restart
+        run: |
+          ssh "$DEPLOY_USER@$DEPLOY_HOST" \
+            "cd '$DEPLOY_PATH' && docker compose -f deploy/compose.yml pull && docker compose -f deploy/compose.yml up -d --remove-orphans"
+
+      - name: Show service status
+        run: |
+          ssh "$DEPLOY_USER@$DEPLOY_HOST" \
+            "cd '$DEPLOY_PATH' && sleep 10 && docker compose -f deploy/compose.yml ps"
+
+      - name: Cleanup SSH key
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
