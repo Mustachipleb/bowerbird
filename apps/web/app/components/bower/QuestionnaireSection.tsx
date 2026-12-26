@@ -1,0 +1,155 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { QUESTIONNAIRE_VALUES, type Profile, type Questionnaire } from "@bowerbird/contracts";
+
+import { ChipGroup, type ChipOption } from "~/components/bower/ChipGroup";
+import { SectionCard } from "~/components/bower/SectionCard";
+import { useSectionSave } from "~/components/bower/use-section-save";
+import { Field, SelectInput } from "~/components/ui/Field";
+
+/**
+ * Questionnaire section (spec §4.2): curated values (pick up to five, never
+ * ranked — they stay a set) and the pace card. Declarations only: no scoring,
+ * no comparison, no "profile strength".
+ */
+
+const MEETING_PACES = ["meet_soon", "chat_first", "slow"] as const;
+const MESSAGING_RHYTHMS = ["daily", "weekly", "depends"] as const;
+const DATE_STYLES = ["low_key", "proper_date", "either"] as const;
+
+type Value = (typeof QUESTIONNAIRE_VALUES)[number];
+
+/** Camel-case a slug: "open_mindedness" → "OpenMindedness". */
+function valueKey(slug: string): string {
+  return slug
+    .split("_")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join("");
+}
+
+export function QuestionnaireSection({ profile }: { profile: Profile }) {
+  const { t } = useTranslation();
+  const mutation = useSectionSave();
+
+  const [values, setValues] = useState<Value[]>(profile.questionnaire.values ?? []);
+  const [meetingPace, setMeetingPace] = useState(
+    profile.questionnaire.paceCard?.meetingPace ?? "",
+  );
+  const [messagingRhythm, setMessagingRhythm] = useState(
+    profile.questionnaire.paceCard?.messagingRhythm ?? "",
+  );
+  const [dateStyle, setDateStyle] = useState(profile.questionnaire.paceCard?.dateStyle ?? "");
+
+  function toggleValue(value: Value): void {
+    setValues((current) =>
+      current.includes(value) ? current.filter((v) => v !== value) : [...current, value],
+    );
+  }
+
+  const valueOptions: ChipOption<Value>[] = QUESTIONNAIRE_VALUES.map((slug) => ({
+    value: slug,
+    label: t(`bower.values.${slug}`),
+  }));
+
+  function handleSave(): void {
+    const paceCard: NonNullable<Questionnaire["paceCard"]> = {};
+    if (meetingPace !== "") paceCard.meetingPace = meetingPace as (typeof MEETING_PACES)[number];
+    if (messagingRhythm !== "")
+      paceCard.messagingRhythm = messagingRhythm as (typeof MESSAGING_RHYTHMS)[number];
+    if (dateStyle !== "") paceCard.dateStyle = dateStyle as (typeof DATE_STYLES)[number];
+
+    mutation.mutate({ questionnaire: { values, paceCard } });
+  }
+
+  return (
+    <SectionCard
+      title={t("bower.questionnaire.title")}
+      intro={t("bower.questionnaire.intro")}
+      mutation={mutation}
+      onSave={handleSave}
+    >
+      <div className="flex flex-col gap-1.5">
+        <p className="text-sm font-medium text-stone-700">{t("bower.questionnaire.valuesTitle")}</p>
+        <p className="text-sm text-stone-500">
+          {t("bower.questionnaire.valuesSelected", { selected: values.length })} —{" "}
+          {t("bower.questionnaire.valuesHint")}
+        </p>
+        <ChipGroup
+          label={t("bower.questionnaire.valuesTitle")}
+          options={valueOptions}
+          selected={values}
+          onToggle={toggleValue}
+          max={5}
+        />
+      </div>
+
+      <fieldset className="flex flex-col gap-4">
+        <legend className="text-sm font-medium text-stone-700">
+          {t("bower.questionnaire.paceTitle")}
+        </legend>
+
+        <Field
+          label={t("bower.questionnaire.meetingPace")}
+          htmlFor="bower-meeting-pace"
+          error={undefined}
+        >
+          <SelectInput
+            id="bower-meeting-pace"
+            value={meetingPace}
+            onChange={(event) => setMeetingPace(event.target.value)}
+            disabled={mutation.isPending}
+          >
+            <option value="">{t("bower.questionnaire.meetingPacePlaceholder")}</option>
+            {MEETING_PACES.map((option) => (
+              <option key={option} value={option}>
+                {t(`bower.questionnaire.${valueKey(option)}`)}
+              </option>
+            ))}
+          </SelectInput>
+        </Field>
+
+        <Field
+          label={t("bower.questionnaire.messagingRhythm")}
+          htmlFor="bower-messaging-rhythm"
+          error={undefined}
+        >
+          <SelectInput
+            id="bower-messaging-rhythm"
+            value={messagingRhythm}
+            onChange={(event) => setMessagingRhythm(event.target.value)}
+            disabled={mutation.isPending}
+          >
+            <option value="">{t("bower.questionnaire.messagingRhythmPlaceholder")}</option>
+            {MESSAGING_RHYTHMS.map((option) => (
+              <option key={option} value={option}>
+                {t(`bower.questionnaire.${valueKey(option)}`)}
+              </option>
+            ))}
+          </SelectInput>
+        </Field>
+
+        <Field
+          label={t("bower.questionnaire.dateStyle")}
+          htmlFor="bower-date-style"
+          error={undefined}
+        >
+          <SelectInput
+            id="bower-date-style"
+            value={dateStyle}
+            onChange={(event) => setDateStyle(event.target.value)}
+            disabled={mutation.isPending}
+          >
+            <option value="">{t("bower.questionnaire.dateStylePlaceholder")}</option>
+            {DATE_STYLES.map((option) => (
+              <option key={option} value={option}>
+                {t(`bower.questionnaire.${valueKey(option)}`)}
+              </option>
+            ))}
+          </SelectInput>
+        </Field>
+      </fieldset>
+    </SectionCard>
+  );
+}
+
+export default QuestionnaireSection;
