@@ -1,6 +1,6 @@
 # Bowerbird — Vision & Product Spec
 
-**Version:** 0.4 (draft for discussion)
+**Version:** 0.5 (draft for discussion)
 **Date:** 2026-12-26
 **Status:** Pre-build. Launch country: Belgium.
 
@@ -30,7 +30,7 @@ These are constraints, not aspirations. Any feature that violates one of them do
 ## 3. Users & launch
 
 - **Invite-only national beta.** Belgium to start. Invite-only protects culture at small scale and solves the cold-start problem. At ~11.7M inhabitants, a national launch is a manageable community — but Flanders, Wallonia, and Brussels have distinct language and media ecosystems, so community seeding may need to work region-by-region within the country.
-- **Invites are never purchasable.** Members get a small number of invites; early supply is capped. Invite policy is a Phase 0 decision.
+- **Invites are never purchasable** — see §3.1 for the invite supply policy.
 - **18+ only.**
 - **Onboarding captures:**
   - Inclusive identity: gender options (presets + free text), pronouns, orientation.
@@ -38,6 +38,17 @@ These are constraints, not aspirations. Any feature that violates one of them do
   - Light identity verification (framed as a trust feature, not a badge hierarchy — verified or not, no public score).
   - Self-declared city/region. Location stays coarse: no precise geolocation, ever.
 - **Languages (decided):** Dutch, French, and English at launch; German deferred until the community asks. The UI ships with i18n architecture from day one; community guidelines, support, and safety resources must be available in all three languages, and guidelines co-creation happens per language community, not in translation.
+
+### 3.1 Invite supply policy (decided)
+
+Invites are a **responsibility, not a reward**: never purchasable, never tied to engagement, never counted or ranked publicly.
+
+- **Genesis cohort:** founders directly invite 100–200 people — gender-balanced, spread across the nl/fr/en language groups, concentrated in 2–3 seed cities for local match density. The beta remains national in scope; seeding is concentrated so matches are actually possible.
+- **Standing allocation:** every member in good standing gets **2 invites per month**, banked up to a cap of 5. Replenished by time and standing only — not by activity, likes, or contribution.
+- **Vouching:** each invite is single-use and bound to the inviter, recorded for trust & safety only and never displayed publicly. If an invitee is banned for serious abuse, the inviter's budget can be paused.
+- **Curated intake:** people without an invite can submit an interest form. There is **no waitlist position and no queue number**. Cohort selection follows published criteria and, to maintain gender balance, **prioritises under-represented cohorts during rebalancing** — men may wait longer. This is transparent and deliberate.
+- **Growth gates:** each new wave opens only after a health review: safety survey, gender balance, moderation load, match density. Out of range → pause and rebalance. Growth is gated by community health, not demand.
+- **Validity:** single-use codes are valid 30 days; no nagging reminders, no countdowns.
 
 ---
 
@@ -49,28 +60,46 @@ These are constraints, not aspirations. Any feature that violates one of them do
 - Pacing is gentle and never scored. There is no "profile completeness" metric and no completion pressure.
 - The bower metaphor is structural: what you build here is craft, not an audition.
 
-### 4.2 Daily introductions (Phase 1 / MVP)
+### 4.2 Matching signals (decided)
 
-- A small, curated set of suggested people each day — a handful, not a deck.
-- You may express interest in one or none. Interest is only ever "yes."
-- Compatibility is based on values, intent, and pace — **not** desirability ranking. (Operational definition of matching signals is a Phase 0/1 design task.)
-- Daily caps on outgoing interest: reduces harassment volume and the "spray and pray" economy.
+**Stance: declared-only matching.** Only what members explicitly state is used. No behavioural profiling, no inferred attraction models, no learning from yes/no outcomes — receiving interest never boosts exposure. (This also satisfies the spirit of DSA Art. 27.)
+
+**Layer 1 — Eligibility (hard filters, mutual).** Orientation/gender compatibility, intent (relationship/friends/open-ended), relationship style where stated, mutual age ranges, coarse location and language, mutual dealbreakers, safety history. Both people's constraints must pass.
+
+**Layer 2 — Alignment** — the operational definition of "values, intent, pace". Onboarding uses a **deeper structured questionnaire**: members select their top values from a curated set (~15–20) and declare structured dealbreakers (children, smoking, religion, politics, relationship style, etc.) up front. A **pace card** (meeting pace, messaging rhythm, date style) is declared alongside. Interest prompts remain conversation fuel and a soft tiebreaker — never a compatibility score.
+
+- *Anti-gamification guardrails:* no compatibility percentage, no completion score or progress bar, no badging. Questions are declarations — what matters, what is a hard no — not a scored quiz.
+
+**Layer 3 — Fair exposure** — the equal-chances mechanism.
+
+- **Weekly show budget:** eligible members are scheduled into daily sets roughly evenly — under-shown profiles first, new members prioritised for exposure. This is scheduling, not desirability.
+- **Banded randomisation:** candidates are bucketed by alignment band and randomised within the band — never sorted by popularity or engagement.
+- **No positive feedback loop:** yes/no only prevents repeats and handles safety. No "likes boost".
+- **Explained introductions:** every suggestion says why — shared intent, shared value, same language, distance band.
+
+**Controls:** all preferences explicit and editable; no inferred tastes.
+
+### 4.3 Daily introductions (Phase 1 / MVP)
+
+- A small, curated set of **3–5 people each day** — a handful, not a deck — each with its "why you're seeing them".
+- **At most one outgoing interest per day**: one "yes" or none. Interest is only ever "yes".
+- Compatibility is based on values, intent, and pace (see §4.2) — **not** desirability ranking.
 - **Match or silence:** if both say yes, you match. If not, nothing is revealed to either side. Closure exists ("no match this round") without exposing who declined.
 
-### 4.3 Interest spaces (Phase 2)
+### 4.4 Interest spaces (Phase 2)
 
 - Small, moderated topic rooms (hobbies, values, etc.) where people meet through conversation first.
 - Same principles apply: no metrics, no ranking, no ads.
 - Only introduced when there is enough critical mass per region for them to be genuinely good — not because a roadmap said so.
 
-### 4.4 Conversation
+### 4.5 Conversation
 
 - Matched conversations open with shared prompts (scaffolds, not small talk).
 - No read receipts. No online status.
 - **Graceful close:** a one-tap, kind, templated ending instead of ghosting.
 - Dormant conversations archive gently after long silence — cleanup, not punishment.
 
-### 4.5 Meeting safely
+### 4.6 Meeting safely
 
 - Optional low-pressure first-meet suggestions: public venues, activity ideas.
 - Built-in safety resources.
@@ -82,7 +111,7 @@ These are constraints, not aspirations. Any feature that violates one of them do
 
 - Bilateral opt-in removes the unsolicited-message dynamic that makes apps feel unsafe for many women and non-binary people.
 - Interest caps reduce harassment volume.
-- No ranking means no desirability hierarchy.
+- No ranking means no desirability hierarchy; fair-exposure scheduling (§4.2) gives every eligible member comparable visibility.
 - Community gender balance is a tracked, published metric. The design assumes the imbalance on incumbent apps is partly an artefact of swipe dynamics and works structurally against it.
 
 ---
@@ -158,7 +187,7 @@ Bowerbird will be a **vzw/ASBL** (see §6.1), governed by a general assembly of 
 
 | Phase | Contents |
 |---|---|
-| **Phase 0** | Spec finalised; legal form decided (vzw → cv conversion clause); language strategy decided (nl/fr/en); remaining: statutes & governance details, legal review (GDPR/DPIA, DSA, consumer law), invite policy, matching-signals design, age-assurance design. |
+| **Phase 0** | Spec finalised; legal form decided (vzw → cv conversion clause); language strategy decided (nl/fr/en); invite policy decided (§3.1); matching signals decided (§4.2); remaining: statutes & governance details, legal review (GDPR/DPIA, DSA, consumer law), verification & age-assurance design. |
 | **Phase 1** | Invite-only national beta: daily introductions, donation-funded, Funding & Promises page live. |
 | **Phase 2** | Interest spaces; dues decision process exercised via §8.1 only if/when needed. |
 
@@ -180,8 +209,6 @@ Growth comes from members telling members, never from engagement mechanics.
 
 1. **Statutes & governance details** — Phase 0 admin; must be fixed before the first members join (§6.1, §8.2).
 2. **Dues number** — deliberately deferred; decided via the §8.1 process.
-3. **Invite supply policy** — how many invites per member, early caps, and how invites are earned.
-4. **Verification & age assurance** — light enough to stay inclusive, strong enough to deter bad actors and enforce 18+; GDPR-compliant vendor handling (no retention of ID documents).
-5. **Matching signals** — the operational definition of "values, intent, pace" (questionnaire? prompts? both?) for daily introductions.
-6. **DPO question** — whether the vzw's core activity qualifies as large-scale processing of special-category data, triggering a mandatory DPO under GDPR Art. 37.
-7. **DSA coordinator status** — confirm Belgium's current DSC and enforcement posture at launch (Belgium was late-designating; letter of formal notice Dec 2024; the Flemish regulator VRM is expected to supervise locally-established services).
+3. **Verification & age assurance** — light enough to stay inclusive, strong enough to deter bad actors and enforce 18+; GDPR-compliant vendor handling (no retention of ID documents).
+4. **DPO question** — whether the vzw's core activity qualifies as large-scale processing of special-category data, triggering a mandatory DPO under GDPR Art. 37.
+5. **DSA coordinator status** — confirm Belgium's current DSC and enforcement posture at launch (Belgium was late-designating; letter of formal notice Dec 2024; the Flemish regulator VRM is expected to supervise locally-established services).
