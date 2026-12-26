@@ -50,6 +50,11 @@ COPY --from=build /repo/apps/api/dist ./apps/api/dist
 COPY --from=build /repo/apps/api/migrations ./apps/api/migrations
 COPY --from=build /repo/packages/contracts/dist ./packages/contracts/dist
 
+# Photo storage root for the local driver (M2). Created and owned by `node`
+# before USER node: a fresh named volume inherits this ownership when Docker
+# first mounts it, so the non-root runtime can write without a root init step.
+RUN mkdir -p /data/photos && chown node:node /data/photos
+
 USER node
 EXPOSE 3000
 
