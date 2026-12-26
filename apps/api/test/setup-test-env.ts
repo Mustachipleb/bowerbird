@@ -1,3 +1,7 @@
+import { randomUUID } from "node:crypto";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
 // Test environment — must run before the test file's module graph is
 // evaluated (setupFiles guarantee that; see Jest docs: they execute before
 // the test file is imported).
@@ -13,3 +17,10 @@
 // messages instead of delivering over SMTP. Forced (not `??=`) so the suite
 // behaves identically no matter what the surrounding shell exports.
 process.env.MAIL_MODE = "memory";
+
+// STORAGE_LOCAL_DIR: the local photo driver would default to /data/photos
+// (the Docker-volume path in production). Tests write to a fresh temp
+// directory instead — forced for the same reason as MAIL_MODE, and unique per
+// run so parallel suites never see each other's artifacts.
+process.env.STORAGE_DRIVER = "local";
+process.env.STORAGE_LOCAL_DIR = join(tmpdir(), `bowerbird-photos-test-${randomUUID()}`);

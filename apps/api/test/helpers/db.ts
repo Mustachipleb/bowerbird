@@ -24,7 +24,8 @@ export async function prepareDatabase(): Promise<void> {
   try {
     await pool.query(
       `TRUNCATE TABLE
-         audit_log, intake_requests, webauthn_credentials, magic_links, sessions, invites, users
+         audit_log, intake_requests, webauthn_credentials, magic_links, sessions, invites,
+         photos, profiles, users
        RESTART IDENTITY CASCADE`,
     );
   } finally {
