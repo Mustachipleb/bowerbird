@@ -1,0 +1,27 @@
+# Bowerbird edge proxy — terminates TLS, routes /api/* to NestJS and everything
+# else to the static web build. Site address and ACME email come from the
+# container environment (see deploy/compose.yml).
+
+{$SITE_DOMAIN:localhost} {
+	encode gzip
+
+	# API → NestJS
+	handle /api/* {
+		reverse_proxy api:3000
+	}
+
+	# Everything else → static SPA (nginx-unprivileged container)
+	handle {
+		reverse_proxy web:8080
+	}
+
+	# Baseline security headers. TODO(M6): CSP + full hardening pass at launch
+	# readiness (report/contact endpoints, DSA single point of contact).
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-X-XSS-Protection "0"
+		-Server
+	}
+}

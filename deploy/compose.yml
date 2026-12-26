@@ -1,0 +1,95 @@
+# Bowerbird production stack — single EU VPS, Docker Compose + Caddy.
+#
+#   Caddy :80/:443  →  /api/*  → api:3000   (NestJS)
+#                   →  /*      → web:8080   (static SPA + PWA shell)
+#   Postgres 17: internal network only, no published port.
+#
+# Images come from ghcr.io (built by .github/workflows/release.yml) and are
+# pinned by tag: set IMAGE_OWNER + WEB_TAG/API_TAG in deploy/.env. For local
+# builds, `docker compose -f deploy/compose.yml build` tags the same names.
+#
+# Usage:
+#   cp deploy/.env.example deploy/.env   # fill in real values
+#   docker compose -f deploy/compose.yml up -d
+
+name: bowerbird
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:-localhost}
+      CADDY_EMAIL: ${CADDY_EMAIL:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:2019/config/ >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  web:
+    image: ghcr.io/${IMAGE_OWNER:?set IMAGE_OWNER in deploy/.env}/bowerbird-web:${WEB_TAG:-latest}
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+    depends_on:
+      - api
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/ >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  api:
+    image: ghcr.io/${IMAGE_OWNER:?set IMAGE_OWNER in deploy/.env}/bowerbird-api:${API_TAG:-latest}
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      # TODO(M1): DATABASE_URL, SMTP_*, session signing material — passed
+      # through deploy/.env on the server (mode 600), never baked into images.
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17-alpine
+    # Internal network only: no `ports:` — the API is the sole consumer.
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in deploy/.env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}
+      POSTGRES_DB: ${POSTGRES_DB:-bowerbird}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB:-bowerbird}"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  caddy-data:
+  caddy-config:
