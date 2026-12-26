@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
+  assertionToPayload,
   base64UrlToBuffer,
   bufferToBase64Url,
   toCreationOptions,
@@ -116,5 +117,63 @@ describe("toRequestOptions", () => {
     });
     expect(options.allowCredentials).toBeUndefined();
     expect(options.challenge).toBeInstanceOf(ArrayBuffer);
+  });
+});
+
+describe("assertionToPayload", () => {
+  // happy-dom ships no WebAuthn classes; stub the one the helper
+  // instanceof-checks and build credential-shaped objects around it.
+  class FakeAssertionResponse {
+    authenticatorData: ArrayBuffer = testBuffer(37);
+    clientDataJSON: ArrayBuffer = testBuffer(120);
+    signature: ArrayBuffer = testBuffer(70);
+    userHandle: ArrayBuffer | null = testBuffer(16);
+  }
+  vi.stubGlobal("AuthenticatorAssertionResponse", FakeAssertionResponse);
+
+  function credentialWith(overrides: Partial<FakeAssertionResponse> = {}): PublicKeyCredential {
+    return {
+      id: "cred-id-1",
+      rawId: testBuffer(16),
+      type: "public-key",
+      response: Object.assign(new FakeAssertionResponse(), overrides),
+    } as unknown as PublicKeyCredential;
+  }
+
+  it("sends id, rawId and the full assertion response — signature included", () => {
+    const payload = assertionToPayload(credentialWith()) as {
+      id: string;
+      rawId: string;
+      type: string;
+      response: Record<string, string>;
+    };
+    expect(payload.id).toBe("cred-id-1");
+    expect(payload.rawId).toBe(bufferToBase64Url(testBuffer(16)));
+    expect(payload.type).toBe("public-key");
+    // The regression this test exists for: SimpleWebAuthn rejects an
+    // assertion whose response carries no signature ("was not a base64url
+    // string"), which surfaced as a generic 401 on passkey login.
+    expect(payload.response.signature).toBe(bufferToBase64Url(testBuffer(70)));
+    expect(payload.response.authenticatorData).toBe(bufferToBase64Url(testBuffer(37)));
+    expect(payload.response.clientDataJSON).toBe(bufferToBase64Url(testBuffer(120)));
+    expect(payload.response.userHandle).toBe(bufferToBase64Url(testBuffer(16)));
+  });
+
+  it("omits userHandle when the authenticator returned none", () => {
+    const payload = assertionToPayload(credentialWith({ userHandle: null })) as {
+      response: Record<string, string>;
+    };
+    expect(payload.response.userHandle).toBeUndefined();
+    expect(payload.response.signature).toBeDefined();
+  });
+
+  it("rejects a credential whose response is not an assertion response", () => {
+    const credential = {
+      id: "x",
+      rawId: testBuffer(16),
+      type: "public-key",
+      response: {},
+    } as unknown as PublicKeyCredential;
+    expect(() => assertionToPayload(credential)).toThrow(/Unexpected credential type/);
   });
 });

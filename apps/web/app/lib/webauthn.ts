@@ -94,8 +94,9 @@ export function registrationToPayload(credential: PublicKeyCredential): Record<s
 /**
  * A credential from navigator.credentials.get() → the API's verify body.
  * Same WebAuthn-L4 read-only-property note as {@link registrationToPayload}.
- * `userHandle` is optional in the assertion response; it goes out only when
- * the authenticator returned one.
+ * `signature` is mandatory (SimpleWebAuthn rejects assertions without it);
+ * `userHandle` is optional and goes out only when the authenticator
+ * returned one.
  */
 export function assertionToPayload(credential: PublicKeyCredential): Record<string, unknown> {
   const response = credential.response;
@@ -104,7 +105,12 @@ export function assertionToPayload(credential: PublicKeyCredential): Record<stri
   }
   const authenticatorData = response.authenticatorData;
   const clientDataJSON = response.clientDataJSON;
-  if (!(authenticatorData instanceof ArrayBuffer) || !(clientDataJSON instanceof ArrayBuffer)) {
+  const signature = response.signature;
+  if (
+    !(authenticatorData instanceof ArrayBuffer) ||
+    !(clientDataJSON instanceof ArrayBuffer) ||
+    !(signature instanceof ArrayBuffer)
+  ) {
     throw new Error("This browser's WebAuthn implementation is not supported");
   }
   const userHandle = response.userHandle;
@@ -116,6 +122,7 @@ export function assertionToPayload(credential: PublicKeyCredential): Record<stri
     response: {
       authenticatorData: bufferToBase64Url(authenticatorData),
       clientDataJSON: bufferToBase64Url(clientDataJSON),
+      signature: bufferToBase64Url(signature),
       ...(userHandle instanceof ArrayBuffer ? { userHandle: bufferToBase64Url(userHandle) } : {}),
     },
   };
