@@ -1,9 +1,43 @@
-import { Module } from "@nestjs/common";
+import { type MiddlewareConsumer, Module, type NestModule } from "@nestjs/common";
+import { APP_GUARD } from "@nestjs/core";
+import { ScheduleModule } from "@nestjs/schedule";
+import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 
+import { AuthModule } from "./auth/auth.module.js";
 import { AppConfigModule } from "./config/config.module.js";
+import { OriginCheckMiddleware } from "./common/origin-check.middleware.js";
+import { DbModule } from "./db/db.module.js";
 import { HealthModule } from "./health/health.module.js";
+import { HousekeepingModule } from "./housekeeping/housekeeping.module.js";
+import { IntakeModule } from "./intake/intake.module.js";
+import { InvitesModule } from "./invites/invites.module.js";
+import { UsersModule } from "./users/users.module.js";
 
+/**
+ * M1 wiring: identity (magic link + passkey sessions), invites, curated
+ * intake, housekeeping. Global defenses: throttling (in-memory; fine for the
+ * single-instance beta) and the Origin allow-list for cookie-authenticated
+ * state changes (CSRF defense-in-depth on top of SameSite=Lax).
+ *
+ * TODO(M2): pino structured logging (nestjs-pino) with redaction.
+ */
 @Module({
-  imports: [AppConfigModule, HealthModule],
+  imports: [
+    AppConfigModule,
+    DbModule,
+    HealthModule,
+    UsersModule,
+    AuthModule,
+    InvitesModule,
+    IntakeModule,
+    HousekeepingModule,
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
+    ScheduleModule.forRoot(),
+  ],
+  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer): void {
+    consumer.apply(OriginCheckMiddleware).forRoutes("*");
+  }
+}

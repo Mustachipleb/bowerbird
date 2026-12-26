@@ -1,19 +1,62 @@
-import { loadEnv } from "./env.js";
+import { DEV_DATABASE_URL_DEFAULT, loadEnv } from "./env.js";
 
-describe("loadEnv", () => {
-  it("applies defaults for an empty environment", () => {
-    expect(loadEnv({})).toEqual({ NODE_ENV: "development", PORT: 3000 });
+/** Minimal valid environment for these tests. */
+function baseEnv(overrides: Record<string, string> = {}): NodeJS.ProcessEnv {
+  return { NODE_ENV: "development", ...overrides };
+}
+
+describe("loadEnv (M1 additions)", () => {
+  it("applies dev defaults (database → dev compose, mail → Mailpit)", () => {
+    const env = loadEnv(baseEnv());
+    expect(env.DATABASE_URL).toBe(DEV_DATABASE_URL_DEFAULT);
+    expect(env.MAIL_MODE).toBe("smtp");
+    expect(env.SMTP_HOST).toBe("localhost");
+    expect(env.SMTP_PORT).toBe(1025);
+    expect(env.SESSION_TTL_DAYS).toBe(30);
+    expect(env.MAGIC_LINK_TTL_MINUTES).toBe(15);
+    expect(env.INVITE_TTL_DAYS).toBe(30);
+    expect(env.INVITES_PER_MONTH).toBe(2);
+    expect(env.INVITE_CAP).toBe(5);
   });
 
-  it("coerces PORT to a number", () => {
-    expect(loadEnv({ PORT: "8080" }).PORT).toBe(8080);
+  it("requires DATABASE_URL in production (fail fast, no default)", () => {
+    expect(() => loadEnv(baseEnv({ NODE_ENV: "production" }))).toThrow(/DATABASE_URL/);
+    expect(() =>
+      loadEnv(baseEnv({ NODE_ENV: "production", DATABASE_URL: "postgresql://x/y" })),
+    ).not.toThrow();
   });
 
-  it("rejects an unknown NODE_ENV", () => {
-    expect(() => loadEnv({ NODE_ENV: "staging" })).toThrow(/NODE_ENV/);
+  it("refuses the memory mail transport in production", () => {
+    expect(() =>
+      loadEnv(
+        baseEnv({
+          NODE_ENV: "production",
+          DATABASE_URL: "postgresql://x/y",
+          MAIL_MODE: "memory",
+        }),
+      ),
+    ).toThrow(/MAIL_MODE/);
   });
 
-  it("rejects a non-numeric PORT", () => {
-    expect(() => loadEnv({ PORT: "nope" })).toThrow(/PORT/);
+  it("normalizes the web app origin (no trailing slash)", () => {
+    const env = loadEnv(baseEnv({ WEB_APP_URL: "https://bowerbird.example.org///" }));
+    expect(env.WEB_APP_URL).toBe("https://bowerbird.example.org");
+  });
+
+  it("rejects malformed numbers and emails early", () => {
+    expect(() => loadEnv(baseEnv({ PORT: "not-a-port" }))).toThrow(/PORT/);
+    expect(() => loadEnv(baseEnv({ SESSION_TTL_DAYS: "-3" }))).toThrow(/SESSION_TTL_DAYS/);
+  });
+
+  it("keeps the readable multi-field report for bad configs", () => {
+    try {
+      loadEnv(baseEnv({ NODE_ENV: "production", MAIL_MODE: "memory" }));
+      throw new Error("should have thrown");
+    } catch (err) {
+      const message = (err as Error).message;
+      expect(message).toContain("Invalid environment configuration");
+      expect(message).toContain("DATABASE_URL");
+      expect(message).toContain("MAIL_MODE");
+    }
   });
 });

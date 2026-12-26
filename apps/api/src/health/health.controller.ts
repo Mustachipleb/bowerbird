@@ -1,6 +1,6 @@
-import { Controller, Get } from "@nestjs/common";
+import { Controller, Get, ServiceUnavailableException } from "@nestjs/common";
 import { ApiOkResponse, ApiTags } from "@nestjs/swagger";
-import { healthResponseSchema, type HealthResponse } from "@bowerbird/contracts";
+import { healthResponseSchema, isHealthy, type HealthResponse } from "@bowerbird/contracts";
 
 import { HealthService } from "./health.service.js";
 
@@ -9,17 +9,30 @@ import { HealthService } from "./health.service.js";
 export class HealthController {
   constructor(private readonly healthService: HealthService) {}
 
+  /**
+   * 200 when the process and its database are healthy; 503 (same contract
+   * shape, `status: "degraded"`) when the database is unreachable — so
+   * compose healthchecks and Caddy's `depends_on: service_healthy` hold back
+   * traffic instead of serving a broken instance.
+   */
   @Get()
   @ApiOkResponse({
-    description: "Service is up. The payload is validated against the shared contract.",
+    description: "Service and database are up.",
     schema: {
       type: "object",
-      properties: { status: { type: "string", enum: ["ok"] } },
-      required: ["status"],
+      properties: {
+        status: { type: "string", enum: ["ok"] },
+        database: { type: "string", enum: ["ok"] },
+      },
+      required: ["status", "database"],
     },
   })
-  getHealth(): HealthResponse {
+  async getHealth(): Promise<HealthResponse> {
     // Dogfood the shared contract at runtime: the response must parse.
-    return healthResponseSchema.parse(this.healthService.getHealth());
+    const health = healthResponseSchema.parse(await this.healthService.getHealth());
+    if (!isHealthy(health)) {
+      throw new ServiceUnavailableException(health);
+    }
+    return health;
   }
 }

@@ -1,0 +1,88 @@
+import { Injectable, Logger, type OnModuleInit } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import nodemailer, { type Transporter } from "nodemailer";
+
+import type { Locale } from "@bowerbird/contracts";
+
+import type { Env } from "../config/env.js";
+import { renderMagicLinkEmail, type MagicLinkKind } from "./email-templates.js";
+
+export interface SentEmail {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+}
+
+/**
+ * Outbound email. Two modes (MAIL_MODE):
+ * - "smtp": real delivery via nodemailer (Mailpit in dev, Brevo/Mailjet in
+ *   prod — provider decision at M2, architecture §9.4).
+ * - "memory": captures messages in-process for tests; refused at startup in
+ *   production (env schema enforces this).
+ */
+@Injectable()
+export class MailService implements OnModuleInit {
+  private readonly logger = new Logger(MailService.name);
+  private transporter: Transporter | null = null;
+  private captured: SentEmail[] = [];
+
+  constructor(private readonly config: ConfigService<Env, true>) {}
+
+  onModuleInit(): void {
+    const mode = this.config.get("MAIL_MODE", { infer: true });
+    if (mode === "smtp") {
+      this.transporter = nodemailer.createTransport({
+        host: this.config.get("SMTP_HOST", { infer: true }),
+        port: this.config.get("SMTP_PORT", { infer: true }),
+        secure: false, // Mailpit in dev; STARTTLS/upstream TLS in prod
+        auth:
+          this.config.get("SMTP_USER", { infer: true }) === undefined
+            ? undefined
+            : {
+                user: this.config.get("SMTP_USER", { infer: true }),
+                pass: this.config.get("SMTP_PASSWORD", { infer: true }),
+              },
+      });
+    } else {
+      this.logger.warn("MAIL_MODE=memory — emails are captured in-process, not delivered");
+    }
+  }
+
+  /** Send a magic-link email, localized to `locale`. */
+  async sendMagicLink(opts: {
+    to: string;
+    locale: Locale;
+    url: string;
+    kind: MagicLinkKind;
+  }): Promise<void> {
+    const rendered = renderMagicLinkEmail(opts.kind, opts.locale, opts.url);
+    const message: SentEmail = { to: opts.to, ...rendered };
+    if (this.transporter === null) {
+      this.captured.push(message);
+      this.logger.log(`[memory] magic link (${opts.kind}) captured for ${opts.to}`);
+      return;
+    }
+    await this.transporter.sendMail({
+      from: this.config.get("SMTP_FROM", { infer: true }),
+      to: opts.to,
+      subject: rendered.subject,
+      text: rendered.text,
+      html: rendered.html,
+    });
+    this.logger.log(`magic link (${opts.kind}) sent to ${opts.to}`);
+  }
+
+  /** Test-only: messages captured in memory mode. */
+  getCaptured(): readonly SentEmail[] {
+    return this.captured;
+  }
+
+  /** Test-only: extract the magic-link URL from the newest captured email. */
+  latestMagicLinkUrl(): string | null {
+    const newest = this.captured[this.captured.length - 1];
+    if (newest === undefined) return null;
+    const match = /\bhttps?:\/\/\S+/.exec(newest.text);
+    return match?.[0] ?? null;
+  }
+}

@@ -6,9 +6,10 @@ import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
  * bootstrap (main.ts) and the e2e tests, so tests exercise the real
  * prefix/OpenAPI configuration instead of a parallel copy.
  *
- * TODO(M1): DTO validation via a Zod validation pipe (spec/architecture:
- * "DTOs validated with Zod via a shared pipe"). Nest's built-in ValidationPipe
- * requires class-validator, which this project deliberately does not use.
+ * DTO validation (architecture §4): request bodies go through `ZodPipe`
+ * (`src/common/zod.pipe.ts`) with schemas from `packages/contracts`, applied
+ * per route — e.g. `@Body(new ZodPipe(intakeRequestSchema))`. Nest's built-in
+ * ValidationPipe is deliberately not used (it requires class-validator).
  */
 export function configureApp(app: INestApplication): void {
   // All routes live under /api (Caddy proxies /api/* to this service).
