@@ -44,6 +44,7 @@
   },
   "devDependencies": {
     "@bowerbird/config": "workspace:*",
+    "@jest/globals": "^30.5.2",
     "@nestjs/cli": "^12.1.0",
     "@nestjs/testing": "^12.7.6",
     "@types/cookie": "^1.0.0",

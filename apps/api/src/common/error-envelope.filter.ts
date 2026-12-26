@@ -1,4 +1,10 @@
-import { Catch, HttpException, type ArgumentsHost, type ExceptionFilter } from "@nestjs/common";
+import {
+  Catch,
+  HttpException,
+  type ArgumentsHost,
+  type ExceptionFilter,
+  Logger,
+} from "@nestjs/common";
 import type { Response } from "express";
 
 import { ErrorCodes } from "@bowerbird/contracts";
@@ -16,19 +22,40 @@ import { ErrorCodes } from "@bowerbird/contracts";
  * without an envelope. The default `{ statusCode, message, error }` shape is
  * replaced with `{ code, message }`; `statusCode`/`error` are dropped so no
  * response leaks two sources of truth for the same failure.
+ *
+ * `@Catch()` (no argument) also catches non-`HttpException` errors — plain
+ * `throw new Error(...)` from storage I/O, DB driver failures, or defensive
+ * throw sites. Those are server faults: a uniform 500 `internal_error`
+ * envelope with **no internals** (the error message could contain SQL, file
+ * paths or personal data), logged server-side with the stack for diagnosis.
  */
-@Catch(HttpException)
+@Catch()
 export class ErrorEnvelopeFilter implements ExceptionFilter {
-  catch(exception: HttpException, host: ArgumentsHost): void {
-    const response = host.switchToHttp().getResponse<Response>();
-    const status = exception.getStatus();
-    const body = exception.getResponse();
+  private readonly logger = new Logger(ErrorEnvelopeFilter.name);
 
-    if (isEnvelope(body)) {
-      response.status(status).json(body);
+  catch(exception: unknown, host: ArgumentsHost): void {
+    const response = host.switchToHttp().getResponse<Response>();
+
+    if (exception instanceof HttpException) {
+      const status = exception.getStatus();
+      const body = exception.getResponse();
+      if (isEnvelope(body)) {
+        response.status(status).json(body);
+        return;
+      }
+      response.status(status).json({
+        code: codeForStatus(status),
+        message: messageFor(body),
+      });
       return;
     }
-    response.status(status).json({ code: codeForStatus(status), message: messageFor(body) });
+
+    // Non-HttpException: uniform 500 envelope, internals stay server-side.
+    this.logger.error(formatError(exception));
+    response.status(500).json({
+      code: "internal_error",
+      message: "Internal server error",
+    });
   }
 }
 
@@ -73,4 +100,13 @@ function messageFor(body: unknown): string {
     return (body as Record<string, unknown>).message as string;
   }
   return "Request failed";
+}
+
+/** Server-side log text for unhandled errors (never sent to clients). */
+function formatError(exception: unknown): string {
+  if (exception instanceof Error) {
+    const stack = exception.stack ?? "";
+    return `${exception.name}: ${exception.message}${stack.length > 0 ? `\n${stack}` : ""}`;
+  }
+  return `Non-Error exception thrown: ${String(exception)}`;
 }

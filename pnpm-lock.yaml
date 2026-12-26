@@ -278,6 +278,9 @@ importers:
       '@bowerbird/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@jest/globals':
+        specifier: ^30.5.2
+        version: 30.5.2(supports-color@8.1.1)
       '@nestjs/cli':
         specifier: ^12.1.0
         version: 12.1.0(@types/node@24.19.5)(prettier@3.10.3)

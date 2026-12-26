@@ -1,17 +1,23 @@
 import {
   BadRequestException,
   HttpException,
+  Logger,
   NotFoundException,
   PayloadTooLargeException,
 } from "@nestjs/common";
 import type { ArgumentsHost } from "@nestjs/common";
+import { jest } from "@jest/globals";
+
+import { errorResponseSchema } from "@bowerbird/contracts";
 
 import { ErrorEnvelopeFilter } from "./error-envelope.filter.js";
 
 /**
  * The global error-envelope filter (architecture §4): throw-site envelopes
  * pass through untouched; framework-generated errors are normalized to
- * `{ code, message }` — the shape packages/contracts promises.
+ * `{ code, message }` — the shape packages/contracts promises. Non-
+ * `HttpException` errors (plain `Error`s from storage/DB/etc.) get a uniform
+ * 500 envelope with no internals (audit F2).
  */
 
 interface FakeResponse {
@@ -39,11 +45,21 @@ function fakeHost(): { host: ArgumentsHost; response: FakeResponse } {
   return { host, response };
 }
 
-function run(exception: HttpException): { status: number | undefined; body: unknown } {
+function run(exception: unknown): { status: number | undefined; body: unknown } {
   const { host, response } = fakeHost();
   new ErrorEnvelopeFilter().catch(exception, host);
   return { status: response.statusCode, body: response.body };
 }
+
+beforeEach(() => {
+  // Keep the server-side diagnostic log out of the test output; the
+  // no-internals assertion below is the actual contract.
+  jest.spyOn(Logger.prototype, "error").mockImplementation(() => undefined);
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
+});
 
 describe("ErrorEnvelopeFilter", () => {
   it("passes throw-site envelopes through untouched (fields and all)", () => {
@@ -96,5 +112,65 @@ describe("ErrorEnvelopeFilter", () => {
   it("never leaks internals: object bodies without a message get a generic one", () => {
     const { body } = run(new HttpException({ detail: "SELECT * FROM users" }, 500));
     expect(body).toEqual({ code: "internal_error", message: "Request failed" });
+  });
+
+  // --- audit F2: non-HttpException errors are covered too ------------------
+
+  it("normalizes a plain thrown Error to a 500 internal_error envelope", () => {
+    const { status, body } = run(new Error("disk on fire"));
+    expect(status).toBe(500);
+    expect(body).toEqual({ code: "internal_error", message: "Internal server error" });
+  });
+
+  it("never leaks internals from a plain Error (SQL, paths, PII stay server-side)", () => {
+    const sqlError = new Error(
+      'failed query: insert into photos (owner_email) values (\'test@example.org\') at /var/data/photos/x.jpg',
+    );
+    const { body } = run(sqlError);
+    expect(body).toEqual({ code: "internal_error", message: "Internal server error" });
+    const serialized = JSON.stringify(body);
+    expect(serialized).not.toContain("example.org");
+    expect(serialized).not.toContain("/var/data");
+    expect(serialized).not.toContain("insert");
+  });
+
+  it("normalizes a storage/DB-style failure object without Error semantics", () => {
+    const { status, body } = run({ code: "EACCES", errno: -13 });
+    expect(status).toBe(500);
+    expect(body).toEqual({ code: "internal_error", message: "Internal server error" });
+  });
+
+  it("normalizes a non-Error primitive throw", () => {
+    const { status, body } = run("boom");
+    expect(status).toBe(500);
+    expect(body).toEqual({ code: "internal_error", message: "Internal server error" });
+  });
+
+  it("every error shape safe-parses with the contracts errorResponseSchema", () => {
+    const bodies: unknown[] = [
+      run(
+        new BadRequestException({
+          code: "validation_failed",
+          message: "Validation failed",
+          fields: {},
+        }),
+      ).body,
+      run(new NotFoundException("Photo not found")).body,
+      run(new PayloadTooLargeException("File too large")).body,
+      run(new Error("boom")).body,
+      run({ code: "EACCES" }).body,
+      run(new HttpException({ detail: "internal" }, 500)).body,
+    ];
+    for (const body of bodies) {
+      const parsed = errorResponseSchema.safeParse(body);
+      expect(parsed.success).toBe(true);
+      // The wire body itself carries no Nest default fields (statusCode/error)
+      // alongside the envelope — Zod would silently strip them otherwise.
+      const keys = Object.keys(body as Record<string, unknown>);
+      expect(keys).not.toContain("statusCode");
+      expect(keys).not.toContain("error");
+      expect(keys).toContain("code");
+      expect(keys).toContain("message");
+    }
   });
 });
