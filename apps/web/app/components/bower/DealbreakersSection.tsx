@@ -47,6 +47,14 @@ interface TopicState {
   rsRequirement: string;
 }
 
+/** Catalog key suffix from an enum slug: "dont_want" → "DontWant". */
+function cap(slug: string): string {
+  return slug
+    .split("_")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join("");
+}
+
 function toState(dealbreakers: Dealbreakers): TopicState {
   return {
     childrenPosition: dealbreakers.children?.position ?? "",
@@ -141,7 +149,7 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
           {CHILDREN_POSITIONS.map((option) => (
             <option key={option} value={option}>
               {t(
-                `bower.dealbreakers.children${option.charAt(0).toUpperCase()}${option.slice(1).replaceAll("_", "")}`,
+                `bower.dealbreakers.children${cap(option)}`,
               )}
             </option>
           ))}
@@ -162,7 +170,7 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
             <option value="">{t("bower.dealbreakers.notDeclared")}</option>
             {SMOKING_HABITS.map((option) => (
               <option key={option} value={option}>
-                {t(`bower.dealbreakers.smoking${option.charAt(0).toUpperCase()}${option.slice(1).replaceAll("_", "")}`)}
+                {t(`bower.dealbreakers.smoking${cap(option)}`)}
               </option>
             ))}
           </SelectInput>
@@ -191,7 +199,7 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
             <option value="">{t("bower.dealbreakers.notDeclared")}</option>
             {SMOKING_PARTNERS.map((option) => (
               <option key={option} value={option}>
-                {t(`bower.dealbreakers.smokingPartner${option.charAt(0).toUpperCase()}${option.slice(1).replaceAll("_", "")}`)}
+                {t(`bower.dealbreakers.smokingPartner${cap(option)}`)}
               </option>
             ))}
           </SelectInput>
@@ -210,7 +218,7 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
             <option value="">{t("bower.dealbreakers.notDeclared")}</option>
             {FAITH_PRACTICES.map((option) => (
               <option key={option} value={option}>
-                {t(`bower.dealbreakers.faith${option.charAt(0).toUpperCase()}${option.slice(1).replaceAll("_", "")}`)}
+                {t(`bower.dealbreakers.faith${cap(option)}`)}
               </option>
             ))}
           </SelectInput>
@@ -225,7 +233,7 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
             <option value="">{t("bower.dealbreakers.notDeclared")}</option>
             {FAITH_PARTNERS.map((option) => (
               <option key={option} value={option}>
-                {t(`bower.dealbreakers.faithPartner${option.charAt(0).toUpperCase()}${option.slice(1).replaceAll("_", "")}`)}
+                {t(`bower.dealbreakers.faithPartner${cap(option)}`)}
               </option>
             ))}
           </SelectInput>
@@ -246,7 +254,7 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
             <option value="">{t("bower.dealbreakers.notDeclared")}</option>
             {POLITICS_ENGAGEMENTS.map((option) => (
               <option key={option} value={option}>
-                {t(`bower.dealbreakers.politics${option.charAt(0).toUpperCase()}${option.slice(1).replaceAll("_", "")}`)}
+                {t(`bower.dealbreakers.politics${cap(option)}`)}
               </option>
             ))}
           </SelectInput>
@@ -261,7 +269,7 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
             <option value="">{t("bower.dealbreakers.notDeclared")}</option>
             {POLITICS_PARTNERS.map((option) => (
               <option key={option} value={option}>
-                {t(`bower.dealbreakers.politicsPartner${option.charAt(0).toUpperCase()}${option.slice(1).replaceAll("_", "")}`)}
+                {t(`bower.dealbreakers.politicsPartner${cap(option)}`)}
               </option>
             ))}
           </SelectInput>
@@ -282,7 +290,7 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
           <option value="">{t("bower.dealbreakers.notDeclared")}</option>
           {RS_REQUIREMENTS.map((option) => (
             <option key={option} value={option}>
-              {t(`bower.dealbreakers.rsr${option.charAt(0).toUpperCase()}${option.slice(1).replaceAll("_", "")}`)}
+              {t(`bower.dealbreakers.rsr${cap(option)}`)}
             </option>
           ))}
         </SelectInput>

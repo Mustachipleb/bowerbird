@@ -156,6 +156,27 @@ describe("BowerPage (route)", () => {
     expect(screen.getByRole("heading", { name: "Waarden & tempo" })).toBeDefined();
     expect(screen.getByText("Je bower")).toBeDefined();
   });
+
+  it("renders no raw i18n keys anywhere on the page", async () => {
+    // Every control derives its label from an enum slug (camel-casing etc.);
+    // a derivation that misses the catalog shows the raw key instead. i18next
+    // returns the key itself on a miss, so scanning the rendered text catches
+    // any mismatch — across every select, chip and heading at once.
+    stubBowerApi();
+    await i18n.changeLanguage("nl");
+    const { container } = render(
+      <MemoryRouter initialEntries={["/nl/bower"]}>
+        <QueryClientProvider client={createQueryClient()}>
+          <BowerPage />
+        </QueryClientProvider>
+      </MemoryRouter>,
+    );
+    await screen.findByRole("heading", { name: "Identiteit" });
+    const rawKeys = [...container.querySelectorAll("option, button, h2, p, legend")]
+      .map((el) => el.textContent ?? "")
+      .filter((text) => /(^|\s)bower\.[a-z]/.test(text));
+    expect(rawKeys).toEqual([]);
+  });
 });
 
 describe("IdentitySection", () => {
@@ -203,6 +224,10 @@ describe("QuestionnaireSection", () => {
 
     expect(await screen.findByText(/5 van 5 gekozen/)).toBeDefined();
 
+    // The pace card travels with the same save.
+    const pace = document.getElementById("bower-meeting-pace") as HTMLSelectElement;
+    fireEvent.change(pace, { target: { value: "meet_soon" } });
+
     fireEvent.click(screen.getByRole("button", { name: "Deel opslaan" }));
     await waitFor(() => expect(api.puts).toHaveLength(1));
     const patch = api.puts[0] as { questionnaire: { values: string[]; paceCard: Record<string, string> } };
@@ -215,7 +240,7 @@ describe("QuestionnaireSection", () => {
       "curiosity",
       "loyalty",
     ]);
-    expect(patch.questionnaire.paceCard).toEqual({});
+    expect(patch.questionnaire.paceCard).toEqual({ meetingPace: "meet_soon" });
   });
 });
 

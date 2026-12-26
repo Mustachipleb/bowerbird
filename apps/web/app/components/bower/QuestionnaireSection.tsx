@@ -19,11 +19,13 @@ const DATE_STYLES = ["low_key", "proper_date", "either"] as const;
 
 type Value = (typeof QUESTIONNAIRE_VALUES)[number];
 
-/** Camel-case a slug: "open_mindedness" → "OpenMindedness". */
+/** lowerCamel-case a slug: "open_mindedness" → "openMindedness". */
 function valueKey(slug: string): string {
   return slug
     .split("_")
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .map((part, index) =>
+      index === 0 ? part : part.charAt(0).toUpperCase() + part.slice(1),
+    )
     .join("");
 }
 
