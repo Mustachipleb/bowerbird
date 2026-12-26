@@ -167,7 +167,8 @@ describe("Identity flows (integration)", () => {
       .get("/api/invites/balance")
       .set("Cookie", inviterCookie as string)
       .expect(200);
-    // 3 whole months × 2 = 6, capped at 5, minus 1 issued = 4.
+    // Account is ~3 months old: 3 monthly accruals of 2, banked balance
+    // capped at 5, minus the 1 invite just issued = 4.
     expect(balance.body).toEqual({
       available: 4,
       cap: 5,

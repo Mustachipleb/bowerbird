@@ -3,11 +3,27 @@
  * **2 invites per month, banked up to a cap of 5** — replenished by time and
  * standing only, never by activity, likes or contribution.
  *
- * This is a pure, deterministic function so the fairness/correctness
+ * The cap applies to the **banked balance**, not to lifetime earnings (audit
+ * F1): a member who issues steadily keeps receiving their monthly accrual
+ * forever, while an unused bank simply stops growing at the cap. The old
+ * formula (`min(cap, monthsElapsed * perMonth) - issued`) capped cumulative
+ * *earnings* at 5, which permanently locked out anyone who ever spent 5
+ * invites — contradicting "replenished by time and standing only".
+ *
+ * This is a pure, deterministic time simulation so the fairness/correctness
  * properties are unit-testable without a database:
  *
- *   available = paused ? 0
- *             : max(0, min(cap, wholeMonthsElapsed * perMonth) - issued)
+ *   - the bank starts at 0 at `createdAt`;
+ *   - each whole-month anniversary adds `perMonth`, clamped to `cap`;
+ *   - each issued invite (by its creation timestamp, in any input order)
+ *     draws the bank down by 1 at its issuance time;
+ *   - accruals whose anniversary is ≤ a drawdown time are applied before
+ *     that drawdown;
+ *   - the bank never goes negative (over-issuance — which the API prevents —
+ *     empties it rather than eating future accruals);
+ *   - `paused` (trust & safety) zeroes availability (issued codes stay valid).
+ *
+ *   available(t) = paused ? 0 : bank(t)
  *
  * Genesis/admin-seeded codes are not charged to any member (created_by_id is
  * null) and never appear here.
@@ -17,10 +33,10 @@ export const DEFAULT_INVITES_PER_MONTH = 2;
 export const DEFAULT_INVITE_CAP = 5;
 
 export interface InviteBudgetInput {
-  /** When the member's account was created. */
+  /** When the member's account was created (accruals start one month after). */
   createdAt: Date;
-  /** Invites this member has created from their budget (all time). */
-  issued: number;
+  /** Creation timestamps of invites drawn from this member's budget (any order). */
+  issuances: readonly Date[];
   /** Trust & safety pause (spec §3.1 — e.g. invitee banned for serious abuse). */
   paused: boolean;
   now?: Date;
@@ -62,6 +78,25 @@ export function availableInvites(input: InviteBudgetInput): number {
   const cap = input.cap ?? DEFAULT_INVITE_CAP;
   if (input.paused) return 0;
   const now = input.now ?? new Date();
-  const earned = Math.min(cap, wholeMonthsBetween(input.createdAt, now) * perMonth);
-  return Math.max(0, earned - input.issued);
+
+  let bank = 0;
+  let nextAnniversary = addMonthsClamped(input.createdAt, 1);
+  const issuances = [...input.issuances].sort((a, b) => a.getTime() - b.getTime());
+
+  for (const issuedAt of issuances) {
+    // Accrue everything earned up to (and including) this issuance instant,
+    // then draw the bank down by one.
+    while (nextAnniversary.getTime() <= issuedAt.getTime()) {
+      bank = Math.min(cap, bank + perMonth);
+      nextAnniversary = addMonthsClamped(nextAnniversary, 1);
+    }
+    bank = Math.max(0, bank - 1);
+  }
+
+  // Accrue everything earned up to `now`.
+  while (nextAnniversary.getTime() <= now.getTime()) {
+    bank = Math.min(cap, bank + perMonth);
+    nextAnniversary = addMonthsClamped(nextAnniversary, 1);
+  }
+  return bank;
 }

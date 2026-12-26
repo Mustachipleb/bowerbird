@@ -1,6 +1,6 @@
 import { ConflictException, Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { count, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 import {
   ErrorCodes,
@@ -54,18 +54,18 @@ export class InvitesService {
 
   /** The member's own budget — shown to them only, never public (spec §2.2). */
   async getBalance(user: User): Promise<InviteBalance> {
-    const issued = await this.issuedCount(user.id);
+    const issuances = await this.issuedAts(user.id);
     return {
       available: availableInvites({
         createdAt: user.createdAt,
-        issued,
+        issuances,
         paused: user.invitePaused,
         perMonth: this.perMonth,
         cap: this.cap,
       }),
       cap: this.cap,
       perMonth: this.perMonth,
-      issued,
+      issued: issuances.length,
       paused: user.invitePaused,
     };
   }
@@ -85,10 +85,10 @@ export class InvitesService {
         throw new NotFoundException({ code: ErrorCodes.NOT_FOUND, message: "User not found" });
       }
 
-      const issued = await this.issuedCountIn(tx, user.id);
+      const issuances = await this.issuedAtsIn(tx, user.id);
       const available = availableInvites({
         createdAt: locked.createdAt,
-        issued,
+        issuances,
         paused: locked.invitePaused,
         perMonth: this.perMonth,
         cap: this.cap,
@@ -163,19 +163,20 @@ export class InvitesService {
     });
   }
 
-  private async issuedCount(userId: string): Promise<number> {
+  /** Creation timestamps of invites drawn from this member's budget (all time). */
+  private async issuedAts(userId: string): Promise<Date[]> {
     const rows = await this.db
-      .select({ value: count() })
+      .select({ createdAt: invites.createdAt })
       .from(invites)
       .where(eq(invites.createdById, userId));
-    return rows[0]?.value ?? 0;
+    return rows.map((row) => row.createdAt);
   }
 
-  private async issuedCountIn(tx: Tx, userId: string): Promise<number> {
+  private async issuedAtsIn(tx: Tx, userId: string): Promise<Date[]> {
     const rows = await tx
-      .select({ value: count() })
+      .select({ createdAt: invites.createdAt })
       .from(invites)
       .where(eq(invites.createdById, userId));
-    return rows[0]?.value ?? 0;
+    return rows.map((row) => row.createdAt);
   }
 }
