@@ -129,6 +129,28 @@ status and statement of reason.
 Every safety action writes the append-only `audit_log`: member-side
 `block_created`/`block_removed`/`report_filed`/`appeal_filed`/
 `complaint_filed`, admin-side `moderation_<action>`/`appeal_upheld`/
-`appeal_rejected` — actor, target, payload (including the statement where
-one exists), timestamp. No update/delete path exists in the application
-layer.
+`appeal_rejected`, and the account lifecycle `account_erased` — actor,
+target, payload (including the statement where one exists), timestamp. No
+update/delete path exists in the application layer.
+
+## 8. Verification model: light, no badges
+
+The product's verification is deliberately **light** and structural, never
+a status system (spec §2.2/§3.1, architecture §9 decision 3):
+
+- **Mailbox you own**: every account signs in via email magic link (or a
+  passkey bound to that account). No passwords, no OAuth data grab.
+- **Vouching invite**: membership requires an invite from an existing
+  member (budget-limited; genesis codes for the first cohort). The invite
+  row is the vouching record — for trust & safety only, never displayed.
+- **Self-declared 18+**: `ageConfirmed` at every entry point. No
+  third-party age-assurance vendor — current ID/face-based systems are
+  considered too susceptible to misuse (product-owner decision
+  2026-12-26); enforcement rests on the attestation plus the safety
+  machinery above.
+
+What deliberately does **not** exist: no trust scores, no verification
+badges, no "verified member" markers, no public counts of anything —
+moderation markers (suspension/ban) are internal records tied to an id,
+never rendered as a badge or a count (spec §2.2). Verification is a door
+into the community, not a status symbol inside it.

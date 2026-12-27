@@ -5,16 +5,18 @@ Belgium: invite-only national beta, 18+, Dutch/French/English, co-op/non-profit
 (vzw/ASBL) funded and donation-funded. Courtship as care, not extraction — the
 platform is deliberately designed to be _finished with_.
 
-This repository is currently at **M2 — Bower**: the section-wise profile
-editor (identity/pronouns/attraction, looking-for, story, photos with EXIF
-stripping, dealbreakers, and the values + pace-card questionnaire), on top of
-the M1 identity foundation (magic-link + passkey auth, invite-only onboarding)
-and the M0 monorepo skeleton.
+This repository is currently at **M5 — Trust**: blocks & reports (bilateral
+hiding, notice-and-action), the moderation queue with statements of reason,
+DSA records (appeals/complaints, transparency report), GDPR export + account
+erasure and the published retention schedule — on top of the M4 conversation,
+M3 matching, M2 bower, M1 identity and the M0 monorepo skeleton.
 
 ## Documentation
 
 - [`bowerbird-spec.md`](./bowerbird-spec.md) — product spec; source of truth for _what_ we build.
 - [`docs/architecture.md`](./docs/architecture.md) — stack, repo layout, deployment, milestones; source of truth for _how_.
+- [`docs/safety.md`](./docs/safety.md) — the trust & safety model: why blocking never reveals who blocked whom and reporting never reveals the reporter, structurally.
+- [`docs/retention.md`](./docs/retention.md) — the published retention schedule and the member-driven export/erasure.
 - [`HANDOFF.md`](./HANDOFF.md) — build hand-off: binding constraints, decided items, working agreements.
 
 Rule of precedence: if code or a task conflicts with the spec, the spec wins.
@@ -166,9 +168,39 @@ anywhere — an ending is a state, not a blame).
   say how to turn notifications off.
 - **Config**: the retention windows are contracts constants
   (`CONVERSATION_ARCHIVE_AFTER_DAYS` = 30, `CONVERSATION_RETENTION_DAYS` =
-  180); M5 publishes the public schedule page. Email delivery uses the same
+  180); the published schedule lives in
+  [`docs/retention.md`](./docs/retention.md). Email delivery uses the same
   `MAIL_MODE` as the rest of the product (`memory` for dev/test, `smtp` for
   production).
+
+## Safety, trust & your data (M5)
+
+- **Blocking is bilateral hiding**: the pair disappears from each other's
+  world in every direction (introductions, interests, messages) and the
+  blocked member is **never told** — the graceful absence IS the behavior;
+  there is no "blocked you" state anywhere in the protocol. Any existing
+  conversation closes neutrally with the same template a member-tapped close
+  uses. See [`docs/safety.md`](./docs/safety.md).
+- **Reporting is notice-and-action** (DSA Art. 16): the report is internal —
+  the reported member never sees it, the reporter's identity never crosses,
+  and there are no public counts. Every member-affecting moderation action
+  (warning/suspension/ban) carries a **statement of reason** the affected
+  member sees; appeals and complaints (DSA Art. 20) run through the in-app
+  flow — the single point of contact.
+- **Transparency** (DSA Art. 15): the public transparency page
+  (`/nl/transparency`, `/fr/transparency`, `/en/transparency`) shows
+  calendar-year aggregates only — report volume, outcomes, median response
+  time, appeal outcomes and the declared gender-balance share. No per-member
+  data exists in the report.
+- **Your data is yours** (GDPR Art. 15/17): download everything the product
+  holds about you as JSON (Account → Your data), or erase your account for
+  good — sessions and passkeys revoked, photos and profile removed, email
+  anonymised (the address is released), safety records kept anonymised. The
+  full schedule of what is kept and for how long is published in
+  [`docs/retention.md`](./docs/retention.md).
+- **Light verification, no badges**: membership requires a mailbox you own
+  (magic-link) plus a vouching invite; there is no ID check, no trust score
+  and no badge anywhere — verification is a door, not a status symbol.
 
 ## Quality gates
 
@@ -301,10 +333,9 @@ flake.nix       Nix dev shell (Node 24 + pnpm 12)
 
 ## Roadmap
 
-**M0 Foundations + M1 Identity + M2 Bower + M3 Matching + M4 Conversation
-(done)** → M5 Trust (moderation, DSA records, export/delete) → M6 Launch
-readiness. Details in [`docs/architecture.md`](./docs/architecture.md) §8;
-build decisions in §0.
+**M0 Foundations + M1 Identity + M2 Bower + M3 Matching + M4 Conversation +
+M5 Trust (done)** → M6 Launch readiness. Details in
+[`docs/architecture.md`](./docs/architecture.md) §8; build decisions in §0.
 
 ## Privacy & principles (short version)
 

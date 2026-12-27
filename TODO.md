@@ -959,11 +959,23 @@ ghost rule, 401, export rate limit, full erasure cleanup incl. artifact
 files + released address, storage-outage abort, intake purge); web `data-rights.test.tsx`
 (2) — web 104 vitest / 451 keys × 3; browser e2e 27/27 (run 8).
 
-### [ ] P3-5 — M5 docs sync + trust copy
+### [x] P3-5 — M5 docs sync + trust copy (2026-12-27)
 
-- Update architecture §0 M5, README; trust/safety light-verification copy
-  (mailbox + vouching, no badge); DSA statements/complaint documentation;
-  transparency metrics documented.
+Done — architecture §0 gains the M5 section (blocking/reports/moderation/
+appeals/transparency/audit/data rights/retention — eight notes, every
+mechanism named), the §8 milestone table marks M5 ✅, the §4 auth note's
+"revive-vs-new" question is recorded as settled (anonymise + new account),
+the M4 retention note points at `docs/retention.md`, and the repo-layout
+docs listing includes safety.md/retention.md. README: intro updated to M5,
+Documentation list links safety.md + retention.md, new "Safety, trust &
+your data (M5)" section (blocks/reports/transparency/export-erasure + the
+light-verification copy: mailbox + vouching, no badges), roadmap updated.
+`docs/safety.md`: §7 audit list completed (`account_erased`), new §8
+verification model (mailbox + vouching + self-declared 18+, no trust
+scores/badges/counts — structural, spec §2.2). DSA statements/complaints
+(§6) and transparency metrics (§6 + §0 M5 note 5) documented; the join/
+invite UI copy already carries the vouching story ("Every member arrives
+through someone they trust").
 
 ---
 

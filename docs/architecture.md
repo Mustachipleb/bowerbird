@@ -353,7 +353,8 @@ re-ask); this section records how the implementation realises them.
    `conversations.purge` (05:00 — 180-day retention, messages cascade).
    The windows are contracts constants
    (`CONVERSATION_ARCHIVE_AFTER_DAYS` 30, `CONVERSATION_RETENTION_DAYS`
-   180); M5 publishes the public schedule page and reviews the window.
+   180); the published schedule lives in `docs/retention.md` (M5), which
+    reviews the window.
 6. **Member-directory extraction** (`MembersModule`): `loadDeclarations`/
    `loadCandidateViews` moved out of the matching services into one leaf
    module — a single privacy floor for introductions, matches and
@@ -376,6 +377,65 @@ re-ask); this section records how the implementation realises them.
    conversation. fr stays formal ("vous"). Accessibility: component axe
    (list/thread/settings) + the browser suite's axe gate extended to
    `/nl/conversations`.
+
+### M5 (2026-12-27)
+
+Trust & safety (spec §3/§5, DSA) + data rights. The binding model lives in
+`docs/safety.md` (blocks/reports/moderation/appeals/audit) and the retention
+schedule in `docs/retention.md`; this section records the architecture.
+
+1. **Blocking = bilateral hiding** (`SafetyService` + the eligibility/
+   interest/message gates): the pair disappears from each other's world in
+   every direction, the block itself is **never revealed** (no "blocked you"
+   state exists in the protocol, so nothing can leak), and any existing
+   conversation closes with the SAME neutral template (no blame variant).
+   Blocks are idempotent both ways; audit entries carry no reason (blocks
+   require none) and idempotent re-blocks write nothing.
+2. **Reports = notice-and-action** (DSA Art. 16, `ReportsService`): the row
+   is internal — the reported member never sees it, the reporter's identity
+   never crosses, no public counts exist anywhere (spec §2.2). Filing is
+   hard rate-limited (5/hour per member via `UserThrottlerGuard`); members
+   see only their OWN reports (status + statement of reason).
+3. **Moderation** (`ModerationService` + `AdminGuard`): the queue is the
+   only shape carrying both member ids; actions are dismiss / warning /
+   suspension / ban (statement of reason server-enforced for the
+   member-affecting ones — DSA Art. 17 — stored on the report and shown to
+   the affected member via `/me/moderation-notices`) + pause/resume invites
+   (user-level budget toggles that never resolve a report, so they may
+   repeat). Suspension/ban sets the marker AND deletes session rows;
+   `validateToken` also refuses suspended/banned users. One report-closing
+   action per report (409 after).
+4. **Appeals & complaints** (DSA Art. 20): one table, two kinds — an
+   `appeal` against a resolution on the member's OWN report (one per report)
+   and a `complaint` about the service. Every resolution is
+   upheld/rejected **with a statement of reason**; an upheld/rejected
+   report-appeal syncs the report's fast-path status. The in-app complaint
+   flow IS the single point of contact — no third party, no other queue.
+5. **Transparency** (DSA Art. 15 / spec §5): `GET /api/transparency` is
+   public and aggregate-only (calendar-year volume/outcomes/response times +
+   the declared gender-balance share); the contract shape has no field that
+   could carry per-member data. The web renders it at `/:lang/transparency`.
+6. **Audit** (`audit_log`): append-only, complete list in `docs/safety.md`
+   §7 — member-side and admin-side actions, actor, target, payload
+   (including the statement where one exists). No update/delete path exists
+   in the application layer.
+7. **Data rights** (`ExportModule`, TODO P3-4): `GET /api/me/export` assembles
+   the contracts' `exportSchema` — everything the product holds about the
+   member (photo bytes included, passkeys WITHOUT secrets, counterparts
+   behind the SAME privacy floor, ghost rule) — rate-limited 3/hour.
+   `DELETE /api/me` erases: artifacts deleted storage-first (a storage
+   outage aborts retry-safely, nothing commits), sessions/passkeys/magic
+   links/prefs/interests/history removed, invite references nulled, profile
+   deleted, email anonymised to `erased:<userId>@erased.invalid` — which
+   RELEASES the address (re-registration works; the earlier revive-vs-new
+   question is settled: **anonymise + new account**, the soft-deleted marker
+   keeps referential history). Safety records (reports, appeals, audit) are
+   retained anonymised (GDPR Art. 17(3)(e)).
+8. **Retention** (`docs/retention.md` — the published schedule): secret
+   material expires nightly (housekeeping); intake submissions get a hard
+   12-month ceiling (`purge-stale-intake`); conversation archive/purge runs
+   through pg-boss (M4); the member-driven erasure above. Every mechanism is
+   code, named in the doc.
 
 ---
 
@@ -427,7 +487,9 @@ bowerbird/
 │   ├── .env.example
 │   └── backup/               # pg_dump + restic scripts (M6)
 ├── docs/
-│   └── architecture.md
+│   ├── architecture.md   # this document
+│   ├── safety.md         # the trust & safety model (M5)
+│   └── retention.md      # the published retention schedule (M5)
 ├── .github/workflows/        # ci.yml, release.yml, deploy.yml
 ├── bowerbird-spec.md
 ├── HANDOFF.md
@@ -470,7 +532,7 @@ NestJS 12 — **ESM-only** since v12 (§0.2) — modular by domain. Modules map 
 
 **Conventions**
 - REST + `@nestjs/swagger` → OpenAPI 3 document; DTOs validated with Zod via a shared pipe (M1 — Nest's built-in `ValidationPipe` needs class-validator, which we deliberately do not use; see §0.8).
-- **Auth:** httpOnly `Secure` `SameSite=Lax` session cookie (same-origin through Caddy). Email magic link + WebAuthn passkeys via SimpleWebAuthn. No passwords to leak, no OAuth data grab. CSRF protection + `@nestjs/throttler` rate limits. Magic links are scanner-safe (audit P0-9): the emailed **GET** serves a localized, no-JS confirmation page and consumes nothing; the **POST** (the form) consumes the token, creates the session and redirects — email scanners/prefetchers replaying GETs can neither burn a link nor create an account. An erased member's address fails cleanly onto the same quiet error page (never a unique-constraint 500) while the log carries the pseudonymous id only — M5's erasure workflow decides revive-vs-new.
+- **Auth:** httpOnly `Secure` `SameSite=Lax` session cookie (same-origin through Caddy). Email magic link + WebAuthn passkeys via SimpleWebAuthn. No passwords to leak, no OAuth data grab. CSRF protection + `@nestjs/throttler` rate limits. Magic links are scanner-safe (audit P0-9): the emailed **GET** serves a localized, no-JS confirmation page and consumes nothing; the **POST** (the form) consumes the token, creates the session and redirects — email scanners/prefetchers replaying GETs can neither burn a link nor create an account. An erased member's address fails cleanly onto the same quiet error page (never a unique-constraint 500) while the log carries the pseudonymous id only — settled at M5: erasure anonymises the address (`erased:<userId>@erased.invalid`), which releases it, so re-registration creates a fresh account (§0 M5 note 7).
 - **Matching engine** is a pure, deterministic domain layer (seeded RNG) — unit-testable fairness properties (every eligible member shown within the expected window; no positive feedback loop). Daily-set generation runs as a **pg-boss** scheduled job; `@nestjs/schedule` for housekeeping (archiving, retention).
 - **Realtime:** start with polling or SSE (`@Sse()`). No presence, no read receipts by design — no need for WebSockets at beta scale.
 - **Uploads:** image processed with `sharp` (re-encode, **strip EXIF/GPS**), stored in Hetzner Object Storage; short-lived signed URLs for member-visible photos.
@@ -560,7 +622,7 @@ Hetzner Object Storage: photos (S3-compatible, EU)
 | **M2 — Bower** ✅ | Section-wise profile editor; identity/pronouns/attraction (no orientation labels); photos with EXIF stripping; dealbreakers + questionnaire (18 values, pace card); nl/fr/en i18n live. (§0 M2.) |
 | **M3 — Matching** ✅ | Eligibility filters; alignment bands; fair-exposure scheduler; daily sets (3–5); one outgoing interest per day; match/silence; "why you're seeing them". (§0 M3.) |
 | **M4 — Conversation** ✅ | Shared-prompt openers; graceful close; dormant archiving; notifications (opt-in). (§0 M4.) |
-| **M5 — Trust** | Report/block; moderation queue + audit log; DSA records; export/delete flows; retention jobs. |
+| **M5 — Trust** ✅ | Report/block; moderation queue + audit log; DSA records; export/delete flows; retention jobs. (§0 M5.) |
 | **M6 — Launch readiness** | PWA polish (install, web push); Funding & Promises / transparency pages; safety resources; backups + restore drill; DPIA inputs. |
 
 ---
