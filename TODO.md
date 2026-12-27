@@ -7,12 +7,14 @@ small coherent commits, and keep `README.md` / `docs/architecture.md` in
 sync.
 
 **Read first (in this order):**
-1. `bowerbird-spec.md` (source of truth for *what*; spec wins on conflict)
+
+1. `bowerbird-spec.md` (source of truth for _what_; spec wins on conflict)
 2. `HANDOFF.md` (binding product constraints, working agreements)
-3. `docs/architecture.md` (source of truth for *how*; §0 decisions + §8 roadmap)
+3. `docs/architecture.md` (source of truth for _how_; §0 decisions + §8 roadmap)
 4. `AUDIT.md` (findings and evidence for existing defects)
 
 **Non-negotiable rules for every task**
+
 - Never violate spec §2 / HANDOFF §3: bilateral opt-in only, no public
   metrics/rankings/completeness scores, no streaks/FOMO/countdowns/"X liked
   you", declared-only matching, no dark patterns, designed-to-end, no ads/
@@ -62,6 +64,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
 **[HUMAN]** cannot be completed autonomously and is tracked in P5.
 
 ### Stack / platform (already decided, keep)
+
 - TypeScript strict, pnpm monorepo, NestJS 12 ESM, React Router v8 framework
   mode in SPA mode, Tailwind v4 + hand-rolled accessible primitives, Zod
   contracts, Drizzle/PostgreSQL 17, React Query, react-i18next, Jest/Vitest.
@@ -72,6 +75,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
   ready via env (`STORAGE_DRIVER=s3`). Do not force a storage migration.
 
 ### Product / open questions
+
 - **Email provider:** keep generic SMTP (`MAIL_MODE=smtp|memory`); do not
   integrate a provider SDK. Operator picks Brevo/Mailjet at deploy; document
   required SMTP secrets in README. **[HUMAN for credentials]**
@@ -193,6 +197,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
 ## P0 — Existing defects & hardening (do first)
 
 ### [x] P0-1 — Fix invite budget to cap the banked balance, not lifetime invites (Audit F1)
+
 - Files: `apps/api/src/invites/balance.ts`, `balance.spec.ts`,
   `invites.service.ts`, `identity.integration-spec.ts`.
 - Model: monthly accrual adds `perMonth` at each whole-month anniversary,
@@ -207,6 +212,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
   integration assertions updated; (d) no behavioural inputs.
 
 ### [x] P0-2 — Make the error envelope truly global (Audit F2)
+
 - Files: `apps/api/src/common/error-envelope.filter.ts`, tests, `configure-app.ts`.
 - Catch non-`HttpException` errors too; every non-2xx returns
   `{ code, message }` with no internals (`internal_error` for 5xx),
@@ -216,6 +222,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
   no `statusCode` field leaks.
 
 ### [x] P0-3 — Localise validation errors and the error page (Audit F3)
+
 - Files: `packages/contracts` schemas/errors, `api/src/common/zod.pipe.ts`,
   web components using `fieldError`, `SectionCard.tsx`, `root.tsx`, catalogues.
 - Stop rendering raw server English validation strings in nl/fr UI. Return
@@ -229,6 +236,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
   text; every form with a validation failure shows accessible feedback.
 
 ### [x] P0-4 — Photo upload/delete hardening (Audit F4)
+
 - Lock the owner row or use a transactional/constraint-safe cap check so
   concurrent uploads cannot exceed 6; test concurrency.
 - Fix delete consistency (artifact + row; no orphan/500 half-state) and
@@ -240,6 +248,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
   error code.
 
 ### [x] P0-5 — Scope/clear frontend query cache per user (Audit F5)
+
 - Clear user-scoped queries (`profile`, `photos`, `passkeys`,
   `invite-balance`, and future M3+ keys) on logout/login identity change;
   extract a shared `RequireSession` guard that distinguishes transport
@@ -248,6 +257,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
   member's profile/photos; session error state is handled gracefully.
 
 ### [x] P0-6 — Profile validation/consistency cleanup (Audit F6/F7/low items)
+
 - Validate merged age range against stored row on partial PUT; add test.
 - Export shared limits/constants from contracts (`MAX_PHOTOS`,
   questionnaire max, upload size display) and consume in API/web;
@@ -263,13 +273,15 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
 - Acceptance: tests added for each; docs match reality.
 
 ### [x] P0-7 — Structured redacted logging (Audit F8)
+
 - Add `nestjs-pino`/pino with request IDs and redaction; remove recipient
   emails and all PII/tokens from log messages (MailService, services).
   Respect `NODE_ENV`/test silence; keep logs useful; no external transport.
 - Acceptance: tests capture logs and assert no email/token; app starts in
   all modes; docs updated.
 
-### [ ] P0-8 — Committed browser E2E + accessibility gate (Audit F9)
+### [x] P0-8 — Committed browser E2E + accessibility gate (Audit F9)
+
 - Add Playwright (or equivalent committed harness) covering: landing,
   invite redeem → magic link (Mirror/Mailpit memory or test SMTP) → account,
   bower six sections save/reload, photo upload + EXIF-stripped bytes check,
@@ -281,7 +293,23 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
   locally/CI; CI includes it; zero serious/critical axe violations (or
   documented justified exceptions).
 
+_Done 2026-12-27 (local commit). Equivalent harness: `apps/e2e` — committed
+node:test suite driving real headless Firefox over W3C/WebDriver
+(geckodriver), not Playwright: its downloaded browsers cannot run on the
+project's NixOS dev machines (stub loader refuses generic ELFs). 24 checks:
+full invite → magic link → bower journey (save/reload/API verification,
+EXIF-strip proof on served bytes, caps, fr/en) + axe over 10 pages with
+zero serious/critical violations (the one critical finding — unlabeled
+photo upload — was fixed, no exceptions needed). `src/run.mjs` brings up
+the whole stack itself (migrations, genesis seed, SMTP sink, API, SPA +
+/api proxy) — no external network/credentials; CI `browser-e2e` job uses a
+Postgres service + pinned geckodriver download + the runner's Firefox.
+Test-DB guard: `apps/api/src/config/test-db-guard.ts` (unit-tested, wired
+into `prepareDatabase`, reused by the e2e stack). Docs: architecture §0
+M2.9/§2/§7, README "Browser e2e + accessibility suite"._
+
 ### [ ] P0-9 — Small security/UX hygiene batch
+
 - Send actual `ageConfirmed` checkbox state in Invite/Intake payloads;
   add explicit age attestation to admin seed (`--age-confirmed` or
   documented equivalent) or correct the doc claim; ensure token/cookie
@@ -298,6 +326,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
 ## P1 — M3: Matching
 
 ### [ ] P1-1 — Matching contracts + schema/migrations
+
 - Extend `packages/contracts` with:
   - optional spoken `languages` (`nl|fr|en` unique non-empty subset) on
     profile update/response; bower UI + i18n + tests.
@@ -321,6 +350,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
   existing integration suites pass.
 
 ### [ ] P1-2 — Pure deterministic matching domain module
+
 - Location: `apps/api/src/matching/domain/` (no Nest/DB imports).
 - Implement:
   - mutual eligibility filter per resolved decisions (gender/attraction,
@@ -342,6 +372,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
 - Acceptance: all pure tests pass with no DB.
 
 ### [ ] P1-3 — Daily set generation job + API
+
 - Add pg-boss with Postgres queue/worker setup (`apps/api/src/jobs/` or
   matching module); schedule daily generation at 04:00 `Europe/Brussels`
   (idempotent; safe re-run); CLI/script for operators/tests to generate
@@ -367,6 +398,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
   email or private data; contracts validated client-side.
 
 ### [ ] P1-4 — Introductions UI + i18n + accessibility
+
 - Route `/:lang/introductions` (and account/home CTA); cards for 3–5
   candidates with profile summary, photos via authenticated endpoint, and
   “why you're seeing them” bullets (shared intent/value/language/distance
@@ -379,6 +411,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
   daily set, one interest, closure, explanation, match; no raw keys.
 
 ### [ ] P1-5 — M3 docs/decision sync
+
 - Record M3 decisions in `docs/architecture.md` §0 and update README
   (job setup, new routes, scripts). Document eligibility matrix and
   fairness properties. Keep OpenAPI/Zod decision accurate.
@@ -389,6 +422,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
 ## P2 — M4: Conversation
 
 ### [ ] P2-1 — Conversation schema + contracts
+
 - Tables: `conversations` (one per match, unique matchId, status
   active/closed/archived, openedAt, closedAt nullable, archivedAt nullable,
   lastActivityAt, prompt key/id), `messages` (conversationId, senderId,
@@ -401,6 +435,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
 - Acceptance: migration + contract tests; no presence/read-receipt fields.
 
 ### [ ] P2-2 — Conversation service/API + lifecycle jobs
+
 - Open conversation automatically when a match forms (idempotent); seed a
   shared prompt chosen deterministically from shared value/intent with
   localized template keys (scaffold only, no scoring).
@@ -418,6 +453,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
   /restore, auth/ownership, closed no-send, opt-in notification behavior).
 
 ### [ ] P2-3 — Conversation UI + i18n/accessibility
+
 - Routes for active/archived conversations, shared prompt header, message
   list/composer, graceful-close templated ending, restore archived,
   notification preference controls in account settings.
@@ -428,6 +464,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
   affordances, i18n parity/axe.
 
 ### [ ] P2-4 — M4 docs sync
+
 - Update architecture §0 M4 + README routes/preferences; document
   retention windows and notification policy.
 
@@ -436,6 +473,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
 ## P3 — M5: Trust
 
 ### [ ] P3-1 — Report/block schema + contracts
+
 - Tables: `blocks` (blockerId, blockedId, createdAt; unique pair),
   `reports` (reporterId, targetUserId/targetType/targetId, reason enum/
   category, details, status, createdAt, reviewedAt, resolution/action,
@@ -453,6 +491,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
   eligibility and cannot send.
 
 ### [ ] P3-2 — Report/block API + member UI everywhere
+
 - Endpoints for block/unblock, report (notice-and-action), list own
   reports? (no public metrics; only own status); block/report available on
   introductions/profile, conversations/messages, and photos. Validate
@@ -465,6 +504,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
   match/message; reports enter queue.
 
 ### [ ] P3-3 — Moderation admin queue + DSA machinery
+
 - Admin role endpoints (session + role guard): list reports/queue, review,
   dismiss/warn/suspend/ban users, pause an inviter’s budget (spec §3.1
   serious abuse), record statement of reason, handle appeals/complaints
@@ -483,6 +523,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
   appeal flow, no public ranking/leakage; tests.
 
 ### [ ] P3-4 — Export/delete rights + retention jobs
+
 - Implement data export (JSON download; include personal data listed in
   resolved decisions, photo bytes encoded, no other users’ private data);
   authenticated, rate-limited, test.
@@ -498,6 +539,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
   including files, retention job unit/integration; no PII/secret leakage.
 
 ### [ ] P3-5 — M5 docs sync + trust copy
+
 - Update architecture §0 M5, README; trust/safety light-verification copy
   (mailbox + vouching, no badge); DSA statements/complaint documentation;
   transparency metrics documented.
@@ -507,6 +549,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
 ## P4 — M6: Launch readiness
 
 ### [ ] P4-1 — Installable PWA (privacy-safe)
+
 - Add `vite-plugin-pwa`/Workbox config: manifest (name, icons generated/
   committed, theme, start_url respecting locale redirect, display
   standalone), service worker precaches app shell/static assets only;
@@ -518,6 +561,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
   Lighthouse/PWA sanity or documented checks; no privacy leaks.
 
 ### [ ] P4-2 — Opt-in Web Push (VAPID)
+
 - Backend: subscription table/contracts (endpoint, keys, userId, createdAt,
   opt-in event prefs), VAPID env config (fail-safe if unset; no external
   service), `web-push` sending only user-enabled events (new match/new
@@ -531,6 +575,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
   disabled; docs for VAPID key generation/secrets (operator supplies).
 
 ### [ ] P4-3 — Funding & Promises, transparency, safety pages (nl/fr/en)
+
 - Public pages: Funding & Promises live from day one per spec §8: current
   funding sources, monthly costs, runway/plan, written §8.1 dues process
   with guarantees, donations optional/never gate features (no payment
@@ -544,6 +589,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
   no fake metrics/legal claims.
 
 ### [ ] P4-4 — DPIA inputs, Article 30 record, legal/ ops docs
+
 - Create `docs/dpia.md` (processing activities, special-category data,
   lawful bases contract/consent, minimisation, retention, EU hosting,
   processors/email/storage, risks and mitigations, DPIA conclusion
@@ -556,6 +602,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
 - Acceptance: docs complete enough for legal review; linked from README.
 
 ### [ ] P4-5 — Backups + restore drill
+
 - Add `deploy/backup/` scripts (pg_dump + database/photos volume backup,
   documented restic-compatible off-site usage, env placeholders), scheduled
   cron/systemd example and README instructions. Add a local restore drill
@@ -566,6 +613,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
   fails loudly on errors; no credentials committed.
 
 ### [ ] P4-6 — Final hardening & launch readiness checks
+
 - Security pass: Caddy CSP + headers review, cookie flags, rate limits,
   photo cache headers, dependency audit (`pnpm audit` triage), ensure no
   analytics/tracking/no external processors, secrets in `.env.example` docs.

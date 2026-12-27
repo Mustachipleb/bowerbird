@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { PHOTO_LIMITS } from "@bowerbird/contracts";
 
 import { api } from "~/lib/api";
+import { Field } from "~/components/ui/Field";
 
 /**
  * Photo manager (M2, spec §4.1): a few good photos, not a gallery. Uploads
@@ -100,7 +101,7 @@ export function PhotosSection() {
       </ul>
 
       <div className="flex flex-col gap-2 border-t border-stone-100 pt-4">
-        <div>
+        <Field label={t("bower.photos.upload")} htmlFor="bower-photo-upload">
           <input
             ref={fileInput}
             id="bower-photo-upload"
@@ -113,7 +114,7 @@ export function PhotosSection() {
               if (file !== undefined) uploadMutation.mutate(file);
             }}
           />
-        </div>
+        </Field>
         {uploadMutation.isPending ? (
           <p role="status" className="text-sm text-stone-500">
             {t("bower.photos.uploading")}

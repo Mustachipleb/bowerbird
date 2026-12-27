@@ -13,6 +13,8 @@
     "format:check": "prettier --check .",
     "typecheck": "pnpm --filter @bowerbird/contracts build && pnpm -r typecheck",
     "test": "pnpm --filter @bowerbird/contracts build && pnpm -r test",
+    "//": "Full e2e: API routing/OpenAPI e2e + the committed browser suite (needs a local dev Postgres — deploy/compose.dev.yml — and builds everything first).",
+    "test:e2e": "pnpm --filter @bowerbird/contracts build && pnpm --filter @bowerbird/api build && pnpm --filter @bowerbird/web build && pnpm --filter @bowerbird/api test:e2e && pnpm --filter @bowerbird/e2e test:e2e",
     "i18n:check": "pnpm --filter @bowerbird/web i18n:check",
     "dev:api": "pnpm --filter @bowerbird/contracts build && pnpm --filter @bowerbird/api dev",
     "dev:web": "pnpm --filter @bowerbird/contracts build && pnpm --filter @bowerbird/web dev"

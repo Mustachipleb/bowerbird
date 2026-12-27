@@ -1,0 +1,17 @@
+{
+  "name": "@bowerbird/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Bowerbird committed browser E2E + accessibility gate — invite → magic link → account → bower (six sections, photos, cap, locales) + axe, over real Firefox via geckodriver.",
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "//": "Deliberately no `test`/`lint` script: the root `pnpm -r test`/`lint` must not pull this suite in (it needs a built stack + a database). Run via the root `pnpm test:e2e` or `pnpm --filter @bowerbird/e2e test:e2e`.",
+    "test:e2e": "node src/run.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "^4.10.2"
+  }
+}

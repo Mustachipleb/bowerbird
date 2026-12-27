@@ -180,7 +180,9 @@ Decisions made while building M2 (the bower) that refine this document:
    flow — sign-in, all six sections, persistence across reload, photo resize
    + EXIF stripping on the served bytes, the six-photo cap, the conditional
    smoking follow-up, the questionnaire cap, and the fr/en surfaces (21
-   checks). It is a local harness (like the M1 browser suite), not committed.
+   checks). It was a local harness at M2 time; audit P0-8 (2026-12-27)
+   grew it into the committed `apps/e2e` suite (built stack, seeded invite,
+   SMTP sink, axe) — see §7.
 10. **Structured redacted logging (audit F8, 2026-12-27)**: pino via
     `nestjs-pino` — JSON logs to stdout with request ids, `cookie`/
     `authorization`/`set-cookie` headers redacted; the level follows
@@ -232,7 +234,8 @@ pnpm workspaces monorepo — no Turborepo needed at this scale.
 bowerbird/
 ├── apps/
 │   ├── web/                  # React Router v7 framework mode, Vite, PWA
-│   └── api/                  # NestJS
+│   ├── api/                  # NestJS
+│   └── e2e/                  # committed browser E2E + axe suite (Firefox/geckodriver)
 ├── packages/
 │   ├── contracts/            # Zod schemas + shared types (wire contract for API and web)
 │   └── config/               # shared tsconfig, eslint, prettier presets
@@ -337,10 +340,29 @@ Hetzner Object Storage: photos (S3-compatible, EU)
 ## 7. Testing & quality gates
 
 - **Matching/fairness:** property-style unit tests on deterministic scheduler output.
-- **API:** Jest unit + integration tests against a containerised Postgres.
-- **Web:** Vitest for components/logic; **Playwright** E2E for invite → onboarding → daily set → match → conversation flows.
+- **API:** Jest unit + integration tests against a containerised Postgres;
+  routing/OpenAPI e2e (`test:e2e` per app). Every destructive test setup goes
+  through `src/config/test-db-guard.ts` (unit-tested; refuses any database
+  whose name is not an obvious test/dev name) — `prepareDatabase` calls it.
+- **Web:** Vitest for components/logic; the **committed browser suite**
+  (`apps/e2e`, `pnpm test:e2e`) runs the real product in real Firefox over
+  W3C/WebDriver (geckodriver) — invite → magic link → account → bower
+  (six sections with save/reload/API verification, photo resize + EXIF-strip
+  proof on the served bytes, the six-photo cap, the conditional smoking
+  follow-up, the questionnaire cap, fr/en surfaces) — 24 checks, CI job
+  `browser-e2e`. Not Playwright: the development machines are NixOS, where
+  Playwright's downloaded browsers cannot run (stub loader refuses generic
+  ELF binaries) while nix-built Firefox + geckodriver work; CI uses the
+  runner's preinstalled Firefox + a pinned geckodriver download. The suite
+  brings up everything itself (migrations, genesis invite, SMTP sink, API,
+  built SPA with an /api proxy) and never truncates the database — a fresh
+  invite code and a timestamped member per run.
 - **i18n:** CI fails on missing nl/fr/en keys.
-- **Accessibility:** automated axe checks in E2E for key pages.
+- **Accessibility:** axe-core in the browser suite over ten key pages
+  (landing ×3 locales, join, invite, check-email, magic-link-error,
+  account, bower ×2 locales) — **zero serious/critical violations** is the
+  gate (WCAG 2.2 AA is an acceptance criterion; the one critical finding
+  found so far — an unlabeled photo upload — was fixed at P0-8).
 
 ---
 

@@ -82,7 +82,7 @@ six cards, each with its own save — the bower is built up over weeks and
 nothing measures how "done" it is (no completeness metric):
 
 1. **Identity** — gender, an optional note, pronouns and attraction. Attraction
-   is a plain set (*women / men / nonbinary people*; all three = everyone) —
+   is a plain set (_women / men / nonbinary people_; all three = everyone) —
    no orientation labels are collected. Every field is optional: this is
    GDPR Art. 9 special-category data.
 2. **Looking for** — intent, relationship style, birth **year** (declaration
@@ -115,6 +115,7 @@ pnpm typecheck                             # tsc (workspace-wide)
 pnpm test                                  # Vitest (contracts, web) + Jest (API)
 pnpm --filter @bowerbird/api test:e2e      # API e2e (routing + OpenAPI)
 pnpm --filter @bowerbird/api test:integration  # identity flows vs real Postgres
+pnpm test:e2e                              # API e2e + the committed browser suite (below)
 pnpm i18n:check                            # nl/fr/en key parity — CI gate
 pnpm build                                 # production builds
 ```
@@ -122,6 +123,29 @@ pnpm build                                 # production builds
 The integration suite applies migrations and **truncates** whatever
 `DATABASE_URL` points at — dev/test databases only (CI runs it against a
 throwaway Postgres service container).
+
+## Browser e2e + accessibility suite
+
+`pnpm test:e2e` builds contracts/API/web, runs the API e2e suite, then the
+committed browser suite (`apps/e2e`): one journey through the real product in
+real Firefox — invite redemption → magic-link sign-in → the bower's six
+sections (save + reload + API verification), photo upload with the
+resize/EXIF-strip proof on the served bytes, the six-photo cap, the
+conditional smoking follow-up, the questionnaire cap, and the fr/en surfaces
+— followed by axe over ten key pages (zero serious/critical violations).
+CI runs it as the `browser-e2e` job.
+
+Prerequisites locally:
+
+- a dev Postgres (`docker compose -f deploy/compose.dev.yml up -d`), which
+  `DATABASE_URL` points at — the suite refuses anything else (the same
+  unit-tested guard the test helpers use) and **never truncates** it: every
+  run uses a fresh invite code and a timestamped member;
+- Firefox + geckodriver. On NixOS: `nix run nixpkgs#geckodriver` (the suite
+  finds nix-built Firefox itself); override with `E2E_FIREFOX_BIN` /
+  `E2E_GECKODRIVER` or put them on `PATH`. Not Playwright: its downloaded
+  browsers cannot run on NixOS (stub loader refuses generic ELFs) — see
+  architecture §7.
 
 CI (`.github/workflows/ci.yml`) runs all of the above on pull requests —
 including the integration suite against a throwaway Postgres service
@@ -202,6 +226,7 @@ failed migration fails the deploy and the previous version keeps running.
 ```
 apps/web        React Router v8 SPA (Vite, Tailwind v4, react-i18next)
 apps/api        NestJS REST API (OpenAPI, Zod config, Jest + e2e)
+apps/e2e        committed browser suite (Firefox/geckodriver + axe) — `pnpm test:e2e`
 packages/contracts  Shared Zod schemas — the single API/web contract
 packages/config Shared tsconfig / ESLint / Prettier presets
 deploy/         compose.dev.yml, compose.yml, Caddyfile, nginx.conf

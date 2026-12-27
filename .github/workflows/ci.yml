@@ -16,6 +16,24 @@ jobs:
     name: Lint, typecheck, test, build
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: bowerbird
+          POSTGRES_PASSWORD: bowerbird
+          POSTGRES_DB: bowerbird
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U bowerbird -d bowerbird"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      # The API e2e step below applies migrations via test/helpers/db.ts
+      # (destructive-setup guarded); the unit suites never touch the database.
+      DATABASE_URL: postgresql://bowerbird:bowerbird@localhost:5432/bowerbird
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -92,6 +110,60 @@ jobs:
         # The suite applies migrations and TRUNCATEs the service container —
         # it never touches anything else (test/helpers/db.ts warns about this).
         run: pnpm --filter @bowerbird/api test:integration
+
+  browser-e2e:
+    name: Browser e2e + accessibility (Firefox)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: bowerbird
+          POSTGRES_PASSWORD: bowerbird
+          POSTGRES_DB: bowerbird
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U bowerbird -d bowerbird"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup pnpm (version from packageManager field)
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Build (contracts, API, web — the suite runs the built stack)
+        run: pnpm build
+
+      - name: Install geckodriver (pinned; Firefox ships with the runner image)
+        run: |
+          curl -sSL --retry 3 \
+            https://github.com/mozilla/geckodriver/releases/download/v0.36.0/geckodriver-v0.36.0-linux64.tar.gz \
+            | tar -xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          geckodriver --version
+
+      - name: Browser e2e + axe suite
+        # One journey through the real product (invite → magic link → bower:
+        # sections, photos with the EXIF-strip proof, caps, fr/en surfaces)
+        # plus axe over ten pages — zero serious/critical violations is the
+        # gate (audit P0-8). The suite never truncates the database: a fresh
+        # invite code and a timestamped member per run; the integration job's
+        # truncate cleans up after runs like these.
+        run: pnpm --filter @bowerbird/e2e test:e2e
 
   docker-build:
     name: Docker build smoke
