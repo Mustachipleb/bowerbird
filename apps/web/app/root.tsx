@@ -22,6 +22,9 @@ export const links: Route.LinksFunction = () => [
   // vite-plugin-pwa's HTML injection: React Router regenerates the SPA
   // shell's index.html after Vite's transform hooks, which would drop it.
   { rel: "manifest", href: "/manifest.webmanifest" },
+  // Favicon: the brand mark (character pass P6-1) — the same committed PNG
+  // the manifest uses; no extra asset, no external request.
+  { rel: "icon", type: "image/png", href: "/icons/icon-192.png" },
 ];
 
 /**

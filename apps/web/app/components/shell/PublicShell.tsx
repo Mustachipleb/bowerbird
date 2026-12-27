@@ -5,6 +5,7 @@ import { Link } from "react-router";
 import type { Locale } from "@bowerbird/contracts";
 
 import { LanguageSwitcher } from "~/components/LanguageSwitcher";
+import { BowerbirdMark } from "~/components/ui/motifs";
 
 /**
  * Public shell (docs/design.md §4): a slim header — serif wordmark left,
@@ -31,10 +32,13 @@ export function PublicHeader({ locale }: { locale: Locale }) {
   return (
     <header className="border-b border-rule">
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-4">
+        {/* Wordmark lockup: the brand mark beside the name (HANDOFF §5A).
+            The mark is decorative; the text carries the name. */}
         <Link
           to={`/${locale}`}
-          className="font-serif text-h3 font-medium text-ink transition-colors hover:text-clay"
+          className="flex items-center gap-2.5 font-serif text-h3 font-medium text-ink transition-colors hover:text-clay"
         >
+          <BowerbirdMark className="h-7 w-7 shrink-0 text-clay" />
           Bowerbird
         </Link>
 

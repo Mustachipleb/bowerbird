@@ -3,6 +3,8 @@ import { Link } from "react-router";
 
 import type { Locale } from "@bowerbird/contracts";
 
+import { BowerbirdMark } from "~/components/ui/motifs";
+
 /**
  * Footer shared by the public pages (landing, Funding & Promises, safety,
  * community guidelines). Every link is a page a signed-out visitor can read —
@@ -24,20 +26,24 @@ export function PublicFooter({ locale }: { locale: Locale }) {
 
   return (
     <footer className="mt-auto flex flex-col gap-4 border-t border-rule pt-6 pb-2">
-      <nav aria-label={t("footer.nav")} className="flex flex-wrap gap-x-5 gap-y-2">
-        <Link to={`/${locale}/funding`} className={linkClass}>
-          {t("footer.funding")}
-        </Link>
-        <Link to={`/${locale}/safety`} className={linkClass}>
-          {t("footer.safety")}
-        </Link>
-        <Link to={`/${locale}/guidelines`} className={linkClass}>
-          {t("footer.guidelines")}
-        </Link>
-        <Link to={`/${locale}/transparency`} className={linkClass}>
-          {t("footer.transparency")}
-        </Link>
-      </nav>
+      <div className="flex items-center gap-3">
+        {/* Footer colophon: the mark stamps the public promises. */}
+        <BowerbirdMark className="h-6 w-6 shrink-0 text-clay" />
+        <nav aria-label={t("footer.nav")} className="flex flex-wrap gap-x-5 gap-y-2">
+          <Link to={`/${locale}/funding`} className={linkClass}>
+            {t("footer.funding")}
+          </Link>
+          <Link to={`/${locale}/safety`} className={linkClass}>
+            {t("footer.safety")}
+          </Link>
+          <Link to={`/${locale}/guidelines`} className={linkClass}>
+            {t("footer.guidelines")}
+          </Link>
+          <Link to={`/${locale}/transparency`} className={linkClass}>
+            {t("footer.transparency")}
+          </Link>
+        </nav>
+      </div>
     </footer>
   );
 }

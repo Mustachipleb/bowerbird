@@ -146,8 +146,14 @@ Extend/replace existing `Button` and `Field`, add:
   `Field`/`Input`/`Select`/`Textarea` with consistent error text, `SkipLink`.
 - `SectionCard` restyled on the new tokens while preserving its accessible
   names/labels so existing tests keep meaning.
-- Motif set: `Sprig`, `BowerArc`, `CollectedDots` — inline SVG, `aria-hidden`,
-  `focusable="false"`, `currentColor`, max ~8–12KB combined.
+- Motif set (expanded by the character pass, §3.6): the brand mark
+  `BowerbirdMark` plus `Sprig`, `BowerArc`, `CollectedDots`, `PerchedBird`,
+  `PressedLeaf`, `TwigDivider`, `Key`, `SealedLetter`, `FoldedNote`,
+  `NotebookVignette` — inline SVG, `aria-hidden`, `focusable="false"`,
+  `currentColor`, max ~8–12KB combined (contract-tested in
+  `apps/web/test/motifs.test.tsx`). The set stays small and is reused
+  deliberately: the story motifs belong to specific moments
+  (correspondence, the notebook, invitations), never as noise on every card.
 
 ### 3.5 Implementation notes (Phase 1, 2026-12-27)
 
@@ -181,6 +187,34 @@ these are deltas, not new decisions):
 - **Skip link:** rendered once in `root.tsx`'s `Layout` (label
   `a11y.skipToContent`, nl/fr/en); page `<main>` elements carry `id="main"`
   as they are converted — landing and the error boundary already do.
+
+### 3.6 Implementation notes (character pass P6-1, 2026-12-28)
+
+The brand mark and the expanded illustration family (HANDOFF §5A):
+
+- **The mark:** `BowerbirdMark` — a bowerbird, neck bent down, beak at the
+  arrangement of twigs, berries and pebbles it is placing; the product's
+  namesake in one hairline gesture (64×64 viewBox, stroke 1.5). Wiring:
+  the wordmark lockup in the public/member/admin headers, the colophon stamp
+  in the public and member footers, and the stamp on the auth letter card
+  (which previously carried `Sprig`). Decorative everywhere — the text
+  carries the name; `aria-hidden` + `focusable="false"` per §3.4.
+- **The icon route:** `scripts/generate-icons.mjs` re-rendered around the
+  mark as a **bolder sibling** of the hairline art — solid ink silhouette
+  (body, bent head, tail wedge, beak, legs) with the arrangement in clay on
+  the warm-paper tile, plus a paper-coloured eye. Hairlines vanish at 16px;
+  silhouettes do not. The manifest colours are unchanged
+  (theme `#9c4221`, background `#fbf8f2` — the tile and the arrangement now
+  match them), so the PWA manifest/e2e assertions stay intact; the maskable
+  safe-zone inset is unchanged. Re-run `node scripts/generate-icons.mjs`
+  after any art change; output is committed brand asset, never a build step.
+- **Favicon:** `root.tsx` links `/icons/icon-192.png` (`rel="icon"`) — the
+  same committed PNG, no extra asset and no external request.
+- **Family:** `PerchedBird`, `PressedLeaf`, `TwigDivider`, `Key`,
+  `SealedLetter`, `FoldedNote`, `NotebookVignette` join `Sprig`, `BowerArc`,
+  `CollectedDots` in `components/ui/motifs.tsx` (one module, one rule set;
+  ~10KB with comments, inside the §3.4 budget). They enter the pages with
+  the moments that use them (P6-3…P6-5), not all at once.
 
 ## 4. Shells & navigation
 

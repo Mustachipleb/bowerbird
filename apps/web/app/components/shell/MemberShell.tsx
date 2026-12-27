@@ -4,6 +4,8 @@ import { Link, useLocation } from "react-router";
 
 import type { Locale } from "@bowerbird/contracts";
 
+import { BowerbirdMark } from "~/components/ui/motifs";
+
 /**
  * Member shell (docs/design.md §4) — the signed-in area's navigation:
  *
@@ -53,8 +55,9 @@ export function MemberShell({ locale, children }: { locale: Locale; children: Re
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-3">
           <Link
             to={`/${locale}/account`}
-            className="font-serif text-h3 font-medium text-ink transition-colors hover:text-clay"
+            className="flex items-center gap-2.5 font-serif text-h3 font-medium text-ink transition-colors hover:text-clay"
           >
+            <BowerbirdMark className="h-7 w-7 shrink-0 text-clay" />
             Bowerbird
           </Link>
 
@@ -107,6 +110,8 @@ export function MemberShell({ locale, children }: { locale: Locale; children: Re
 
       <footer className="border-t border-rule">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-5 gap-y-1 px-6 py-4">
+          {/* Footer colophon: the mark stamps the quiet trust links. */}
+          <BowerbirdMark className="mr-1 h-5 w-5 shrink-0 text-clay" />
           {trustLinks.map((link) => (
             <Link
               key={link.to}

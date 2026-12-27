@@ -4,6 +4,8 @@ import { Link } from "react-router";
 
 import type { Locale } from "@bowerbird/contracts";
 
+import { BowerbirdMark } from "~/components/ui/motifs";
+
 /**
  * Admin shell (docs/design.md §4): a dense, utility header — wordmark +
  * the admin eyebrow on a tinted band, one back link — on the same tokens
@@ -18,7 +20,8 @@ export function AdminShell({ locale, children }: { locale: Locale; children: Rea
     <div className="flex min-h-dvh flex-col">
       <header className="border-b border-rule bg-panel">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-6 py-3">
-          <div className="flex items-baseline gap-3">
+          <div className="flex items-center gap-2.5">
+            <BowerbirdMark className="h-6 w-6 shrink-0 text-clay" />
             <span className="font-serif text-h3 font-medium text-ink">Bowerbird</span>
             <span className="text-eyebrow font-medium text-ink-muted uppercase">
               {t("admin.title")}
