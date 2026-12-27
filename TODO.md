@@ -1298,6 +1298,141 @@ all of it with a pre-launch sign-off gate):
 
 ---
 
+## P6 — Creative & character pass (accepted brief, 2026-12-27)
+
+**Status: accepted by the human after review of the redesign; not started.**
+Full self-contained brief: [`HANDOFF.md`](./HANDOFF.md). Design language
+remains [`docs/design.md`](./docs/design.md); all binding spec constraints
+(HANDOFF §3 / spec §2) still apply. Existing redesign Phases 1–5 are on
+`feat/design`; `docs/design.md` §7 Phase 6 (polish/proof) is folded into
+P6-9. The screenshot tour still shows the old design — regenerate only at the
+end (P6-9).
+
+**Human decisions (2026-12-27):**
+
+- **In scope:** literal field-notebook identity (brand mark, illustration
+  family, paper material details, publication layouts); key-screen moments
+  (auth correspondence, letter-style conversations, bower cabinet, private
+  bower glyph, closing-the-notebook end-of-day state); care/trust touches
+  (quiet hours/delivery window, reading comfort, illustrated "How
+  introductions work" page, invitation card, illustrated error/empty/404
+  states, public promises visual summary).
+- **Deferred — do not build now:** resting mode (quietly pause
+  introductions); "Print my bower"/printable GDPR export; printable
+  manifesto.
+- **Skipped — do not implement:** seasonal or dated field notes on Today.
+
+Shared rules for every task below: hand-authored inline SVG only
+(`aria-hidden`, `focusable="false"`, `currentColor`, no text baked in, compact
+bundle); no inline styles/external requests/runtime caching; Dark Reader
+friendly; reduced-motion respected; nl/fr/en copy parity; existing
+accessible names preserved; no metrics/urgency/dark patterns; commit per
+task.
+
+- [ ] **P6-1 — Brand mark + expanded illustration family**
+  - Draw a real bowerbird mark (bird arranging twigs/collected objects) in the
+    hairline ink language; wire it into header/footer colophon, auth/empty
+    states and app icons/favicon (update `apps/web/scripts/generate-icons.mjs`
+    if needed; keep PWA manifest colour assertions intact).
+  - Expand `components/ui/motifs.tsx` (or split into a small motif module)
+    with the approved family: perched bird, pressed leaf, twig divider, key,
+    sealed letter, folded note, closed-notebook vignette. Reuse deliberately —
+    not noise on every card. Keep the set small and decorative.
+  - Acceptance: new motifs render `aria-hidden`, `currentColor`, no external
+    assets; unit coverage for decorative attrs if practical; build/PWA tests
+    green; docs/design.md notes the mark/icons decision.
+
+- [ ] **P6-2 — Paper material system + publication layouts**
+  - Add material details in built CSS only: double hairline rules, margin
+    rules, subtle paper grain/gradients, tinted/deckled panel treatments,
+    italic serif captions, eyebrows with rule + motif. Check Dark Reader and
+    contrast; respect `prefers-reduced-motion`.
+  - Turn public trust pages into publication-style layouts: pull quotes, drop
+    caps, footnote-style asides, oversized serif numerals, broadsheet
+    transparency tables. Keep all existing copy keys, section ids, heading
+    order and table scopes.
+  - Acceptance: no inline styles; CSP proof test passes; axe zero
+    serious/critical; longest nl/fr strings still fit.
+
+- [ ] **P6-3 — Public trust experiences**
+  - Add an illustrated public **"How introductions work"** page (e.g.
+    `/:lang/how-it-works`, routes/shell links/footer, all three locales) that
+    plainly explains declared-only matching, one yes/day and silent
+    non-matches; no scores/percentages. Do not change existing route paths.
+  - Add the **public promises visual summary** (no swipes / scores / urgency /
+    ads) as quiet illustrated cards on an appropriate public surface.
+  - Acceptance: new page covered by `i18n:check`, axe and e2e/public-page
+    tests; links discoverable; docs updated.
+
+- [ ] **P6-4 — Key moments A: auth, bower, glyph, error/empty states**
+  - **Auth as correspondence:** paper-fold, postmark/stamp motif, wax-seal
+    check on confirmation in the auth shell/letter card. No fake expiry or
+    urgency copy.
+  - **Bower as cabinet of curiosities:** specimen-page framing — archival
+    photo mats/photo-corners, dealbreakers as labelled field tags, values as
+    pressed specimens. Preserve all `#bower-*` ids, accessible names and the
+    zero-completion-metric rule.
+  - **Private bower glyph:** deterministic decorative illustration from a
+    member's declared values/languages — only declared items (no empty
+    slots), personal only (never public/shareable/compared), `aria-hidden`,
+    no inferring/behaviour. Add tests for determinism.
+  - **Illustrated 404 / error / empty states:** field-sketch vignettes and
+    warm localized copy; states stay kind and intentional.
+  - Acceptance: existing bower/interaction tests keep meaning; axe green.
+
+- [ ] **P6-5 — Key moments B: letter conversations + closing the notebook**
+  - Restyle the thread as correspondence: localized date headings, italic
+    serif openings, quiet rules between days, note-like composer. Keep the
+    10 s polling and protocol untouched — no read receipts, presence, typing
+    indicators or message previews.
+  - Add a deliberate **closing-the-notebook** end-of-day state on Today: quiet
+    botanical divider + calm "that's everyone for today" copy, with no
+    "come back tomorrow"/streak/nagging. Preserve one-yes/day and bilateral
+    opt-in behaviour.
+  - Acceptance: conversation/e2e tests still pass; no new protocol fields;
+    nl/fr/en overflow checked.
+
+- [ ] **P6-6 — Invite as a physical invitation**
+  - Render a local invitation card with the single-use code shown once;
+    add localized copy-as-text. Optional locally generated QR only if it
+    can be dependency-free or with human approval — **never** an external QR
+    service; never log or track the code.
+  - Acceptance: code still shown once/expirable/unlogged; accessible
+    copy/card controls; unit/e2e coverage; no new external requests.
+
+- [ ] **P6-7 — Reading comfort (client-only preference)**
+  - Add an on-device preference for larger text and calmer motion, stored
+    locally (`localStorage`), honouring OS settings, with an accessible
+    control (account/settings area). No server storage, no analytics.
+    Apply via class/data attribute on `<html>` — no inline styles.
+  - Acceptance: preference persists locally only; keyboard/axe green;
+    CSP unaffected; docs note the client-only decision.
+
+- [ ] **P6-8 — Quiet hours / notification delivery window**
+  - Add a member preference for courtesy notification delivery windows: only
+    opt-in new-match/new-message email + push; **never delay magic links or
+    security mail**. Default **off**; `Europe/Brussels` for the national beta
+    (confirm with human if changing); validate.
+  - Implement through Drizzle migration + `packages/contracts` + API delivery
+    scheduling/check + account/notification UI + nl/fr/en copy. Include in
+    GDPR export, retention/DPIA/architecture docs as needed; no engagement
+    optimisation.
+  - Acceptance: unit + integration tests for window logic and bypass of
+    auth/security mail; UI tests; migration committed; docs synced.
+
+- [ ] **P6-9 — Final polish & proof (design.md Phase 6 + this pass)**
+  - Complete empty-state, nl/fr/en overflow, reduced-motion and manual Dark
+    Reader checks; update `docs/accessibility.md` if scope changed.
+  - Run full gates: lint, typecheck, test, i18n:check, build, API e2e +
+    integration, browser e2e + axe (keep production CSP proof).
+  - Regenerate the 25-shot screenshot tour + `manifest.json`; update
+    `docs/screenshots/README.md`/README screenshots and fix the stale README
+    "currently at M5 — Trust" status line.
+  - Update `docs/design.md` (implemented refinements), `docs/architecture.md`
+    and any privacy/export docs; verify CSP/PWA invariants; commit cleanly.
+
+---
+
 ## Definition of done for the whole run
 
 **Final state (2026-12-27): every P0–P4 item is completed and committed
