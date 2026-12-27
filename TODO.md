@@ -1018,7 +1018,42 @@ Full `pnpm test:e2e` green: 31/31 browser checks.
 - Acceptance: build emits manifest/SW; tests assert API not cached;
   Lighthouse/PWA sanity or documented checks; no privacy leaks.
 
-### [ ] P4-2 — Opt-in Web Push (VAPID)
+### [x] P4-2 — Opt-in Web Push (VAPID) (2026-12-27)
+
+Done — Backend: `pushSubscriptions` table (migration `0005`, generated;
+endpoint unique, user FK cascade) + contracts (`push.ts` subscription
+shapes, export push METADATA = endpoint+createdAt, never the keys — same
+posture as passkeys). `PushModule` (`src/push/`): subscribe/unsubscribe/
+public-key endpoints, per-member cap (40), dead-endpoint (404/410) cleanup
+on failed send. **Fail-safe VAPID**: without all three env values the
+service is inert and `/api/push/public-key` reports `null` — the client
+then offers no push at all (dev stack ships no keys on purpose; production
+keys operator-generated via `npx web-push generate-vapid-keys`, README +
+`.env.example`). **Transport seam** (`PUSH_TRANSPORT` token + injectable
+`PushTransport`, default wraps `web-push`): integration tests override with
+a fake — and `web-push` v4 is pure ESM (named exports only), so the original
+default import was a latent production bug, caught by the seam. **Neutral
+payloads by construction** (`push-templates.ts`): `{title, body, url}` — a
+localised hint, no message content, no names (lock screens are shared
+surfaces); visible-only subscriptions; wired into conversations as an
+independent channel (mail failure never blocks push, push failure never
+blocks mail). Web: `app/lib/push.ts` never-throws helpers; NotificationSettings
+push row renders only when browser supports push AND server has a key
+(fail-safe); `app/sw.js` (moved to injectManifest, plain JS, iife) renders
+the payload verbatim + notificationclick focus/navigate. Found & fixed while
+wiring: React Router writes `index.html` only AFTER every plugin's
+closeBundle, so the build-dir glob never saw the SPA shell — and
+`createHandlerBoundToURL` throws for non-precached URLs, silently dropping
+the navigation route (latent in the P4-1 generateSW build too, proven via a
+vm shim); fixed via `additionalManifestEntries` pinning `/index.html` with a
+per-build revision. Docs: architecture §0 M6.2 + §3/§7, README push section,
+`.env.example` VAPID block, retention.md. Tests: contracts push schemas, API
+unit (templates + service) + **10 integration** (guards, round-trip
+keys-stripped, refresh, cap, validation, opt-in gates + neutral payload +
+TTL, 410-delete, failure-keep), web `push.test.ts` + conversations/data-rights
+fixtures; browser e2e public-key check (null = unconfigured, dev default).
+Gates: contracts 111 / API 214 unit + 122 integration + 3 e2e / web 125 /
+browser e2e **32/32** green.
 
 - Backend: subscription table/contracts (endpoint, keys, userId, createdAt,
   opt-in event prefs), VAPID env config (fail-safe if unset; no external
