@@ -278,4 +278,89 @@
         transparent 66%
       );
   }
+
+  /* ------------------------------------------------------------------
+   * The bower as a cabinet of curiosities (character pass P6-4,
+   * HANDOFF §5B): specimen framing in built CSS only — tokens only, no
+   * motion, no inline styles.
+   * ------------------------------------------------------------------ */
+
+  /* Specimen card: an archival mat — the card's hairline plus a second
+   * hairline inset, like a specimen mounted under glass. */
+  .specimen-card {
+    position: relative;
+    border: 1px solid var(--color-rule);
+    background-color: var(--color-surface);
+  }
+  .specimen-card::before {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border: 1px solid var(--color-rule);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  /* Specimen mount: a tinted panel mat for a mounted set (the declared
+   * values sit on one, like pressed specimens on a page). */
+  .specimen-mount {
+    padding: 0.75rem;
+    background-color: var(--color-panel);
+    border: 1px solid var(--color-rule);
+  }
+
+  /* Archival photo mat: a panel mount with two photo-corner ticks —
+   * the photos' prints mounted like specimen photographs. */
+  .photo-mat {
+    position: relative;
+    padding: 0.375rem;
+    background-color: var(--color-panel);
+    border: 1px solid var(--color-rule);
+  }
+  .photo-mat::before,
+  .photo-mat::after {
+    content: "";
+    position: absolute;
+    width: 0.625rem;
+    height: 0.625rem;
+    border: 0 solid var(--color-ink-muted);
+    pointer-events: none;
+  }
+  .photo-mat::before {
+    top: 2px;
+    left: 2px;
+    border-top-width: 1px;
+    border-left-width: 1px;
+  }
+  .photo-mat::after {
+    bottom: 2px;
+    right: 2px;
+    border-bottom-width: 1px;
+    border-right-width: 1px;
+  }
+
+  /* Field tag: a labelled tag with a punch hole — dealbreaker topics
+   * read as labelled field tags in the cabinet. Shape only: typography
+   * and colour stay with the label/legend it decorates. */
+  .field-tag {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    padding: 0.1rem 0.55rem 0.15rem 1.05rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 2px;
+    font-family: var(--font-serif);
+  }
+  .field-tag::before {
+    content: "";
+    position: absolute;
+    left: 0.4em;
+    top: 50%;
+    width: 0.32em;
+    height: 0.32em;
+    transform: translateY(-50%);
+    border: 1px solid var(--color-rule);
+    border-radius: 9999px;
+  }
 }

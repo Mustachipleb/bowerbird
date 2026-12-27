@@ -25,13 +25,18 @@ export interface FieldProps {
   htmlFor: string;
   error?: string;
   hint?: string;
+  /** Extra classes on the <label> (e.g. `field-tag` — P6-4 specimen tags). */
+  labelClassName?: string;
   children: ReactNode;
 }
 
-export function Field({ label, htmlFor, error, hint, children }: FieldProps) {
+export function Field({ label, htmlFor, error, hint, labelClassName, children }: FieldProps) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={htmlFor} className="text-small font-medium text-ink">
+      <label
+        htmlFor={htmlFor}
+        className={`text-small font-medium text-ink ${labelClassName ?? ""}`.trim()}
+      >
         {label}
       </label>
       {children}

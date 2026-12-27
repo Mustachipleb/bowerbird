@@ -144,6 +144,7 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
         label={t("bower.dealbreakers.children")}
         htmlFor="bower-children"
         error={fieldError(mutation, "dealbreakers.children.position")}
+        labelClassName="field-tag"
       >
         <SelectInput
           id="bower-children"
@@ -155,22 +156,21 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
           <option value="">{t("bower.dealbreakers.notDeclared")}</option>
           {CHILDREN_POSITIONS.map((option) => (
             <option key={option} value={option}>
-              {t(
-                `bower.dealbreakers.children${cap(option)}`,
-              )}
+              {t(`bower.dealbreakers.children${cap(option)}`)}
             </option>
           ))}
         </SelectInput>
       </Field>
 
       <fieldset className="flex flex-col gap-4">
-        <legend className="text-small font-medium text-ink">
+        <legend className="field-tag text-small font-medium text-ink">
           {t("bower.dealbreakers.smoking")}
         </legend>
         <Field
           label={t("bower.dealbreakers.smokingHabit")}
           htmlFor="bower-smoking-habit"
           error={fieldError(mutation, "dealbreakers.smoking.habit")}
+          labelClassName="field-tag"
         >
           <SelectInput
             id="bower-smoking-habit"
@@ -212,6 +212,7 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
             label={t("bower.dealbreakers.smokingPartner")}
             htmlFor="bower-smoking-partner"
             error={fieldError(mutation, "dealbreakers.smoking.partner")}
+            labelClassName="field-tag"
           >
             <SelectInput
               id="bower-smoking-partner"
@@ -232,11 +233,14 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
       </fieldset>
 
       <fieldset className="flex flex-col gap-4">
-        <legend className="text-small font-medium text-ink">{t("bower.dealbreakers.faith")}</legend>
+        <legend className="field-tag text-small font-medium text-ink">
+          {t("bower.dealbreakers.faith")}
+        </legend>
         <Field
           label={t("bower.dealbreakers.faithPractice")}
           htmlFor="bower-faith-practice"
           error={fieldError(mutation, "dealbreakers.faith.practice")}
+          labelClassName="field-tag"
         >
           <SelectInput
             id="bower-faith-practice"
@@ -263,6 +267,7 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
             label={t("bower.dealbreakers.faithPartner")}
             htmlFor="bower-faith-partner"
             error={fieldError(mutation, "dealbreakers.faith.partner")}
+            labelClassName="field-tag"
           >
             <SelectInput
               id="bower-faith-partner"
@@ -283,13 +288,14 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
       </fieldset>
 
       <fieldset className="flex flex-col gap-4">
-        <legend className="text-small font-medium text-ink">
+        <legend className="field-tag text-small font-medium text-ink">
           {t("bower.dealbreakers.politics")}
         </legend>
         <Field
           label={t("bower.dealbreakers.politicsEngagement")}
           htmlFor="bower-politics-engagement"
           error={fieldError(mutation, "dealbreakers.politics.engagement")}
+          labelClassName="field-tag"
         >
           <SelectInput
             id="bower-politics-engagement"
@@ -316,6 +322,7 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
             label={t("bower.dealbreakers.politicsPartner")}
             htmlFor="bower-politics-partner"
             error={fieldError(mutation, "dealbreakers.politics.partner")}
+            labelClassName="field-tag"
           >
             <SelectInput
               id="bower-politics-partner"
@@ -339,6 +346,7 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
         label={t("bower.dealbreakers.rsRequirement")}
         htmlFor="bower-rs-requirement"
         error={fieldError(mutation, "dealbreakers.relationshipStyle.requirement")}
+        labelClassName="field-tag"
       >
         <SelectInput
           id="bower-rs-requirement"

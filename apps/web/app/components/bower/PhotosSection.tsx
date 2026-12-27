@@ -66,7 +66,7 @@ export function PhotosSection() {
   return (
     <section
       id="bower-photos"
-      className="flex flex-col gap-4 rounded-card border border-rule bg-surface p-5"
+      className="specimen-card flex flex-col gap-4 rounded-card p-5"
     >
       <header>
         <h2 className="font-serif text-h2 text-ink">{t("bower.photos.title")}</h2>
@@ -86,11 +86,15 @@ export function PhotosSection() {
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {photos.map((photo, index) => (
           <li key={photo.id} className="flex flex-col gap-1.5">
-            <img
-              src={`/api/me/photos/${photo.id}`}
-              alt={t("bower.photos.photoAlt", { number: index + 1 })}
-              className="aspect-3/4 w-full rounded-field border border-rule bg-panel object-cover"
-            />
+            {/* Archival mount (P6-4): the print sits on a panel mat with
+                photo-corner ticks — the alt text stays on the image. */}
+            <div className="photo-mat">
+              <img
+                src={`/api/me/photos/${photo.id}`}
+                alt={t("bower.photos.photoAlt", { number: index + 1 })}
+                className="aspect-3/4 w-full bg-panel object-cover"
+              />
+            </div>
             <button
               type="button"
               onClick={() => deleteMutation.mutate(photo.id)}

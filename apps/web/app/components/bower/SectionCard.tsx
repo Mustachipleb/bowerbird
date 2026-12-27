@@ -36,7 +36,10 @@ export function SectionCard({ title, intro, mutation, onSave, disabled, id, chil
   const showGenericError = error instanceof ApiError && !error.isValidation;
 
   return (
-    <section id={id} className="flex flex-col gap-4 rounded-card border border-rule bg-surface p-5">
+    <section
+      id={id}
+      className="specimen-card flex flex-col gap-4 rounded-card p-5"
+    >
       <header>
         <h2 className="font-serif text-h2 text-ink">{title}</h2>
         {intro !== undefined ? <p className="mt-1 text-small text-ink-muted">{intro}</p> : null}

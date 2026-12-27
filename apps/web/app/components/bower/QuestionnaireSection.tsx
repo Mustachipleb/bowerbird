@@ -11,6 +11,7 @@ import { ChipGroup, type ChipOption } from "~/components/bower/ChipGroup";
 import { SectionCard, fieldError } from "~/components/bower/SectionCard";
 import { useSectionSave } from "~/components/bower/use-section-save";
 import { Field, SelectInput } from "~/components/ui/Field";
+import { PressedLeaf } from "~/components/ui/motifs";
 
 /**
  * Questionnaire section (spec §4.2): curated values (pick up to five, never
@@ -76,8 +77,14 @@ export function QuestionnaireSection({ profile }: { profile: Profile }) {
       mutation={mutation}
       onSave={handleSave}
     >
+      {/* Values as pressed specimens (P6-4): the picks sit on a tinted
+          mount like pressed specimens on a cabinet page — the chips
+          themselves keep their check + aria-pressed selection state. */}
       <div className="flex flex-col gap-1.5">
-        <p className="text-small font-medium text-ink">{t("bower.questionnaire.valuesTitle")}</p>
+        <p className="flex items-center gap-2 text-small font-medium text-ink">
+          <PressedLeaf className="h-4 w-4 shrink-0 text-olive" />
+          {t("bower.questionnaire.valuesTitle")}
+        </p>
         <p className="text-small text-ink-muted">
           {t("bower.questionnaire.valuesSelected", {
             selected: values.length,
@@ -86,18 +93,20 @@ export function QuestionnaireSection({ profile }: { profile: Profile }) {
           —{" "}
           {t("bower.questionnaire.valuesHint")}
         </p>
-        <ChipGroup
-          label={t("bower.questionnaire.valuesTitle")}
-          options={valueOptions}
-          selected={values}
-          onToggle={toggleValue}
-          max={QUESTIONNAIRE_MAX_VALUES}
-          // Values are a pathless set: cap violations key under
-          // "questionnaire.values", the uniqueness refine is pathless ("_").
-          error={
-            fieldError(mutation, "questionnaire.values") ?? fieldError(mutation, "_")
-          }
-        />
+        <div className="specimen-mount">
+          <ChipGroup
+            label={t("bower.questionnaire.valuesTitle")}
+            options={valueOptions}
+            selected={values}
+            onToggle={toggleValue}
+            max={QUESTIONNAIRE_MAX_VALUES}
+            // Values are a pathless set: cap violations key under
+            // "questionnaire.values", the uniqueness refine is pathless ("_").
+            error={
+              fieldError(mutation, "questionnaire.values") ?? fieldError(mutation, "_")
+            }
+          />
+        </div>
       </div>
 
       <fieldset className="flex flex-col gap-4">
