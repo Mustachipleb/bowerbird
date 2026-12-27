@@ -293,6 +293,39 @@
       "wellbeing": "Wellbeing"
     }
   },
+  "introductions": {
+    "title": "Today's introductions",
+    "intro": "Up to five people a day who fit your declarations — with the concrete reason you're seeing them. One yes per day; nothing to complete and no score to keep.",
+    "loading": "Loading…",
+    "empty": "Nobody new today. Your bower keeps working — come back tomorrow.",
+    "backToAccount": "Back to your account",
+    "accountCta": "Daily introductions, based only on what you declared yourself.",
+    "openIntroductions": "See today's introductions",
+    "card": "Introduction {{number}} of {{total}}",
+    "yes": "Say yes",
+    "yesSending": "Sending…",
+    "yesAria": "Say yes to introduction {{number}} of {{total}}",
+    "interestUsed": "Your yes for today is spent. Something new comes tomorrow — nothing went wrong.",
+    "pending": "You said yes. If it doesn't become a match by {{date}}, this round ends quietly — nothing is revealed to anyone.",
+    "interestError": "Saying yes didn't go through. Try again later.",
+    "matched": "You have a match",
+    "closure": {
+      "matched": "You both said yes — it's a match. They're listed below.",
+      "closed": "This round didn't become a match. That's normal — nothing is revealed to anyone."
+    },
+    "why": {
+      "sharedIntent": "You're both looking for: {{intent}}",
+      "sharedValues": "You share {{values}}",
+      "sharedLanguage": "You both speak {{language}}",
+      "sameCity": "You're both in {{city}}",
+      "elsewhereInBelgium": "You're both in Belgium, but in different places"
+    },
+    "photoAlt": "Photo of a member",
+    "matches": {
+      "title": "Your matches",
+      "entry": "Match"
+    }
+  },
   "locale": {
     "nl": "Nederlands",
     "fr": "Français",

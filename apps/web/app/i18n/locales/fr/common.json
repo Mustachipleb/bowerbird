@@ -293,6 +293,39 @@
       "wellbeing": "Bien-être"
     }
   },
+  "introductions": {
+    "title": "Les présentations du jour",
+    "intro": "Jusqu'à cinq personnes par jour qui correspondent à vos déclarations — avec la raison concrète pour laquelle vous les voyez. Un seul « oui » par jour ; rien à compléter et aucun score à suivre.",
+    "loading": "Chargement…",
+    "empty": "Aucune nouvelle présentation aujourd'hui. Votre bower continue de fonctionner — revenez demain.",
+    "backToAccount": "Retour à votre compte",
+    "accountCta": "Présentations quotidiennes, basées uniquement sur ce que vous avez déclaré vous-même.",
+    "openIntroductions": "Voir les présentations du jour",
+    "card": "Présentation {{number}} sur {{total}}",
+    "yes": "Dire oui",
+    "yesSending": "Envoi…",
+    "yesAria": "Dire oui à la présentation {{number}} sur {{total}}",
+    "interestUsed": "Votre oui du jour est donné. Quelque chose de nouveau arrive demain — rien n'est mal tourné.",
+    "pending": "Vous avez dit oui. Si cela ne devient pas un match d'ici le {{date}}, ce cycle se terminera en silence — rien ne sera révélé à personne.",
+    "interestError": "Le oui n'a pas pu être envoyé. Réessayez plus tard.",
+    "matched": "Vous avez un match",
+    "closure": {
+      "matched": "Vous avez dit oui tous les deux — c'est un match. Retrouvez-les ci-dessous.",
+      "closed": "Ce cycle n'est pas devenu un match. C'est normal — rien ne sera révélé à personne."
+    },
+    "why": {
+      "sharedIntent": "Vous cherchez tous les deux : {{intent}}",
+      "sharedValues": "Vous partagez {{values}}",
+      "sharedLanguage": "Vous parlez tous les deux {{language}}",
+      "sameCity": "Vous êtes tous les deux à {{city}}",
+      "elsewhereInBelgium": "Vous êtes tous les deux en Belgique, mais ailleurs"
+    },
+    "photoAlt": "Photo d'un membre",
+    "matches": {
+      "title": "Vos matchs",
+      "entry": "Match"
+    }
+  },
   "locale": {
     "nl": "Nederlands",
     "fr": "Français",

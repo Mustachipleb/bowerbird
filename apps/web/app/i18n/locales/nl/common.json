@@ -293,6 +293,39 @@
       "wellbeing": "Welzijn"
     }
   },
+  "introductions": {
+    "title": "Voorstellingen van vandaag",
+    "intro": "Tot vijf mensen per dag die bij je verklaringen passen — met de concrete reden waarom je ze ziet. Eén ja per dag; er is niets af te maken en geen score bij te houden.",
+    "loading": "Laden…",
+    "empty": "Vandaag is er niemand nieuws. Je bower blijft werken — kom morgen terug.",
+    "backToAccount": "Terug naar je account",
+    "accountCta": "Dagelijkse voorstellingen, alleen op basis van wat je zelf hebt ingevuld.",
+    "openIntroductions": "Bekijk de voorstellingen van vandaag",
+    "card": "Voorstelling {{number}} van {{total}}",
+    "yes": "Ja zeggen",
+    "yesSending": "Versturen…",
+    "yesAria": "Ja zeggen tegen voorstelling {{number}} van {{total}}",
+    "interestUsed": "Je ja voor vandaag is op. Er komt morgen iets nieuws — er is niets misgegaan.",
+    "pending": "Je hebt ja gezegd. Wordt het geen match vóór {{date}}, dan eindigt deze ronde stil — er wordt niemand iets onthuld.",
+    "interestError": "Ja zeggen lukte niet. Probeer het later opnieuw.",
+    "matched": "Jullie hebben een match",
+    "closure": {
+      "matched": "Jullie hebben beide ja gezegd — een match. Ze staan hieronder.",
+      "closed": "Deze ronde werd geen match. Dat hoort erbij — er wordt aan niemand iets onthuld."
+    },
+    "why": {
+      "sharedIntent": "Jullie zoeken beiden: {{intent}}",
+      "sharedValues": "Jullie delen {{values}}",
+      "sharedLanguage": "Jullie spreken beiden {{language}}",
+      "sameCity": "Jullie zitten beiden in {{city}}",
+      "elsewhereInBelgium": "Jullie zitten allebei in België, maar op andere plekken"
+    },
+    "photoAlt": "Foto van een lid",
+    "matches": {
+      "title": "Jouw matches",
+      "entry": "Match"
+    }
+  },
   "locale": {
     "nl": "Nederlands",
     "fr": "Français",

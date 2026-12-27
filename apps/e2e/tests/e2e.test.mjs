@@ -497,6 +497,30 @@ describe("locales", () => {
   });
 });
 
+describe("introductions (M3)", () => {
+  it("the account page offers the introductions CTA and the daily set settles", async () => {
+    await browser.navAndWait("/nl/account");
+    await browser.waitFor("introductions CTA", async () =>
+      (await browser.bodyText()).includes("Bekijk de voorstellingen van vandaag") ? true : null,
+    );
+    await browser.clickLink("Bekijk de voorstellingen van vandaag");
+    await browser.waitFor("introductions page", async () =>
+      (await session.currentUrl()).endsWith("/nl/introductions") ? true : null,
+    );
+    await browser.waitForHydration();
+    // The daily-set query resolves — the member sees either today's cards or
+    // the kind empty-pool message, never a spinner forever.
+    await browser.waitFor("daily set settled", async () => {
+      const text = await browser.bodyText();
+      return text.includes("Voorstellingen van vandaag") && !text.includes("Laden…") ? true : null;
+    });
+    const text = await browser.bodyText();
+    // Anti-gamification posture + no leaked i18n keys (spec §2.2/§4.3).
+    assert.ok(!text.includes("introductions."), "no raw i18n keys on the page");
+    assert.ok(!text.includes("%"), "no percentage anywhere on the page");
+  });
+});
+
 describe("accessibility (axe — zero serious/critical violations)", () => {
   /** Per-page readiness so axe runs on the settled UI, not a spinner. */
   const readyChecks = {
@@ -510,6 +534,10 @@ describe("accessibility (axe — zero serious/critical violations)", () => {
     "/nl/account": async () => (await browser.bodyText()).includes("Open je bower"),
     "/nl/bower": async () => (await sectionHeadings()).includes("Identiteit"),
     "/fr/bower": async () => (await sectionHeadings()).includes("Identité"),
+    "/nl/introductions": async () => {
+      const text = await browser.bodyText();
+      return text.includes("Voorstellingen van vandaag") && !text.includes("Laden…");
+    },
   };
 
   async function findOptional(css) {

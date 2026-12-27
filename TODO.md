@@ -568,7 +568,7 @@ dist/scripts/generate-daily-sets.js [--day YYYY-MM-DD]`) generates for
   brussels-day DST cases + script parseArgs.
 - Gates: API tsc + lint + 183 unit + 70 integration + 3 e2e; contracts 72.
 
-### [ ] P1-4 — Introductions UI + i18n + accessibility
+### [x] P1-4 — Introductions UI + i18n + accessibility
 
 - Route `/:lang/introductions` (and account/home CTA); cards for 3–5
   candidates with profile summary, photos via authenticated endpoint, and
@@ -580,6 +580,49 @@ dist/scripts/generate-daily-sets.js [--day YYYY-MM-DD]`) generates for
 - Add nl/fr/en copy + component tests; accessible headings/labels/alerts.
 - Acceptance: browser/axe checks (or component tests + Playwright) cover
   daily set, one interest, closure, explanation, match; no raw keys.
+
+*Done 2026-12-27 (local commit).*
+- **Route** `/:lang/introductions` (`$lang.introductions.tsx`, RequireSession
+  like the bower page): today's-set + matches queries; states loading /
+  error (`role="alert"`) / empty pool (kind copy, no FOMO) / cards; neutral
+  banners (`role="status"`): closure matched/closed, pending with its expiry
+  date, interest-used; one yes per card.
+- **Components** (`app/components/introductions/`): `IntroductionCard`
+  (positionally-named `aria-label` — never a rank; the matched state
+  replaces the yes), `WhyBullets` (stable `key`+`params` → localized,
+  reusing the bower catalogues `bower.values.*` /
+  `bower.lookingFor.intent*` / `locale.*` — a bullet always says exactly
+  what the candidate declared, never a score), `CandidateFacts` (photo via
+  the authenticated `/api/photos/:id`; city / birth year / languages /
+  pronouns / bio; no gender display — redundant with pronouns).
+- **api.ts**: `getTodayIntroductions` / `getIntroductionHistory` /
+  `expressInterest` / `listMatches` — parsed client-side with the contracts'
+  Zod schemas (the hand-written typed fetch layer, §9.7).
+- **CTA**: account page gains the introductions card (bower-card pattern);
+  the landing keeps pointing at the account hub.
+- **i18n**: new `introductions` section in nl/fr/en (fr formal "vous";
+  276 keys × 3, parity check green).
+- **Tests**: `test/introductions.test.tsx` (11) — redirect, daily-set
+  render (facts/bullets/yes labels/photo src), no raw keys, one-interest-
+  per-day spent state, refused-yes alert, pending date, neutral closure,
+  matched state (closure + match list + no yes on the matched card), empty
+  pool, fr surface — plus axe-core over the rendered page (zero
+  serious/critical violations).
+- **Browser e2e**: the committed suite gained the introductions journey
+  (account CTA → settled daily set, no raw keys, no percentage) and
+  `/nl/introductions` in the axe page list — 26/26 green in real Firefox.
+- **Found & fixed on the way (P1-3 follow-up, separate commit)**: the
+  pg-boss registration crashed API startup when `JOBS_ENABLED=true` —
+  queue names reject colons, and the queue row must exist before
+  `schedule()` (`work()` does not create one). Now
+  `createQueue()` → `work()` → `schedule()`, pinned by
+  `matching-jobs.service.spec.ts`; the browser e2e stack caught it because
+  the test suites force `JOBS_ENABLED=false`.
+- **Matched state → M4 conversations**: conversations don't exist yet, so
+  the match surfaces in this page's match list (the M3 approximation);
+  `matchId`/`status` in the contracts are the hooks M4 builds on.
+- Gates: web tsc/lint/vitest (68)/build + i18n:check; API tsc/lint/187
+  unit/70 integration/3 e2e; browser suite 26/26.
 
 ### [ ] P1-5 — M3 docs/decision sync
 

@@ -1,19 +1,27 @@
 import {
+  dailySetSchema,
   errorResponseSchema,
+  interestAcceptedSchema,
+  introductionHistorySchema,
   inviteBalanceSchema,
   intakeAcceptedSchema,
+  matchListSchema,
   passkeyListSchema,
   photoSchema,
   profileSchema,
   sessionResponseSchema,
   validationErrorSchema,
   type AcceptedResponse,
+  type DailySet,
   type FieldIssue,
   type IntakeRequest,
+  type InterestAccepted,
+  type IntroductionHistory,
   type InviteBalance,
   type InviteCreateResponse,
   type InviteRedeemRequest,
   type MagicLinkRequest,
+  type MatchList,
   type PasskeyList,
   type Photo,
   type Profile,
@@ -208,8 +216,8 @@ export const api = {
    * time — the bower is built up over weeks, never all at once.
    */
   updateProfile(patch: ProfileUpdate): Promise<Profile> {
-    return apiFetch("/me/profile", { method: "PUT", body: JSON.stringify(patch) }).then(
-      (body) => profileSchema.parse(body),
+    return apiFetch("/me/profile", { method: "PUT", body: JSON.stringify(patch) }).then((body) =>
+      profileSchema.parse(body),
     );
   },
 
@@ -239,5 +247,41 @@ export const api = {
 
   deletePhoto(id: string): Promise<void> {
     return apiFetch(`/me/photos/${encodeURIComponent(id)}`, { method: "DELETE" });
+  },
+
+  // --- matching (M3, spec §4.2/§4.3) ------------------------------------------
+  /**
+   * Today's daily set: 3–5 candidate views + why bullets, the day's single
+   * "yes" state, any pending interest and the most recent round's closure.
+   * Candidate photos are fetched through `/api/photos/:id` (the same-origin
+   * authenticated route the <img> tags use directly — no client method
+   * needed, the session cookie travels with the request).
+   */
+  getTodayIntroductions(): Promise<DailySet> {
+    return apiFetch("/me/introductions/today").then((body) => dailySetSchema.parse(body));
+  },
+
+  /** Resolved round history — neutral closures, never who declined. */
+  getIntroductionHistory(): Promise<IntroductionHistory> {
+    return apiFetch("/me/introductions/history").then((body) =>
+      introductionHistorySchema.parse(body),
+    );
+  },
+
+  /**
+   * The day's single "yes" (bilateral opt-in — there is no "pass"). The
+   * response is identical whether or not the recipient reciprocated, so
+   * callers simply refetch today's set afterwards.
+   */
+  expressInterest(toUserId: string): Promise<InterestAccepted> {
+    return apiFetch("/me/interests", {
+      method: "POST",
+      body: JSON.stringify({ toUserId }),
+    }).then((body) => interestAcceptedSchema.parse(body));
+  },
+
+  /** Formed matches (both said yes) — conversations build on these in M4. */
+  listMatches(): Promise<MatchList> {
+    return apiFetch("/me/matches").then((body) => matchListSchema.parse(body));
   },
 } as const;

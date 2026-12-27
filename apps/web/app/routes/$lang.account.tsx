@@ -47,7 +47,9 @@ export default function AccountPage() {
       {(session) => (
         <main className="mx-auto flex min-h-dvh max-w-prose flex-col gap-6 p-6">
           <header className="flex flex-col gap-3 pt-8">
-            <p className="text-sm font-medium tracking-wide text-emerald-800 uppercase">Bowerbird</p>
+            <p className="text-sm font-medium tracking-wide text-emerald-800 uppercase">
+              Bowerbird
+            </p>
             <h1 className="text-3xl font-semibold text-balance">{t("account.title")}</h1>
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <span className="rounded-full bg-emerald-800 px-2.5 py-0.5 font-medium text-white">
@@ -69,6 +71,17 @@ export default function AccountPage() {
               className="mt-2 inline-block text-sm font-medium text-emerald-900 underline underline-offset-4"
             >
               {t("bower.openBower")}
+            </Link>
+          </div>
+
+          <div className="rounded-lg border border-stone-200 p-4">
+            <p className="font-medium">{t("introductions.title")}</p>
+            <p className="mt-1 text-sm text-stone-600">{t("introductions.accountCta")}</p>
+            <Link
+              to={`/${locale}/introductions`}
+              className="mt-2 inline-block text-sm font-medium text-emerald-900 underline underline-offset-4"
+            >
+              {t("introductions.openIntroductions")}
             </Link>
           </div>
 
