@@ -138,6 +138,39 @@ Extend/replace existing `Button` and `Field`, add:
 - Motif set: `Sprig`, `BowerArc`, `CollectedDots` — inline SVG, `aria-hidden`,
   `focusable="false"`, `currentColor`, max ~8–12KB combined.
 
+### 3.5 Implementation notes (Phase 1, 2026-12-27)
+
+What the first implementation pass refined (docs stay the source of truth —
+these are deltas, not new decisions):
+
+- **Font route taken:** committed subset, not the Fontsource runtime package
+  — the latin + latin-ext `wght` (normal) variable woff2 files from
+  `@fontsource-variable/newsreader` 6.0.1, committed under
+  `apps/web/public/fonts/` next to their OFL licence, with the two
+  `@font-face` rules in `app/app.css` (`font-display: swap`, per-subset
+  `unicode-range`, weight range 200–800 as the variable file declares). The
+  build CSS references only `/fonts/…` URLs; both files are in the service
+  worker precache (see the injectManifest glob note in
+  `docs/architecture.md`).
+- **Two tokens added beyond the §3.1 table** (both fill gaps §3.1/§3.4
+  already implied): `--color-oxblood-hover` `#742525` (destructive hover —
+  the table fixed only the resting oxblood) and `--color-ochre` `#6b5310` +
+  `--color-ochre-soft` `#f4e9d4` (the warning-notice tint §3.4 names; ochre
+  on ochre-soft is 6.1:1).
+- **`Button`:** `ghost` is kept as a deprecated alias of `quiet` so existing
+  call sites compile unchanged; sm/md/lg all render at ≥44px min-height
+  (the size difference is padding/typography, not target height).
+- **`Dialog`:** hand-rolled focus trap rather than native `<dialog>` — the
+  happy-dom test environment has no top layer, and the trap (focus-in,
+  focus-restore, Tab cycling, Esc, `aria-labelledby`) is contract-tested in
+  `apps/web/test/dialog.test.tsx`.
+- **`Field`:** added `TextareaInput`; the existing exports
+  (`Field`/`TextInput`/`SelectInput`/`CheckboxField`) and their
+  `aria-invalid`/`aria-describedby`/`role="alert"` wiring are unchanged.
+- **Skip link:** rendered once in `root.tsx`'s `Layout` (label
+  `a11y.skipToContent`, nl/fr/en); page `<main>` elements carry `id="main"`
+  as they are converted — landing and the error boundary already do.
+
 ## 4. Shells & navigation
 
 Route files and URL structure do not change; shells wrap existing routes.
