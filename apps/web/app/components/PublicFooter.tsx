@@ -30,6 +30,9 @@ export function PublicFooter({ locale }: { locale: Locale }) {
         {/* Footer colophon: the mark stamps the public promises. */}
         <BowerbirdMark className="h-6 w-6 shrink-0 text-clay" />
         <nav aria-label={t("footer.nav")} className="flex flex-wrap gap-x-5 gap-y-2">
+          <Link to={`/${locale}/how-it-works`} className={linkClass}>
+            {t("footer.howItWorks")}
+          </Link>
           <Link to={`/${locale}/funding`} className={linkClass}>
             {t("footer.funding")}
           </Link>

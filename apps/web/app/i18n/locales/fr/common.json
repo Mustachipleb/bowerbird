@@ -595,7 +595,8 @@
     "funding": "Financement & promesses",
     "safety": "Sécurité & assistance",
     "guidelines": "Règles de la communauté",
-    "transparency": "Transparence"
+    "transparency": "Transparence",
+    "howItWorks": "Comment ça marche"
   },
   "funding": {
     "title": "Financement & promesses",
@@ -713,5 +714,29 @@
     "moreSafety": "Ressources sécurité & assistance",
     "moreTransparency": "Voir la page transparence",
     "pullQuote": "Le contact non sollicité n'existe pas ici."
+  },
+  "howItWorks": {
+    "title": "Comment fonctionnent les introductions",
+    "intro": "Bowerbird met en relation ce que vous déclarez de vous-même, et ne vous note jamais. Toute la machine, en langage clair.",
+    "stepsTitle": "L’ensemble quotidien, étape par étape",
+    "step1Title": "Vous déclarez qui vous êtes",
+    "step1Body": "Votre bower contient ce que vous dites de vous : valeurs, ce que vous cherchez, les langues que vous parlez. Des déclarations, pas un quiz — rien n’est inféré de votre comportement et aucun score de complétion n’existe.",
+    "step2Title": "Trois à cinq personnes par jour",
+    "step2Body": "Chaque jour, vous voyez un petit ensemble de personnes dont les déclarations rejoignent les vôtres. Chaque carte dit concrètement pourquoi vous la voyez — une valeur, une intention ou une langue commune — jamais un pourcentage.",
+    "step3Title": "Un oui par jour",
+    "step3Body": "Vous pouvez envoyer au plus un intérêt par jour. Pas de swipe, pas de deck, pas de file : l’ensemble est petit exprès, et un oui est une décision, pas un réflexe.",
+    "step4Title": "Le oui n’est jamais qu’un oui",
+    "step4Body": "Si vous dites oui tous les deux, une conversation calme s’ouvre pour vous deux. Sinon, rien ne se passe — des deux côtés. Personne n’est jamais informé d’un refus, et aucun score ni compteur n’existe nulle part.",
+    "promisesTitle": "Les promesses derrière",
+    "promises": {
+      "noSwipeTitle": "Pas de swipe",
+      "noSwipeBody": "Pas de deck, pas de fil infini, pas de série. L’ensemble du jour s’arrête, et la journée est finie.",
+      "noScoresTitle": "Pas de scores",
+      "noScoresBody": "Pas de classement de désirabilité, pas de taux de complétion, pas de leaderboard. Seulement ce que vous déclarez.",
+      "noUrgencyTitle": "Pas d’urgence",
+      "noUrgencyBody": "Pas de compte à rebours, pas de « X vous a aimé », pas de notification FOMO. Les relations gardent leur propre rythme.",
+      "noAdsTitle": "Pas de publicité, pas de pay-to-win",
+      "noAdsBody": "Financé par la communauté, jamais par l’attention. L’argent ne peut acheter ni visibilité, ni boosts, ni invitations."
+    }
   }
 }

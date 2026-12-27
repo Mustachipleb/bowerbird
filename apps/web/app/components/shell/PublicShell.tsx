@@ -21,6 +21,7 @@ export function PublicHeader({ locale }: { locale: Locale }) {
   const { t } = useTranslation();
 
   const links = [
+    { to: `/${locale}/how-it-works`, label: t("footer.howItWorks") },
     { to: `/${locale}/funding`, label: t("footer.funding") },
     { to: `/${locale}/safety`, label: t("footer.safety") },
     { to: `/${locale}/guidelines`, label: t("footer.guidelines") },

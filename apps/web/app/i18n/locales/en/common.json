@@ -595,7 +595,8 @@
     "funding": "Funding & Promises",
     "safety": "Safety & Support",
     "guidelines": "Community Guidelines",
-    "transparency": "Transparency"
+    "transparency": "Transparency",
+    "howItWorks": "How it works"
   },
   "funding": {
     "title": "Funding & Promises",
@@ -713,5 +714,29 @@
     "moreSafety": "Safety & support resources",
     "moreTransparency": "See the transparency page",
     "pullQuote": "Unsolicited contact does not exist here."
+  },
+  "howItWorks": {
+    "title": "How introductions work",
+    "intro": "Bowerbird matches declared things about you, and never scores you. The whole machine, in plain language.",
+    "stepsTitle": "The daily set, step by step",
+    "step1Title": "You declare yourself",
+    "step1Body": "Your bower holds what you say about you: values, what you are looking for, the languages you speak. Declarations, not a quiz — nothing is inferred from your behaviour, and there is no completeness score.",
+    "step2Title": "Three to five people a day",
+    "step2Body": "Every day you see a small set of people whose declarations overlap yours. Each card says concretely why you are seeing them — a shared value, intent or language — never a percentage.",
+    "step3Title": "One yes per day",
+    "step3Body": "You can send at most one interest a day. There is no swipe, no deck and no queue: the set is small on purpose, and a yes is a decision, not a reflex.",
+    "step4Title": "Yes is only ever yes",
+    "step4Body": "If you both say yes, a quiet conversation opens for you both. If not, nothing happens — for both sides. Nobody is ever told who said no: there is no rejection to see, and no score or count exists anywhere.",
+    "promisesTitle": "The promises behind it",
+    "promises": {
+      "noSwipeTitle": "No swiping",
+      "noSwipeBody": "No decks, no infinite feed, no streaks. The daily set ends and the day is done.",
+      "noScoresTitle": "No scores",
+      "noScoresBody": "No desirability ranking, no completion meter, no leaderboard. Only what you declared.",
+      "noUrgencyTitle": "No urgency",
+      "noUrgencyBody": "No countdowns, no “X liked you”, no FOMO notifications. Courtship keeps its own pace.",
+      "noAdsTitle": "No ads, no pay-to-win",
+      "noAdsBody": "Funded by the community, never by attention. Money cannot buy visibility, boosts or invites."
+    }
   }
 }

@@ -379,6 +379,18 @@ Resolutions of §4 ambiguities:
   "Point de contact unique") were deliberately tightened to
   heading-scoped queries — the new TOC carries the section titles too
   (design.md §6; nothing weakened). New key `publicPage.onThisPage` ×3.
+
+  **Implementation notes (character pass P6-3, 2026-12-28):** the
+  illustrated "How introductions work" page (`/:lang/how-it-works`) follows
+  the same `PublicPage` layout: four field-notebook steps (motif + serif
+  numeral + plain language, double-hairline separators) and the public
+  promises as four quiet illustrated cards (the §7 anti-patterns — no
+  metrics, no urgency, no dark patterns). It is linked from the landing
+  header and every public footer. Routes are registered explicitly in
+  `app/routes.ts`: an unregistered route file compiles and unit-tests fine
+  yet silently 404s in the built SPA — a unit guard
+  (`test/routes-registration.test.ts`) now fails if a route file is
+  unregistered.
 - **Auth flows** — letter card, minimal copy, one action, quiet footer note.
 - **Admin** — dense table layout, filter bar, detail panel/drawer; same tokens.
 

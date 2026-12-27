@@ -1300,7 +1300,8 @@ all of it with a pre-launch sign-off gate):
 
 ## P6 — Creative & character pass (accepted brief, 2026-12-27)
 
-**Status: accepted by the human after review of the redesign; not started.**
+**Status: in progress** — P6-1…P6-3 complete on `feat/character-pass`
+(commits `c3f6aa4`, `6188605` + the P6-3 commit); P6-4…P6-9 remain.
 Full self-contained brief: [`HANDOFF.md`](./HANDOFF.md). Design language
 remains [`docs/design.md`](./docs/design.md); all binding spec constraints
 (HANDOFF §3 / spec §2) still apply. Existing redesign Phases 1–5 are on
@@ -1329,7 +1330,7 @@ friendly; reduced-motion respected; nl/fr/en copy parity; existing
 accessible names preserved; no metrics/urgency/dark patterns; commit per
 task.
 
-- [ ] **P6-1 — Brand mark + expanded illustration family**
+- [x] **P6-1 — Brand mark + expanded illustration family**
   - Draw a real bowerbird mark (bird arranging twigs/collected objects) in the
     hairline ink language; wire it into header/footer colophon, auth/empty
     states and app icons/favicon (update `apps/web/scripts/generate-icons.mjs`
@@ -1342,7 +1343,7 @@ task.
     assets; unit coverage for decorative attrs if practical; build/PWA tests
     green; docs/design.md notes the mark/icons decision.
 
-- [ ] **P6-2 — Paper material system + publication layouts**
+- [x] **P6-2 — Paper material system + publication layouts**
   - Add material details in built CSS only: double hairline rules, margin
     rules, subtle paper grain/gradients, tinted/deckled panel treatments,
     italic serif captions, eyebrows with rule + motif. Check Dark Reader and
@@ -1354,7 +1355,7 @@ task.
   - Acceptance: no inline styles; CSP proof test passes; axe zero
     serious/critical; longest nl/fr strings still fit.
 
-- [ ] **P6-3 — Public trust experiences**
+- [x] **P6-3 — Public trust experiences**
   - Add an illustrated public **"How introductions work"** page (e.g.
     `/:lang/how-it-works`, routes/shell links/footer, all three locales) that
     plainly explains declared-only matching, one yes/day and silent

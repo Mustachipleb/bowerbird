@@ -265,9 +265,15 @@ involved:
 
 ## Funding, safety & community (M6 — public pages)
 
-Three public pages (no sign-in), linked from the landing footer and from
-each other, in nl/fr/en:
+Four public pages (no sign-in), linked from the landing header and footer
+and from each other, in nl/fr/en:
 
+- **`/nl/how-it-works` — How introductions work** (character pass P6-3):
+  the public, plain-language, illustrated explanation of the matching
+  machinery as built — declare yourself, three to five people a day, one
+  yes per day, yes is only ever yes (silent non-matches) — plus the public
+  promises as quiet illustrated cards. No scores, percentages or
+  completeness signals anywhere on the page.
 - **`/nl/funding` — Funding & Promises** (spec §8): how Bowerbird is
   structured (vzw/ASBL non-profit, member-vote conversion clause) and
   funded (founding team + donations), the §7 anti-patterns as explicit

@@ -11,6 +11,7 @@ import { createQueryClient } from "~/lib/session";
 import FundingPage from "~/routes/$lang.funding";
 import SafetyPage from "~/routes/$lang.safety";
 import GuidelinesPage from "~/routes/$lang.guidelines";
+import HowItWorksPage from "~/routes/$lang.how-it-works";
 
 // Vitest does not run with `globals`, so wire Testing Library's cleanup
 // explicitly — otherwise renders accumulate across tests in the same file.
@@ -35,6 +36,7 @@ function renderAt(path: string, ui: ReactElement) {
           <Route path="/:lang/funding" element={ui} />
           <Route path="/:lang/safety" element={ui} />
           <Route path="/:lang/guidelines" element={ui} />
+          <Route path="/:lang/how-it-works" element={ui} />
         </Routes>
       </QueryClientProvider>
     </MemoryRouter>,
@@ -44,7 +46,7 @@ function renderAt(path: string, ui: ReactElement) {
 /** Raw i18n key paths (e.g. "funding.title") must never reach the DOM. */
 function expectNoRawKeys(container: HTMLElement) {
   const text = container.textContent ?? "";
-  expect(text).not.toMatch(/\b(footer|funding|safetyResources|guidelines)\.[a-zA-Z]/);
+  expect(text).not.toMatch(/\b(footer|funding|safetyResources|guidelines|howItWorks)\.[a-zA-Z]/);
 }
 
 describe("FundingPage (public, spec §8)", () => {
@@ -162,12 +164,45 @@ describe("GuidelinesPage (public, spec §6)", () => {
   });
 });
 
+describe("HowItWorksPage (public, character pass P6-3)", () => {
+  it("explains declared-only matching, one yes/day and silent non-matches (nl)", async () => {
+    await i18n.changeLanguage("nl");
+    const { container } = renderAt("/nl/how-it-works", <HowItWorksPage />);
+
+    expect(await screen.findByRole("heading", { name: "Hoe introducties werken" })).toBeDefined();
+    // The four steps, in plain language.
+    expect(screen.getByRole("heading", { name: /Je verklaart jezelf/ })).toBeDefined();
+    expect(screen.getByRole("heading", { name: /Drie tot vijf mensen per dag/ })).toBeDefined();
+    expect(screen.getByRole("heading", { name: /Eén ja per dag/ })).toBeDefined();
+    expect(screen.getByRole("heading", { name: /Ja is altijd alleen ja/ })).toBeDefined();
+    // The public promises visual summary.
+    expect(screen.getByRole("heading", { name: "De beloften erachter" })).toBeDefined();
+    expect(screen.getByRole("heading", { name: "Geen swipen" })).toBeDefined();
+    expect(screen.getByRole("heading", { name: "Geen scores" })).toBeDefined();
+    expect(screen.getByRole("heading", { name: "Geen druk" })).toBeDefined();
+    expect(screen.getByRole("heading", { name: "Geen advertenties, geen pay-to-win" })).toBeDefined();
+    // No scores, percentages or completeness signals anywhere (spec §2/§4.2).
+    expect(container.textContent).not.toMatch(/\d+\s?%/);
+    expectNoRawKeys(container);
+  });
+
+  it("renders the fr surface (formal vous)", async () => {
+    await i18n.changeLanguage("fr");
+    const { container } = renderAt("/fr/how-it-works", <HowItWorksPage />);
+    expect(await screen.findByRole("heading", { name: "Comment fonctionnent les introductions" })).toBeDefined();
+    expect(screen.getByRole("heading", { name: "Un oui par jour" })).toBeDefined();
+    expect(screen.getByRole("heading", { name: "Pas de swipe" })).toBeDefined();
+    expectNoRawKeys(container);
+  });
+});
+
 describe("accessibility (axe — zero serious/critical violations)", () => {
   it("the three public pages have no serious/critical violations", async () => {
     const cases: Array<[string, ReactElement, string]> = [
       ["/nl/funding", <FundingPage />, "Financiering & beloften"],
       ["/nl/safety", <SafetyPage />, "Safety & support"],
       ["/nl/guidelines", <GuidelinesPage />, "Gedragsregels"],
+      ["/nl/how-it-works", <HowItWorksPage />, "Hoe introducties werken"],
     ];
     await i18n.changeLanguage("nl");
     for (const [path, ui, heading] of cases) {

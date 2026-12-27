@@ -15,6 +15,8 @@ export default [
     route("transparency", "routes/$lang.transparency.tsx"),
     // Public Funding & Promises / safety / community-guidelines pages
     // (spec §8, §6 — live from day one; no session required).
+    // Illustrated "How introductions work" (character pass P6-3).
+    route("how-it-works", "routes/$lang.how-it-works.tsx"),
     route("funding", "routes/$lang.funding.tsx"),
     route("safety", "routes/$lang.safety.tsx"),
     route("guidelines", "routes/$lang.guidelines.tsx"),

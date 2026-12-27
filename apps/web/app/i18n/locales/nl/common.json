@@ -595,7 +595,8 @@
     "funding": "Financiering & beloften",
     "safety": "Safety & support",
     "guidelines": "Gedragsregels",
-    "transparency": "Transparantie"
+    "transparency": "Transparantie",
+    "howItWorks": "Hoe het werkt"
   },
   "funding": {
     "title": "Financiering & beloften",
@@ -713,5 +714,29 @@
     "moreSafety": "Safety- & supportbronnen",
     "moreTransparency": "Bekijk de transparantiepágina",
     "pullQuote": "Ongevraagd contact bestaat hier niet."
+  },
+  "howItWorks": {
+    "title": "Hoe introducties werken",
+    "intro": "Bowerbird matcht wat je over zelf verklaart, en beoordeelt je nooit. De hele machine, in gewone taal.",
+    "stepsTitle": "De dagelijkse set, stap voor stap",
+    "step1Title": "Je verklaart jezelf",
+    "step1Body": "Je bower bevat wat je over zelf zegt: waarden, waar je naar zoekt, de talen die je spreekt. Verklaringen, geen quiz — niets wordt afgeleid uit je gedrag en er is geen voltooiingscore.",
+    "step2Title": "Drie tot vijf mensen per dag",
+    "step2Body": "Elke dag zie je een kleine set mensen wiens verklaringen de jouwe raken. Elke kaart zegt concreet waarom je ze ziet — een gedeelde waarde, intentie of taal — nooit een percentage.",
+    "step3Title": "Eén ja per dag",
+    "step3Body": "Je kunt op zijn hoogst één belangstelling per dag sturen. Geen swipe, geen deck, geen wachtrij: de set is klein bedoeld, en een ja is een keuze, geen reflex.",
+    "step4Title": "Ja is altijd alleen ja",
+    "step4Body": "Als jullie beiden ja zeggen, opent er voor jullie allebei een rustig gesprek. Als dat niet zo is, gebeurt er niets — voor beide kanten. En er wordt nooit verteld wie nee zei: er is geen afwijzing te zien, en nergens bestaat een score of teller.",
+    "promisesTitle": "De beloften erachter",
+    "promises": {
+      "noSwipeTitle": "Geen swipen",
+      "noSwipeBody": "Geen decks, geen oneindige feed, geen streaks. De dagelijkse set eindigt en de dag is voorbij.",
+      "noScoresTitle": "Geen scores",
+      "noScoresBody": "Geen aantrekkelijkheidsranglijst, geen voltooiingsmeter, geen leaderboard. Alleen wat je zelf verklaart.",
+      "noUrgencyTitle": "Geen druk",
+      "noUrgencyBody": "Geen aftelklokken, geen ‘X vond je leuk’, geen FOMO-meldingen. Het vrijen houdt zijn eigen tempo.",
+      "noAdsTitle": "Geen advertenties, geen pay-to-win",
+      "noAdsBody": "Gefinancierd door de community, nooit door aandacht. Geld kan geen zichtbaarheid, boosts of uitnodigingen kopen."
+    }
   }
 }
