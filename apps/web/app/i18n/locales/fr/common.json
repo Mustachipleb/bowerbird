@@ -393,15 +393,19 @@
   },
   "notifications": {
     "title": "Notifications",
-    "intro": "Tout est désactivé par défaut. Vous ne recevez d'e-mails que pour ce que vous activez vous-même — jamais «quelqu'un vous a plu», jamais de rappels.",
+    "intro": "Tout est désactivé par défaut. Vous ne recevez de notifications — par e-mail et, en option, en push — que pour ce que vous activez vous-même, jamais «quelqu'un vous a plu», jamais de rappels.",
     "newMatch": "Nouveau match",
-    "newMatchDesc": "Un e-mail dès que vous avez tous les deux dit oui.",
+    "newMatchDesc": "Une notification dès que vous avez tous les deux dit oui (e-mail et, en option, push).",
     "newMessage": "Nouveau message",
-    "newMessageDesc": "Un e-mail quand votre match vous écrit — jamais le contenu du message.",
+    "newMessageDesc": "Une notification quand votre match vous écrit (e-mail et, en option, push) — jamais le contenu du message.",
     "defaultOff": "Les deux sont désactivés par défaut.",
     "saving": "Enregistrement…",
     "saved": "Enregistré.",
-    "error": "L'enregistrement a échoué. Réessayez plus tard."
+    "error": "L'enregistrement a échoué. Réessayez plus tard.",
+    "pushTitle": "Notifications push sur cet appareil",
+    "pushDesc": "Recevez une notification sur cet appareil lorsqu'il y a un match ou un message — jamais le contenu, jamais un nom, seulement un indice neutre pour ouvrir l'application.",
+    "pushDenied": "Votre navigateur bloque les notifications pour ce site. Autorisez-les dans les paramètres du navigateur pour utiliser push.",
+    "pushError": "Push n'a pas pu être activé ou désactivé. Réessayez plus tard."
   },
   "safety": {
     "menu": "Sécurité et signalement",

@@ -14,4 +14,17 @@ export default [
       "no-console": "off",
     },
   },
+  {
+    // The service worker (app/sw.js) runs in the worker global scope, not
+    // Node's — the base config's node globals would false-positive on
+    // `self`/`caches`/`clients`.
+    files: ["app/sw.js"],
+    languageOptions: {
+      globals: {
+        self: "readonly",
+        caches: "readonly",
+        clients: "readonly",
+      },
+    },
+  },
 ];

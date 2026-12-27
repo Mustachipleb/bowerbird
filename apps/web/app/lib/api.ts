@@ -20,12 +20,14 @@ import {
   passkeyListSchema,
   photoSchema,
   profileSchema,
+  pushSubscriptionRequestSchema,
   reportListSchema,
   reportSchema,
   sessionResponseSchema,
   transparencyMetricsSchema,
   updateNotificationPreferencesRequestSchema,
   validationErrorSchema,
+  vapidPublicKeySchema,
   type AcceptedResponse,
   type Appeal,
   type AppealList,
@@ -54,6 +56,7 @@ import {
   type Photo,
   type Profile,
   type ProfileUpdate,
+  type PushSubscriptionRequest,
   type Report,
   type ReportCategory,
   type ReportList,
@@ -505,5 +508,31 @@ export const api = {
       method: "PUT",
       body: JSON.stringify(updateNotificationPreferencesRequestSchema.parse(patch)),
     }).then((body) => notificationPreferencesSchema.parse(body));
+  },
+
+  // --- web push (M6, TODO P4-2 — opt-in, neutral payloads) -------------------
+  /**
+   * The VAPID public key (public information by design). `publicKey: null`
+   * means the operator has not configured VAPID — the client then offers no
+   * push toggle at all (fail-safe, no external service).
+   */
+  getPushPublicKey(): Promise<{ publicKey: string | null }> {
+    return apiFetch("/push/public-key").then((body) => vapidPublicKeySchema.parse(body));
+  },
+
+  /** Store one browser subscription for this member (keys are secret-ish). */
+  subscribePush(subscription: PushSubscriptionRequest): Promise<AcceptedResponse> {
+    return apiFetch("/me/push-subscriptions", {
+      method: "POST",
+      body: JSON.stringify(pushSubscriptionRequestSchema.parse(subscription)),
+    }).then((body) => body as AcceptedResponse);
+  },
+
+  /** Drop one browser subscription (idempotent). */
+  unsubscribePush(endpoint: string): Promise<void> {
+    return apiFetch("/me/push-subscriptions", {
+      method: "DELETE",
+      body: JSON.stringify({ endpoint }),
+    });
   },
 } as const;

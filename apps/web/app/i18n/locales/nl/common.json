@@ -393,15 +393,19 @@
   },
   "notifications": {
     "title": "Notificaties",
-    "intro": "Standaard staan alles uit. Je krijgt alleen e-mail over wat je hier zelf inschakelt — nooit «iemand vond je leuk», nooit herinneringen.",
+    "intro": "Standaard staan alles uit. Je krijgt alleen meldingen — per e-mail en optioneel push — over wat je hier zelf inschakelt, nooit «iemand vond je leuk», nooit herinneringen.",
     "newMatch": "Nieuwe match",
-    "newMatchDesc": "Eén e-mail zodra je beide ja hebt gezegd.",
+    "newMatchDesc": "Eén melding zodra je beide ja hebt gezegd (e-mail en optioneel push).",
     "newMessage": "Nieuw bericht",
-    "newMessageDesc": "Eén e-mail als je match je bericht stuurt — nooit de inhoud van het bericht.",
+    "newMessageDesc": "Eén melding als je match je bericht stuurt (e-mail en optioneel push) — nooit de inhoud van het bericht.",
     "defaultOff": "Standaard staan beide uit.",
     "saving": "Opslaan…",
     "saved": "Opgeslagen.",
-    "error": "Opslaan lukte niet. Probeer het later opnieuw."
+    "error": "Opslaan lukte niet. Probeer het later opnieuw.",
+    "pushTitle": "Pushmeldingen op dit apparaat",
+    "pushDesc": "Ontvang een melding op dit apparaat als er een match of bericht binnenkomt — nooit de inhoud, nooit een naam, alleen een neutrale hint om de app te openen.",
+    "pushDenied": "Je browser blokkeert meldingen voor deze site. Sta meldingen toe in de browserinstellingen om push te gebruiken.",
+    "pushError": "Push kon niet worden in- of uitgeschakeld. Probeer het later opnieuw."
   },
   "safety": {
     "menu": "Veiligheid & melding",

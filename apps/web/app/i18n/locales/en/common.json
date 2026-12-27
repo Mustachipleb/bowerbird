@@ -393,15 +393,19 @@
   },
   "notifications": {
     "title": "Notifications",
-    "intro": "Everything is off by default. You only get email for what you turn on yourself — never «someone liked you», never reminders.",
+    "intro": "Everything is off by default. You only get notifications — by email and optionally push — about what you turn on yourself, never «someone liked you», never reminders.",
     "newMatch": "New match",
-    "newMatchDesc": "One email as soon as you've both said yes.",
+    "newMatchDesc": "One notification as soon as you've both said yes (email and optionally push).",
     "newMessage": "New message",
-    "newMessageDesc": "One email when your match writes — never the message content.",
+    "newMessageDesc": "One notification when your match writes (email and optionally push) — never the message content.",
     "defaultOff": "Both are off by default.",
     "saving": "Saving…",
     "saved": "Saved.",
-    "error": "Saving failed. Try again later."
+    "error": "Saving failed. Try again later.",
+    "pushTitle": "Push notifications on this device",
+    "pushDesc": "Get a notification on this device when a match or message arrives — never the content, never a name, just a neutral hint to open the app.",
+    "pushDenied": "Your browser blocks notifications for this site. Allow notifications in your browser settings to use push.",
+    "pushError": "Push could not be turned on or off. Please try again later."
   },
   "safety": {
     "menu": "Safety & reporting",

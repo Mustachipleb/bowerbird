@@ -403,6 +403,26 @@ describe("NotificationSettings (opt-in, default off)", () => {
       expect(label).not.toMatch(/vindt je leuk|herinnering|re-engagement/i);
     }
   });
+
+  it("offers no push row in a browser without push support (fail-safe)", async () => {
+    const api = stubConversationsApi();
+    await i18n.changeLanguage("nl");
+    render(
+      <QueryClientProvider client={createQueryClient()}>
+        <NotificationSettings />
+      </QueryClientProvider>,
+    );
+
+    await screen.findByRole("heading", { name: "Notificaties" });
+    // No PushManager in the test browser: the push row must not render and
+    // the public-key query must stay disabled (no fetch — stubConversationsApi
+    // throws on unexpected URLs, so this is a hard guarantee).
+    expect(screen.queryByText(/Pushmeldingen op dit apparaat/)).toBeNull();
+    const pushKeyFetches = api.fetchMock.mock.calls.filter(
+      ([input]) => String(input) === "/api/push/public-key",
+    );
+    expect(pushKeyFetches).toHaveLength(0);
+  });
 });
 
 describe("accessibility (axe — zero serious/critical violations)", () => {

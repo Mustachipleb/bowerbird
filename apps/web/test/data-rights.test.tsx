@@ -34,6 +34,7 @@ const EXPORT_BODY = {
   profile: null,
   photos: [],
   passkeys: [],
+  pushSubscriptions: [],
   invites: [],
   conversations: [],
   reports: [],
