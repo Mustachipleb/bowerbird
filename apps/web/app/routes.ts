@@ -13,6 +13,11 @@ export default [
     route("introductions", "routes/$lang.introductions.tsx"),
     // Public transparency page (DSA Art. 15) — aggregates only.
     route("transparency", "routes/$lang.transparency.tsx"),
+    // Public Funding & Promises / safety / community-guidelines pages
+    // (spec §8, §6 — live from day one; no session required).
+    route("funding", "routes/$lang.funding.tsx"),
+    route("safety", "routes/$lang.safety.tsx"),
+    route("guidelines", "routes/$lang.guidelines.tsx"),
     // Admin moderation surface (role-gated; the API guard is the truth).
     route("admin", "routes/$lang.admin.tsx"),
     route("conversations", "routes/$lang.conversations.tsx"),

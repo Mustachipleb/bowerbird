@@ -1067,7 +1067,42 @@ browser e2e **32/32** green.
 - Acceptance: tests for opt-in/out and payload policy; no push when
   disabled; docs for VAPID key generation/secrets (operator supplies).
 
-### [ ] P4-3 — Funding & Promises, transparency, safety pages (nl/fr/en)
+### [x] P4-3 — Funding & Promises, transparency, safety pages (nl/fr/en) (2026-12-27)
+
+Done — three public routes under `:lang` (no session), linked from a shared
+`PublicFooter` (landing + the new pages; the pre-existing transparency page
+keeps its own footer and is linked from all of them):
+
+- **`/funding` — Funding & Promises** (spec §8/§8.1/§8.2): structure
+  (vzw/ASBL, member-vote conversion clause), current funding (founding team +
+  donations), the §7 anti-patterns as explicit promises, the monthly
+  financials commitment, the §8.1 dues process (5 steps) + guarantees
+  (3), and the donation policy. **No payment integration** (resolved
+  decision — page + policy live, rails + consumer-law review [HUMAN] later).
+  The monthly figures are an honest **"to be published" placeholder** (test
+  asserts no `€`-number) — no fabricated costs/runway, no legal-compliance
+  claims.
+- **`/safety` — Safety & Support** (spec §4.6/§6): the structural safety
+  model as built, safe-meeting guidance, help channels. The only external
+  number cited is **112** (real pan-European emergency line) — no invented
+  helplines/URLs; external-resources list is an honest "being built out"
+  note.
+- **`/guidelines` — Community Guidelines** (spec §6): the principles the
+  machinery already enforces, plus a **honest co-creation status**
+  (founding-team draft, to be co-created per language community once the
+  member-governed structure exists — no fabricated member involvement).
+- The transparency page (DSA aggregates) already existed (P3-3) and is
+  linked from all three.
+- i18n: `footer`/`funding`/`safetyResources`/`guidelines` sections in
+  nl/fr/en (fr formal "vous"); parity **541×3** green. Tests:
+  `test/public-pages.test.tsx` (9 — nl/fr/en rendering, no raw keys, the
+  honest placeholders, footer links, axe zero serious/critical on all three).
+- Docs: README "Funding, safety & community (M6)" section; architecture
+  §0 M6.3. Browser-level axe for funding/safety is folded into the P4-6
+  final accessibility pass (which lists them explicitly).
+- Gates: web lint/tsc/vitest **134**/build; root lint/tsc/test (contracts
+  111 / API 214 / web 134)/i18n/build green; browser e2e **32/32** (landing
+  footer change axe-clean in real Firefox).
 
 - Public pages: Funding & Promises live from day one per spec §8: current
   funding sources, monthly costs, runway/plan, written §8.1 dues process

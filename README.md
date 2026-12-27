@@ -229,7 +229,7 @@ The rules are the same as email — and stricter where a lock screen is
 involved:
 
 - **Opt-in only, default off.** The push row appears in notification
-  settings *only* when the browser supports push **and** the server has
+  settings _only_ when the browser supports push **and** the server has
   VAPID configured. No browser support, no key → no toggle, no nagging.
 - **Neutral payloads.** A push carries `{title, body, url}` — a localised
   hint ("You have a new message") with **no message content and no names**.
@@ -238,7 +238,7 @@ involved:
 - **Visible-only.** Every subscription is created with
   `userVisibleOnly: true`; silent/background pushes do not exist in this
   product.
-- **iOS 16.4+**: Web Push only works in an *installed* PWA — Safari in a
+- **iOS 16.4+**: Web Push only works in an _installed_ PWA — Safari in a
   normal tab cannot receive it. The client fails quietly (no error loop);
   email remains the channel of record.
 - **Fail-safe VAPID.** Without all three env values (`VAPID_SUBJECT`,
@@ -252,9 +252,40 @@ involved:
   ```
 
   …then set them in `deploy/.env` (see `deploy/.env.example`).
+
 - Subscriptions are per-device metadata only: the data export lists
   endpoints (never the keys), and account erasure deletes them. Push
   delivery never gates a feature — it is a courtesy channel, like email.
+
+## Funding, safety & community (M6 — public pages)
+
+Three public pages (no sign-in), linked from the landing footer and from
+each other, in nl/fr/en:
+
+- **`/nl/funding` — Funding & Promises** (spec §8): how Bowerbird is
+  structured (vzw/ASBL non-profit, member-vote conversion clause) and
+  funded (founding team + donations), the §7 anti-patterns as explicit
+  promises (no ads / data sales / pay-to-win / premium tier / purchasable
+  invites), the commitment to publish financials monthly, and the §8.1
+  dues process + guarantees committed in advance. **No payment integration
+  is wired up** — the page and donation policy are live; the payment rails
+  (and their consumer-law review) are a deliberate later step. The monthly
+  figures are an honest "to be published" placeholder until the operator
+  fills them in — **no fabricated costs or runway**.
+- **`/nl/safety` — Safety & Support** (spec §4.6/§6): the structural safety
+  model as built (bilateral opt-in, report/block everywhere, quiet
+  bilateral blocks, private reports, human moderation), safe-meeting
+  guidance, and where to get help. The only external number cited is 112
+  (the real pan-European emergency line) — no invented helplines.
+- **`/nl/guidelines` — Community Guidelines** (spec §6): the principles the
+  machinery already enforces, plus a **honest co-creation status** — these
+  are the founding team's draft, to be co-created with members (per language
+  community) once the member-governed structure exists. No fabricated member
+  involvement.
+
+These pages make promises the product keeps structurally; they carry no
+legal-compliance claims and no dark patterns. The existing `/nl/transparency`
+page (DSA aggregates) is linked from all of them.
 
 ## Quality gates
 

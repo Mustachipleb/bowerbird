@@ -5,7 +5,7 @@ import type { Locale } from "@bowerbird/contracts";
 
 import { useSession } from "~/lib/session";
 import { IntakeForm } from "~/components/IntakeForm";
-import { LanguageSwitcher } from "~/components/LanguageSwitcher";
+import { PublicFooter } from "~/components/PublicFooter";
 
 /**
  * M1 landing page (replaces the M0 smoke page on /:lang):
@@ -69,9 +69,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
         </section>
       ) : null}
 
-      <footer className="border-t border-stone-200 pt-6 pb-2">
-        <LanguageSwitcher />
-      </footer>
+      <PublicFooter locale={locale} />
     </main>
   );
 }

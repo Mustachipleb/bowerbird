@@ -546,5 +546,124 @@
     "updateAvailable": "Une nouvelle version de Bowerbird est disponible.",
     "reload": "Actualiser maintenant",
     "dismiss": "Plus tard"
+  },
+  "footer": {
+    "nav": "Pages publiques",
+    "funding": "Financement & promesses",
+    "safety": "Sécurité & assistance",
+    "guidelines": "Règles de la communauté",
+    "transparency": "Transparence"
+  },
+  "funding": {
+    "title": "Financement & promesses",
+    "intro": "Comment Bowerbird est financé, et les promesses que nous faisons — par écrit, dès le premier jour.",
+    "structureTitle": "Comment nous sommes organisés",
+    "structureBody": "Bowerbird sera une association sans but lucratif (vzw/ASBL) gouvernée par ses membres, avec une clause des statuts permettant la conversion en coopérative détenue par ses membres (cv/coop) sur vote des membres. Les formalités juridiques sont de l'admin de Phase 0, pas du périmètre produit.",
+    "currentTitle": "Comment nous sommes financés",
+    "currentBody": "Aujourd'hui : l'équipe fondatrice et les dons. C'est tout. Tout ce qui suit est une promesse, pas une aspiration — et le produit est conçu pour qu'aucun autre revenu ne puisse s'infiltrer.",
+    "not": {
+      "noAds": "Pas de publicités.",
+      "noDataSales": "Pas de vente de données — jamais.",
+      "noPayToWin": "Pas de pay-to-win ni de pay-to-boost.",
+      "noPremiumTier": "Aucun niveau premium qui influence le matchmaking.",
+      "noPurchasableInvites": "Pas d'invitations achatables."
+    },
+    "financialsTitle": "Finances mensuelles",
+    "financialsBody": "Nous nous engageons à publier nos finances chaque mois : coûts, dons et runway. Les chiffres ci-dessous sont l'état actuel de cette publication.",
+    "financials": {
+      "costs": "Coûts mensuels",
+      "donations": "Dons",
+      "runway": "Runway",
+      "pending": "À publier",
+      "note": "L'équipe fondatrice publie les premiers chiffres (coûts, dons, runway) avant l'arrivée des premiers membres ; cette section est mise à jour chaque mois ensuite. Nous ne publions pas de chiffres que nous ne pouvons pas assumer."
+    },
+    "duesTitle": "Si des cotisations sont un jour introduites",
+    "duesIntro": "Les cotisations d'adhésion sont différées jusqu'à l'existence d'une base d'utilisateurs. Le processus pour toute décision future de cotisation est engagé à l'avance, afin de rester équitable et transparent :",
+    "duesSteps": {
+      "publicFinancials": "Finances publiques, publiées chaque mois : coûts, dons, runway.",
+      "proposalWithReview": "Une proposition de cotisation ne peut être faite qu'avec une motivation publiée et les finances qui la motivent, et doit inclure un avis juridique selon le droit de la consommation belge/européen.",
+      "consultation": "Une période de consultation ouverte à tous les membres (p. ex. 30 jours).",
+      "memberVote": "Un vote des membres avec une supermajorité définie (p. ex. deux tiers).",
+      "noticePeriod": "Un délai de préavis (p. ex. 90 jours) avant que tout changement n'entre en vigueur."
+    },
+    "guaranteesTitle": "Nos garanties",
+    "guarantees": {
+      "noGating": "Les cotisations ne débloquent, n'accélèrent ni n'influencent le matchmaking d'aucune façon. Chaque fonctionnalité est gratuite et égale, quel que soit le statut de paiement.",
+      "noDuesBeforeVote": "Pas de cotisation avant le premier vote réussi. Un vote échoué signifie pas de cotisation sans une nouvelle proposition et un nouveau vote.",
+      "donationsOptional": "Les dons sont toujours optionnels et ne bloquent jamais les fonctionnalités ni le matchmaking."
+    },
+    "donationsTitle": "Dons",
+    "donationsBody": "Les dons sont toujours optionnels et ne bloquent jamais les fonctionnalités ni le matchmaking. Cette build n'a aucune intégration de paiement branchée : la page Financement & promesses et la politique de dons sont en ligne, tandis que les rails de paiement eux-mêmes (et leur revue en droit de la consommation) sont une étape ultérieure délibérée.",
+    "moreTitle": "Liés",
+    "moreTransparency": "Voir la page transparence",
+    "moreGuidelines": "Lire les règles de la communauté"
+  },
+  "safetyResources": {
+    "title": "Sécurité & assistance",
+    "intro": "Comment Bowerbird est conçu pour être sûr — et quoi faire si ce n'est pas le cas.",
+    "builtInTitle": "La sécurité est structurelle",
+    "builtInBody": "Ici, la sécurité est intégrée au produit, pas cachée dans une page de paramètres :",
+    "builtIn": {
+      "bilateralOptIn": "L'opt-in bilatéral supprime la dynamique des messages non sollicités qui rend beaucoup de gens en insécurité.",
+      "reportBlockEverywhere": "Signaler et bloquer sont disponibles partout où un membre apparaît — cartes de présentation et conversations.",
+      "blockIsBilateral": "Le blocage est bilatéral et discret : on ne dit jamais à l'autre qui l'a bloqué.",
+      "reportIsPrivate": "Le signalement est notice-and-action : votre identité n'est jamais révélée au membre que vous signalez.",
+      "humanModeration": "Une modération humaine, avec des rapports de transparence publiés et une procédure de recours interne."
+    },
+    "meetTitle": "Rencontrer en sécurité",
+    "meet": {
+      "publicPlace": "Rencontrez-vous d'abord dans un lieu public, et dites à un ami où vous serez.",
+      "keepContactPrivate": "Gardez vos coordonnées privées jusqu'à ce que vous choisissiez tous les deux de les partager.",
+      "trustInstincts": "Fiez-vous à votre instinct. Si quelque chose vous semble bizarre, vous pouvez mettre fin aux choses à tout moment — clore une conversation avec élégance se fait d'un seul geste."
+    },
+    "helpTitle": "Si vous avez besoin d'aide",
+    "helpBody": "En cas d'urgence, contactez les services d'urgence de votre pays (112 en Belgique et dans l'Union européenne).",
+    "helpBowerbird": "Pour tout ce qui concerne Bowerbird — harcèlement, un membre inquiétant, ou un problème avec le service — utilisez signaler ou bloquer dans l'app, ou le formulaire de réclamation, qui est notre point de contact unique. Nous prenons les choses au sérieux.",
+    "resourcesTitle": "Ressources externes",
+    "resourcesBody": "Nous mettons en place une liste de ressources d'assistance externes, par communauté linguistique. Pour l'instant, les outils in-app ci-dessus sont les canaux principaux, et les services d'urgence de votre pays passent en premier en cas d'urgence.",
+    "moreTitle": "Liés",
+    "moreGuidelines": "Lire les règles de la communauté",
+    "moreTransparency": "Voir la page transparence"
+  },
+  "guidelines": {
+    "title": "Règles de la communauté",
+    "intro": "Le comportement que nous attendons — et pourquoi cette communauté fonctionne différemment.",
+    "coCreationTitle": "Statut de co-création (honnête)",
+    "coCreationBody": "Ces règles sont le premier jet de l'équipe fondatrice. Notre engagement est de les co-créer avec les membres — par communauté linguistique, pas par traduction — une fois la structure gouvernée par les membres (l'assemblée générale de la vzw/ASBL) en place. D'ici là, considérez ceci comme un jet vivant que nous affinons avec vos retours ; nous n'avons pas encore été co-créés par les membres, et nous ne prétendrons pas le contraire.",
+    "principlesTitle": "Ce en quoi nous croyons",
+    "principles": {
+      "respect": {
+        "title": "Respect pour tous les genres",
+        "body": "Bowerbird existe pour être un lieu respectueux pour chaque genre, avec des chances égales. Le harcèlement, les discours de haine et les comportements méprisants vous valent une exclusion."
+      },
+      "bilateral": {
+        "title": "Opt-in bilatéral",
+        "body": "Personne ne peut vous écrire à moins que vous n'ayez dit oui tous les deux. Le contact non sollicité n'existe pas ici — c'est la conception, pas une politique."
+      },
+      "consent": {
+        "title": "Le consentement est central",
+        "body": "Demandez, écoutez, et respectez un non — dans le matchmaking, dans la conversation, et lors d'une rencontre."
+      },
+      "honesty": {
+        "title": "Présentation honnête de soi",
+        "body": "Présentez-vous honnêtement. Pas de catfishing, pas de tromperie, pas de représentation erronée de qui vous êtes."
+      },
+      "privacy": {
+        "title": "Vie privée",
+        "body": "Ne partagez pas les données, photos ou conversations d'autres membres sans leur consentement. Leur vie privée est protégée par conception — ne la défaites pas."
+      },
+      "adultsOnly": {
+        "title": "18 ans et plus",
+        "body": "Bowerbird est un service pour adultes, avec une attestation 18+ auto-déclarée à chaque point d'entrée."
+      },
+      "noCommercial": {
+        "title": "Pas d'usage commercial",
+        "body": "Pas de publicités, pas de spam, pas d'arnaques, pas de sollicitation. C'est une communauté, pas un entonnoir."
+      }
+    },
+    "enforcementTitle": "Comment nous faisons respecter",
+    "enforcementBody": "Une modération humaine (financée par la communauté, jamais par des publicités ou des ventes de données), des rapports de transparence publiés, et une procédure interne de réclamation et de recours. Signaler et bloquer sont disponibles partout où un membre apparaît, et chaque décision touchant un membre s'accompagne d'un énoncé motivé écrit.",
+    "moreSafety": "Ressources sécurité & assistance",
+    "moreTransparency": "Voir la page transparence"
   }
 }

@@ -1,0 +1,42 @@
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
+
+import type { Locale } from "@bowerbird/contracts";
+
+import { LanguageSwitcher } from "~/components/LanguageSwitcher";
+
+/**
+ * Footer shared by the public pages (landing, Funding & Promises, safety,
+ * community guidelines). Every link is a page a signed-out visitor can read —
+ * the product's promises and safety machinery are public by design (spec §8:
+ * the Funding & Promises page is "live from day one"). The transparency page
+ * keeps its own footer (it predates this component and carries a back-home
+ * link); this one is the canonical public navigation.
+ */
+export function PublicFooter({ locale }: { locale: Locale }) {
+  const { t } = useTranslation();
+
+  const linkClass = "text-sm text-emerald-900 underline underline-offset-4 hover:text-emerald-700";
+
+  return (
+    <footer className="flex flex-col gap-4 border-t border-stone-200 pt-6 pb-2">
+      <nav aria-label={t("footer.nav")} className="flex flex-wrap gap-x-5 gap-y-2">
+        <Link to={`/${locale}/funding`} className={linkClass}>
+          {t("footer.funding")}
+        </Link>
+        <Link to={`/${locale}/safety`} className={linkClass}>
+          {t("footer.safety")}
+        </Link>
+        <Link to={`/${locale}/guidelines`} className={linkClass}>
+          {t("footer.guidelines")}
+        </Link>
+        <Link to={`/${locale}/transparency`} className={linkClass}>
+          {t("footer.transparency")}
+        </Link>
+      </nav>
+      <LanguageSwitcher />
+    </footer>
+  );
+}
+
+export default PublicFooter;

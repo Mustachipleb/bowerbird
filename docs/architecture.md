@@ -509,6 +509,33 @@ Launch readiness (TODO P4). Decisions recorded as they land.
      `rollupFormat: "iife"` for classic registration). The browser suite
      asserts the shell is precached.
 
+3. **Funding & Promises / safety / community-guidelines pages (TODO
+   P4-3)** — three public routes (`/funding`, `/safety`,
+   `/guidelines`, under the `:lang` layout, no session), linked from a
+   shared `PublicFooter` (landing + the new pages; the pre-existing
+   transparency page keeps its own footer):
+   - **Funding & Promises** (spec §8/§8.1/§8.2): structure (vzw/ASBL,
+     member-vote conversion clause), current funding (founding team +
+     donations), the §7 anti-patterns as explicit promises, the monthly
+     financials commitment, the §8.1 dues process + guarantees, and the
+     donation policy. **No payment integration** (resolved decision: the
+     page + policy are live, the rails + consumer-law review are [HUMAN]
+     later). The monthly figures are an honest **"to be published"
+     placeholder** — no fabricated costs/runway, no legal-compliance claims.
+   - **Safety & Support** (spec §4.6/§6): the structural safety model as
+     built, safe-meeting guidance, help channels. The only external number
+     cited is **112** (real pan-European emergency line) — no invented
+     helplines/URLs; the external-resources list is an honest "being built
+     out" note.
+   - **Community Guidelines** (spec §6): the principles the machinery
+     already enforces, plus a **honest co-creation status** (founding-team
+     draft, to be co-created per language community once the
+     member-governed structure exists — no fabricated member involvement).
+   - All strings live in nl/fr/en (`footer`/`funding`/`safetyResources`/
+     `guidelines` sections; i18n parity 541×3); component tests
+     (`test/public-pages.test.tsx`) assert nl/fr/en rendering, no raw
+     keys, the honest placeholders, and axe-clean markup.
+
 ---
 
 ## 1. Decisions at a glance

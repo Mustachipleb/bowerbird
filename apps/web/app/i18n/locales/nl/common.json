@@ -546,5 +546,124 @@
     "updateAvailable": "Er is een nieuwe versie van Bowerbird beschikbaar.",
     "reload": "Nu vernieuwen",
     "dismiss": "Later"
+  },
+  "footer": {
+    "nav": "Openbare pagina's",
+    "funding": "Financiering & beloften",
+    "safety": "Safety & support",
+    "guidelines": "Gedragsregels",
+    "transparency": "Transparantie"
+  },
+  "funding": {
+    "title": "Financiering & beloften",
+    "intro": "Hoe Bowerbird gefinancierd wordt, en de beloften die we doen — schriftelijk, vanaf dag één.",
+    "structureTitle": "Hoe we georganiseerd zijn",
+    "structureBody": "Bowerbird wordt een non-profitvereniging (vzw/ASBL) die door haar leden wordt bestuurd, met een clausel in de statuten dat conversie naar een leden-eigen cooperative (cv/coop) op ledenstem toestaat. Juridisch papierwerk is Fase 0-administratie, geen productische scope.",
+    "currentTitle": "Hoe we gefinancierd worden",
+    "currentBody": "Vandaag: het oprichtende team en donaties. Dat is alles. Alles hieronder is een belofte, geen wens — en het product is zo gebouwd dat er geen andere inkomsten kunnen binnensluipen.",
+    "not": {
+      "noAds": "Geen advertenties.",
+      "noDataSales": "Geen dataverkoop — ooit.",
+      "noPayToWin": "Geen pay-to-win of pay-to-boost.",
+      "noPremiumTier": "Geen premium-laag die matching beïnvloedt.",
+      "noPurchasableInvites": "Geen koopbare uitnodigingen."
+    },
+    "financialsTitle": "Maandelijkse financiën",
+    "financialsBody": "We beloven onze financiën maandelijks te publiceren: kosten, donaties en runway. De cijfers hieronder zijn de huidige stand van die publicatie.",
+    "financials": {
+      "costs": "Maandelijkse kosten",
+      "donations": "Donaties",
+      "runway": "Runway",
+      "pending": "Nog te publiceren",
+      "note": "Het oprichtende team publiceert de eerste cijfers (kosten, donaties, runway) vóórdat de eerste leden toetreden; deze sectie wordt daarna maandelijks bijgewerkt. We publiceren geen cijfers waar we niet achter kunnen staan."
+    },
+    "duesTitle": "Als er ooit ledenbijdragen komen",
+    "duesIntro": "Ledenbijdragen worden uitgesteld tot er een ledenbasis bestaat. Het proces voor een eventuele latere ledenbijdragen-beslissing wordt vooraf vastgelegd, zodat het eerlijk en transparant blijft:",
+    "duesSteps": {
+      "publicFinancials": "Openbare financiën, maandelijks gepubliceerd: kosten, donaties, runway.",
+      "proposalWithReview": "Een voorstel voor ledenbijdragen kan alleen worden gedaan met gepubliceerde onderbouwing en de financiën die het motiveren, en moet een juridische toets onder Belgisch/Europees consumentenrecht omvatten.",
+      "consultation": "Een open consultatieperiode voor alle leden (bijv. 30 dagen).",
+      "memberVote": "Een ledenstemming met een vooraf bepaalde supermeerderheid (bijv. twee derde).",
+      "noticePeriod": "Een opzegtermijn (bijv. 90 dagen) voordat een wijziging ingaat."
+    },
+    "guaranteesTitle": "Onze garanties",
+    "guarantees": {
+      "noGating": "Ledenbijdragen ontgrendelen, versnellen of beïnvloeden op geen enkele manier matching. Elke functie is gratis en gelijk, ongeacht betalingsstatus.",
+      "noDuesBeforeVote": "Geen ledenbijdragen vóór de eerste geslaagde stemming. Een mislukte stemming betekent geen ledenbijdragen zonder een nieuw voorstel en een nieuwe stemming.",
+      "donationsOptional": "Donaties zijn altijd optioneel en blokkeren nooit functies of matching."
+    },
+    "donationsTitle": "Donaties",
+    "donationsBody": "Donaties zijn altijd optioneel en blokkeren nooit functies of matching. Deze build heeft geen betaalintegratie verbonden: de Financiering-&-beloften-pagina en het donatiebeleid zijn live, terwijl de betaalrails zelf (en hun consumentenrechtelijke toets) een bewuste latere stap zijn.",
+    "moreTitle": "Gerelateerd",
+    "moreTransparency": "Bekijk de transparantiepágina",
+    "moreGuidelines": "Lees de gedragsregels"
+  },
+  "safetyResources": {
+    "title": "Safety & support",
+    "intro": "Hoe Bowerbird gebouwd is om veilig te zijn — en wat je doet als dat niet zo is.",
+    "builtInTitle": "Safety is structureel",
+    "builtInBody": "Safety zit hier in het product ingebouwd, niet verstopt in een instellingenpagina:",
+    "builtIn": {
+      "bilateralOptIn": "Bilaterale opt-in verwijdert de ongevraagde-berichtendynamiek die veel mensen een onveilig gevoel geeft.",
+      "reportBlockEverywhere": "Melden en blokkeren zijn beschikbaar overal waar een lid verschijnt — voorstellingskaarten en gesprekken.",
+      "blockIsBilateral": "Blokkeren is bilateraal en stil: de ander wordt nooit verteld wie ze geblokkeerd heeft.",
+      "reportIsPrivate": "Melden is notice-and-action: je identiteit wordt nooit onthuld aan het lid dat je meldt.",
+      "humanModeration": "Menselijke moderatie, met gepubliceerde transparantierapporten en een intern beroepsproces."
+    },
+    "meetTitle": "Veilig ontmoeten",
+    "meet": {
+      "publicPlace": "Ontmoet eerst op een openbare plek, en vertel een vriend waar je bent.",
+      "keepContactPrivate": "Houd contactgegevens privé totdat jullie beiden kiezen om ze te delen.",
+      "trustInstincts": "Vertrouw je intuïtie. Als iets niet klopt, kun je het op elk moment beëindigen — een gesprek op respectvolle manier afsluiten is één tik."
+    },
+    "helpTitle": "Als je hulp nodig hebt",
+    "helpBody": "Neem in een noodgeval contact op met je lokale diensten voor noodgevallen (112 in België en de Europese Unie).",
+    "helpBowerbird": "Voor alles wat met Bowerbird te maken heeft — intimidatie, een zorgwekkend lid, of een probleem met de dienst — gebruik melden of blokkeren in de app, of het klachtenformulier, dat ons enkele contactpunt is. We nemen het serieus.",
+    "resourcesTitle": "Externe bronnen",
+    "resourcesBody": "We zijn een lijst externe ondersteuningsbronnen aan het opbouwen, per taalcommunity. Voor nu zijn de tools hierboven in de app de primaire kanalen, en je lokale diensten voor noodgevallen komen eerst in een noodgeval.",
+    "moreTitle": "Gerelateerd",
+    "moreGuidelines": "Lees de gedragsregels",
+    "moreTransparency": "Bekijk de transparantiepágina"
+  },
+  "guidelines": {
+    "title": "Gedragsregels",
+    "intro": "Het gedrag dat we verwachten — en waarom deze community anders werkt.",
+    "coCreationTitle": "Co-creatiestatus (eerlijk)",
+    "coCreationBody": "Deze gedragsregels zijn het eerste concept van het oprichtende team. Onze belofte is ze met leden te co-creëren — per taalcommunity, niet via vertaling — zodra de ledenbestuurde structuur (de algemene vergadering van de vzw/ASBL) er is. Beschouw dit tot dan als een levend concept dat we met jouw feedback verfijnen; we zijn nog niet door leden co-creërd, en we veinzen dat niet.",
+    "principlesTitle": "Waar we voor staan",
+    "principles": {
+      "respect": {
+        "title": "Respect voor elk geslacht",
+        "body": "Bowerbird bestaat om een respectvolle plek voor elk geslacht te zijn, met gelijke kansen. Intimidatie, haatuitingen en vernederend gedrag kosten je uitsluiting."
+      },
+      "bilateral": {
+        "title": "Bilaterale opt-in",
+        "body": "Niemand kan je berichten sturen tenzij jullie beiden ja zeiden. Ongevraagd contact bestaat hier niet — dat is het ontwerp, geen beleid."
+      },
+      "consent": {
+        "title": "Toestemming staat centraal",
+        "body": "Vraag, luister, en respecteer een nee — in matching, in gesprek, en bij een ontmoeting."
+      },
+      "honesty": {
+        "title": "Eerlijke zelfpresentatie",
+        "body": "Presenteer jezelf eerlijk. Geen catfishing, geen misleiding, geen verkeerde voorstelling van wie je bent."
+      },
+      "privacy": {
+        "title": "Privacy",
+        "body": "Deel de gegevens, foto's of gesprekken van andere leden niet zonder hun toestemming. Hun privacy is per ontwerp beschermd — haal er niets van af."
+      },
+      "adultsOnly": {
+        "title": "Vanaf 18",
+        "body": "Bowerbird is een dienst voor volwassenen, met een zelf afgelegde 18+-verklaring bij elk instapmoment."
+      },
+      "noCommercial": {
+        "title": "Geen commercieel gebruik",
+        "body": "Geen advertenties, geen spam, geen oplichting. Dit is een community, geen trechter."
+      }
+    },
+    "enforcementTitle": "Hoe we handhaven",
+    "enforcementBody": "Menselijke moderatie (gefinancierd door de community, nooit door advertenties of dataverkoop), gepubliceerde transparantierapporten, en een intern klachten- en beroepsproces. Melden en blokkeren zijn beschikbaar overal waar een lid verschijnt, en elke beslissing die een lid raakt komt met een geschreven motivatie.",
+    "moreSafety": "Safety- & supportbronnen",
+    "moreTransparency": "Bekijk de transparantiepágina"
   }
 }

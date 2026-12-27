@@ -546,5 +546,124 @@
     "updateAvailable": "A new version of Bowerbird is available.",
     "reload": "Reload now",
     "dismiss": "Later"
+  },
+  "footer": {
+    "nav": "Public pages",
+    "funding": "Funding & Promises",
+    "safety": "Safety & Support",
+    "guidelines": "Community Guidelines",
+    "transparency": "Transparency"
+  },
+  "funding": {
+    "title": "Funding & Promises",
+    "intro": "How Bowerbird is funded, and the promises we make — in writing, from day one.",
+    "structureTitle": "How we're structured",
+    "structureBody": "Bowerbird will be a non-profit association (vzw/ASBL) governed by its members, with a statutes clause allowing conversion to a member-owned cooperative (cv/coop) by member vote. Legal paperwork is Phase 0 admin, not product scope.",
+    "currentTitle": "How we're funded",
+    "currentBody": "Today: the founding team and donations. That's it. Everything below is a promise, not an aspiration — and the product is built so no other income can creep in.",
+    "not": {
+      "noAds": "No ads.",
+      "noDataSales": "No data sales — ever.",
+      "noPayToWin": "No pay-to-win or pay-to-boost.",
+      "noPremiumTier": "No premium tier that affects matching.",
+      "noPurchasableInvites": "No purchasable invites."
+    },
+    "financialsTitle": "Monthly financials",
+    "financialsBody": "We commit to publishing our financials monthly: costs, donations and runway. The figures below are the current state of that publication.",
+    "financials": {
+      "costs": "Monthly costs",
+      "donations": "Donations",
+      "runway": "Runway",
+      "pending": "To be published",
+      "note": "The founding team publishes the first figures (costs, donations, runway) before the first members join; this section is updated monthly afterwards. We do not publish numbers we cannot stand behind."
+    },
+    "duesTitle": "If dues are ever introduced",
+    "duesIntro": "Membership dues are deferred until a user base exists. The process for any future dues decision is committed in advance, so it stays fair and transparent:",
+    "duesSteps": {
+      "publicFinancials": "Public financials, published monthly: costs, donations, runway.",
+      "proposalWithReview": "A dues proposal can only be made with published rationale and the financials that motivate it, and must include a legal review under Belgian/EU consumer law.",
+      "consultation": "An open consultation period for all members (e.g. 30 days).",
+      "memberVote": "A member vote with a defined supermajority (e.g. two-thirds).",
+      "noticePeriod": "A notice period (e.g. 90 days) before any change takes effect."
+    },
+    "guaranteesTitle": "Our guarantees",
+    "guarantees": {
+      "noGating": "Dues never unlock, speed up, or influence matching in any way. Every feature is free and equal, regardless of payment status.",
+      "noDuesBeforeVote": "No dues before the first successful vote. A failed vote means no dues without a new proposal and a new vote.",
+      "donationsOptional": "Donations are always optional and never gate features or matching."
+    },
+    "donationsTitle": "Donations",
+    "donationsBody": "Donations are always optional and never gate features or matching. This build has no payment integration wired up: the Funding & Promises page and donation policy are live, while the payment rails themselves (and their consumer-law review) are a deliberate later step.",
+    "moreTitle": "Related",
+    "moreTransparency": "See the transparency page",
+    "moreGuidelines": "Read the community guidelines"
+  },
+  "safetyResources": {
+    "title": "Safety & Support",
+    "intro": "How Bowerbird is built to be safe — and what to do if something isn't.",
+    "builtInTitle": "Safety is structural",
+    "builtInBody": "Safety here is built into the product, not hidden in a settings page:",
+    "builtIn": {
+      "bilateralOptIn": "Bilateral opt-in removes the unsolicited-message dynamic that makes many people feel unsafe.",
+      "reportBlockEverywhere": "Report and block are available everywhere a member appears — introduction cards and conversations.",
+      "blockIsBilateral": "Blocking is bilateral and quiet: the other person is never told who blocked them.",
+      "reportIsPrivate": "Reporting is notice-and-action: your identity is never revealed to the member you report.",
+      "humanModeration": "Human moderation, with published transparency reports and an internal appeals process."
+    },
+    "meetTitle": "Meeting safely",
+    "meet": {
+      "publicPlace": "Meet in a public place first, and tell a friend where you'll be.",
+      "keepContactPrivate": "Keep contact details private until you both choose to share them.",
+      "trustInstincts": "Trust your instincts. If something feels off, you can end it at any time — closing a conversation gracefully is one tap."
+    },
+    "helpTitle": "If you need help",
+    "helpBody": "In an emergency, contact your local emergency services (112 across Belgium and the European Union).",
+    "helpBowerbird": "For anything Bowerbird-related — harassment, a concerning member, or a problem with the service — use report or block in the app, or the complaint form, which is our single point of contact. We take it seriously.",
+    "resourcesTitle": "External resources",
+    "resourcesBody": "We are building out a list of external support resources, per language community. For now, the in-app tools above are the primary channels, and your local emergency services come first in an emergency.",
+    "moreTitle": "Related",
+    "moreGuidelines": "Read the community guidelines",
+    "moreTransparency": "See the transparency page"
+  },
+  "guidelines": {
+    "title": "Community Guidelines",
+    "intro": "The behaviour we expect — and why this community works differently.",
+    "coCreationTitle": "Co-creation status (honest)",
+    "coCreationBody": "These guidelines are the founding team's initial draft. Our commitment is to co-create them with members — per language community, not by translation — once the member-governed structure (the general assembly of the vzw/ASBL) is in place. Until then, consider this a living draft we refine with your feedback; we have not yet been co-created by members, and we won't pretend otherwise.",
+    "principlesTitle": "What we stand for",
+    "principles": {
+      "respect": {
+        "title": "Respect for all genders",
+        "body": "Bowerbird exists to be a respectful place for every gender, with equal chances. Harassment, hate speech and demeaning behaviour get you removed."
+      },
+      "bilateral": {
+        "title": "Bilateral opt-in",
+        "body": "Nobody can message you unless you both said yes. Unsolicited contact does not exist here — that is the design, not a policy."
+      },
+      "consent": {
+        "title": "Consent is central",
+        "body": "Ask, listen, and respect a no — in matching, in conversation, and in meeting up."
+      },
+      "honesty": {
+        "title": "Honest self-presentation",
+        "body": "Present yourself honestly. No catfishing, no deception, no misrepresenting who you are."
+      },
+      "privacy": {
+        "title": "Privacy",
+        "body": "Don't share other members' data, photos or conversations without their consent. Their privacy is protected by design — don't undo it."
+      },
+      "adultsOnly": {
+        "title": "18+ only",
+        "body": "Bowerbird is an adult service, with a self-declared 18+ attestation at every entry point."
+      },
+      "noCommercial": {
+        "title": "No commercial use",
+        "body": "No ads, no spam, no scams, no solicitation. This is a community, not a funnel."
+      }
+    },
+    "enforcementTitle": "How we enforce",
+    "enforcementBody": "Human moderation (funded by the community, never by ads or data sales), published transparency reports, and an internal complaint-and-appeals process. Report and block are available everywhere a member appears, and every member-affecting decision comes with a written statement of reason.",
+    "moreSafety": "Safety & support resources",
+    "moreTransparency": "See the transparency page"
   }
 }
