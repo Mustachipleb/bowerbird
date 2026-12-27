@@ -103,6 +103,79 @@ export function LandingPage({ locale }: { locale: Locale }) {
         </section>
       ) : null}
 
+      {/* Common landing-page structure (review feedback 2026-12-27): how it
+          works, the promises, and a small FAQ — all inside the spec's
+          anti-pattern rules: no metrics, no urgency, no social-proof
+          counters, no invented claims. */}
+      <section aria-labelledby="how-title" className="flex flex-col gap-8 border-t border-rule pt-10">
+        <h2 id="how-title" className="font-serif text-h2 text-ink">
+          {t("landing.howTitle")}
+        </h2>
+        <ol className="grid gap-8 md:grid-cols-3">
+          {(["step1", "step2", "step3"] as const).map((step, index) => (
+            <li key={step} className="flex flex-col gap-2">
+              <p aria-hidden="true" className="font-serif text-eyebrow text-clay">
+                {String(index + 1).padStart(2, "0")}
+              </p>
+              <h3 className="font-serif text-h3 text-ink">{t(`landing.${step}Title`)}</h3>
+              <p className="text-body text-pretty text-ink-muted">{t(`landing.${step}Body`)}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section aria-labelledby="not-title" className="flex flex-col gap-6 border-t border-rule pt-10">
+        <h2 id="not-title" className="font-serif text-h2 text-ink">
+          {t("landing.notTitle")}
+        </h2>
+        <ul className="grid gap-3 md:grid-cols-2">
+          {(["notSwiping", "notScores", "notUrgency", "notAds"] as const).map((key) => (
+            <li key={key} className="flex items-start gap-3 text-body text-ink">
+              {/* Olive checkmark — the promises list uses checkmarks, never
+                  the × of an anti-pattern report (design.md §5). */}
+              <svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="mt-1.5 size-4 shrink-0 text-olive"
+              >
+                <path d="m3.5 8.5 3 3 6-7" />
+              </svg>
+              <span>{t(`landing.${key}`)}</span>
+            </li>
+          ))}
+        </ul>
+        <p>
+          <Link
+            to={`/${locale}/funding`}
+            className="text-body font-medium text-clay underline underline-offset-4 hover:text-clay-hover"
+          >
+            {t("landing.notMore")}
+          </Link>
+        </p>
+      </section>
+
+      <section aria-labelledby="faq-title" className="flex flex-col gap-4 border-t border-rule pt-10">
+        <h2 id="faq-title" className="font-serif text-h2 text-ink">
+          {t("landing.faqTitle")}
+        </h2>
+        <div className="max-w-prose">
+          {(["free", "invite", "intro", "data", "lang"] as const).map((key) => (
+            <details key={key} className="border-b border-rule py-3">
+              <summary className="cursor-pointer font-serif text-h3 text-ink">
+                {t(`landing.faq.${key}Q`)}
+              </summary>
+              <p className="pt-2 text-body text-pretty text-ink-muted">{t(`landing.faq.${key}A`)}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
       <PublicFooter locale={locale} />
     </main>
   );

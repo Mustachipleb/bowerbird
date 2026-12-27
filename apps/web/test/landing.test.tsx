@@ -63,6 +63,35 @@ describe("LandingPage (redesign)", () => {
     expect(screen.getByText(/Geen wachtrijnummer, geen aftelklok/)).toBeDefined();
   });
 
+  it("has the common landing sections: how it works, promises, FAQ", async () => {
+    stubFetch(401, {});
+    await i18n.changeLanguage("nl");
+    renderLanding();
+    await screen.findByText("Ik heb een uitnodiging");
+
+    // How it works: three editorial steps.
+    expect(screen.getByRole("heading", { name: "Hoe Bowerbird werkt" })).toBeDefined();
+    expect(screen.getByRole("heading", { name: "Je komt binnen via vertrouwen" })).toBeDefined();
+    expect(screen.getByRole("heading", { name: "Je bouwt je bower" })).toBeDefined();
+    expect(screen.getByRole("heading", { name: "Je ontmoet een paar mensen per dag" })).toBeDefined();
+
+    // Promises: the anti-pattern list as olive checkmarks (design.md §5),
+    // linking to the full Funding & Promises page.
+    expect(screen.getByRole("heading", { name: "Wat Bowerbird niet is" })).toBeDefined();
+    expect(screen.getByText("Geen swipe-economie — geen decks, geen oneindige feed.")).toBeDefined();
+    expect(screen.getByText("Geen reclame en geen pay-to-win — gefinancierd door leden en donaties.")).toBeDefined();
+    expect(screen.getByRole("link", { name: "Lees de volledige beloften" }).getAttribute("href")).toBe(
+      "/nl/funding",
+    );
+
+    // FAQ: five disclosed questions, no invented claims in the copy.
+    expect(screen.getByRole("heading", { name: "Veelgestelde vragen" })).toBeDefined();
+    const questions = screen.getAllByRole("group");
+    expect(questions).toHaveLength(5);
+    expect(screen.getByText("Is Bowerbird gratis?")).toBeDefined();
+    expect(screen.getByText("Waar komen mijn gegevens terecht?")).toBeDefined();
+  });
+
   it("keeps every decorative SVG hidden from AT", async () => {
     stubFetch(401, {});
     await i18n.changeLanguage("nl");
