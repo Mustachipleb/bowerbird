@@ -137,6 +137,33 @@ export class WebDriverSession {
     });
     return json.value;
   }
+
+  /**
+   * A viewport screenshot of the current page as raw PNG bytes. The W3C
+   * spec says `POST /session/:id/screenshot`, but geckodriver 0.36.0
+   * answers 405 to POST and 200 to GET (verified empirically) — so try
+   * POST first and fall back to GET. Used by the screenshot tour
+   * (src/screenshot-tour.mjs); the suite itself does not need it.
+   */
+  async screenshot() {
+    let json;
+    try {
+      json = await this.#req("POST", `/session/${this.sessionId}/screenshot`, {});
+    } catch (err) {
+      if (!String(err.message).includes("405")) throw err;
+      json = await this.#req("GET", `/session/${this.sessionId}/screenshot`);
+    }
+    const value = json.value ?? json;
+    if (typeof value !== "string" || value.length === 0) {
+      throw new Error(`screenshot returned no image data: ${JSON.stringify(json).slice(0, 160)}`);
+    }
+    return Buffer.from(value, "base64");
+  }
+
+  /** Best-effort viewport sizing for deterministic screenshots. */
+  async setWindowSize(width, height) {
+    await this.#req("POST", `/session/${this.sessionId}/window/rect`, { width, height });
+  }
 }
 
 /**
