@@ -2,6 +2,17 @@
   "language": {
     "label": "Choisis ta langue"
   },
+  "a11y": {
+    "skipToContent": "Aller au contenu"
+  },
+  "nav": {
+    "main": "Navigation principale",
+    "menu": "Menu",
+    "today": "Aujourd'hui"
+  },
+  "publicPage": {
+    "onThisPage": "Sur cette page"
+  },
   "notFound": {
     "title": "Page introuvable",
     "body": "Cette page n'existe (pas encore).",
@@ -14,9 +25,38 @@
     "goToAccount": "Va à ton compte",
     "doors": "Que veux-tu faire ?",
     "haveInvite": "J'ai une invitation",
+    "haveInviteHint": "Saisis ton code et prépare ton bower.",
     "areMember": "Je suis déjà membre",
+    "areMemberHint": "Connecte-toi avec ton e-mail — nous t'envoyons un lien de connexion.",
     "interestTitle": "Pas encore d'invitation ?",
-    "interestBody": "Fais savoir que ça t'intéresse. Nous sélectionnons par cohorte selon des critères publiés, en priorisant les groupes sous-représentés pour l'équilibre. Il n'y a pas de position dans une file d'attente ni de numéro à suivre — juste de la patience."
+    "interestBody": "Fais savoir que ça t'intéresse. Nous sélectionnons par cohorte selon des critères publiés, en priorisant les groupes sous-représentés pour l'équilibre. Il n'y a pas de position dans une file d'attente ni de numéro à suivre — juste de la patience.",
+    "interestNotice": "Pas de numéro dans la file, pas de compte à rebours : ton intérêt attend simplement la prochaine cohorte.",
+    "howTitle": "Comment ça marche",
+    "step1Title": "Tu arrives par la confiance",
+    "step1Body": "Bowerbird fonctionne sur invitation : chaque membre est invité·e par quelqu'un·e de son entourage, ou arrive via la liste d'intérêt constituée avec soin.",
+    "step2Title": "Tu prépares ton bower",
+    "step2Body": "Quelques déclarations honnêtes — qui tu cherches, ton histoire, tes valeurs et ton rythme. Pas de quiz, pas de score, pas de taux de complétion.",
+    "step3Title": "Tu rencontres quelques personnes par jour",
+    "step3Body": "Un petit ensemble quotidien de présentations, chacune avec une raison concrète pour laquelle tu la vois. Au plus un oui par jour ; si c'est réciproque, vous discutez.",
+    "notTitle": "Ce que Bowerbird n'est pas",
+    "notSwiping": "Pas d'économie du swipe — pas de paquets de profils, pas de fil infini.",
+    "notScores": "Pas de scores, ni de classements — le matching s'appuie sur tes déclarations, jamais sur des traits inférés.",
+    "notUrgency": "Pas d'urgence — pas de séries, pas de comptes à rebours, pas de « X a aimé ».",
+    "notAds": "Pas de publicité ni de pay-to-win — financé par les membres et les dons.",
+    "notMore": "Lire toutes les promesses",
+    "faqTitle": "Questions fréquentes",
+    "faq": {
+      "freeQ": "Bowerbird est-il gratuit ?",
+      "freeA": "Bowerbird est une association sans but lucratif (vzw/ASBL) financée par ses membres et par des dons. Pas de publicité, pas d'invitations payantes, rien à acheter — et toute future décision sur des cotisations est engagée à l'avance, par écrit.",
+      "inviteQ": "Qu'est-ce qu'une invitation ?",
+      "inviteA": "Un code à usage unique d'un membre existant. Pas d'invitation ? Le formulaire d'intérêt sur cette page est la voie plus calme : nous sélectionnons par cohorte selon des critères publiés, sans position dans une file d'attente.",
+      "introQ": "Comment fonctionnent les présentations ?",
+      "introA": "Tu vois un petit ensemble quotidien de personnes — au plus cinq — chacune avec des raisons concrètes pour laquelle tu la vois. Tu peux dire oui au plus une fois par jour ; un match n'existe que si les deux disent oui, et l'absence de match reste silencieuse des deux côtés.",
+      "dataQ": "Où sont mes données ?",
+      "dataA": "Uniquement dans l'UE. Pas d'analytics ni de trackers tiers, pas de géolocalisation précise, les photos sont débarrassées de leurs métadonnées EXIF/GPS, et tu peux exporter ou supprimer tes données depuis ton compte à tout moment.",
+      "langQ": "Quelles langues sont prises en charge ?",
+      "langA": "Néerlandais, français et anglais — chaque page, chaque e-mail, dès le premier jour."
+    }
   },
   "join": {
     "title": "Connexion des membres",
@@ -56,6 +96,7 @@
     "loading": "Chargement…",
     "sessionError": "Impossible de vérifier l'état de la session.",
     "sessionRetry": "Réessayer",
+    "dataCta": "Vers tes données",
     "roleMember": "Membre",
     "roleAdmin": "Administrateur",
     "signOut": "Se déconnecter",
@@ -141,6 +182,7 @@
     "saved": "Enregistré",
     "saveError": "L'enregistrement a échoué. Réessayez.",
     "backToAccount": "Retour à votre compte",
+    "sectionIndex": "Sections",
     "accountCta": "Votre profil, vos photos et vos déclarations — construit par sections, sur des semaines.",
     "openBower": "Ouvrir votre bower",
     "identity": {
@@ -296,6 +338,7 @@
   "introductions": {
     "title": "Les présentations du jour",
     "intro": "Jusqu'à cinq personnes par jour qui correspondent à vos déclarations — avec la raison concrète pour laquelle vous les voyez. Un seul « oui » par jour ; rien à compléter et aucun score à suivre.",
+    "whyTitle": "Pourquoi tu les vois",
     "loading": "Chargement…",
     "empty": "Aucune nouvelle présentation aujourd'hui. Votre bower continue de fonctionner — revenez demain.",
     "backToAccount": "Retour à votre compte",

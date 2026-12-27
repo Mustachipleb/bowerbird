@@ -134,6 +134,7 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
 
   return (
     <SectionCard
+      id="bower-dealbreakers"
       title={t("bower.dealbreakers.title")}
       intro={t("bower.dealbreakers.intro")}
       mutation={mutation}
@@ -163,7 +164,7 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
       </Field>
 
       <fieldset className="flex flex-col gap-4">
-        <legend className="text-sm font-medium text-stone-700">
+        <legend className="text-small font-medium text-ink">
           {t("bower.dealbreakers.smoking")}
         </legend>
         <Field
@@ -194,7 +195,7 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
 
         {state.smokingHabit === "occasional" ? (
           <div className="flex flex-col gap-1.5">
-            <p className="text-sm text-stone-700">{t("bower.dealbreakers.willingToQuit")}</p>
+            <p className="text-small text-ink">{t("bower.dealbreakers.willingToQuit")}</p>
             <CheckboxField
               id="bower-smoking-quit"
               label={t("bower.dealbreakers.willingToQuitYes")}
@@ -231,7 +232,7 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
       </fieldset>
 
       <fieldset className="flex flex-col gap-4">
-        <legend className="text-sm font-medium text-stone-700">{t("bower.dealbreakers.faith")}</legend>
+        <legend className="text-small font-medium text-ink">{t("bower.dealbreakers.faith")}</legend>
         <Field
           label={t("bower.dealbreakers.faithPractice")}
           htmlFor="bower-faith-practice"
@@ -282,7 +283,7 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
       </fieldset>
 
       <fieldset className="flex flex-col gap-4">
-        <legend className="text-sm font-medium text-stone-700">
+        <legend className="text-small font-medium text-ink">
           {t("bower.dealbreakers.politics")}
         </legend>
         <Field

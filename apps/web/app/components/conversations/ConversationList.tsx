@@ -2,11 +2,14 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 
-import type { ConversationStatusFilter } from "@bowerbird/contracts";
+import type { ConversationStatusFilter, Locale } from "@bowerbird/contracts";
 
 import { api } from "~/lib/api";
 
 import { ConversationListItem } from "~/components/conversations/ConversationListItem";
+import { MemberShell } from "~/components/shell/MemberShell";
+import { EmptyState } from "~/components/ui/EmptyState";
+import { PageHeader } from "~/components/ui/PageHeader";
 
 /**
  * The conversation list (M4): a quiet list of the member's conversations —
@@ -21,7 +24,7 @@ export function ConversationList({
   locale,
   view,
 }: {
-  locale: string;
+  locale: Locale;
   view: "active" | "archived";
 }) {
   const { t } = useTranslation();
@@ -35,35 +38,33 @@ export function ConversationList({
   const conversations = query.data?.conversations ?? [];
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-2xl flex-col gap-6 p-6">
-      <header className="flex flex-col gap-2 pt-8">
-        <p className="text-sm font-medium tracking-wide text-emerald-800 uppercase">Bowerbird</p>
-        <h1 className="text-3xl font-semibold text-balance">
-          {view === "archived" ? t("conversations.archived.title") : t("conversations.title")}
-        </h1>
-        <p className="text-stone-600">
-          {view === "archived" ? t("conversations.archived.intro") : t("conversations.intro")}
-        </p>
-        {view === "archived" && (
-          <Link
-            to={`/${locale}/conversations`}
-            className="text-sm font-medium text-emerald-900 underline underline-offset-4"
-          >
-            {t("conversations.archived.backToList")}
-          </Link>
-        )}
-      </header>
+    <MemberShell locale={locale}>
+    <main id="main" className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-6">
+      <PageHeader
+        title={view === "archived" ? t("conversations.archived.title") : t("conversations.title")}
+        lede={view === "archived" ? t("conversations.archived.intro") : t("conversations.intro")}
+        className="pt-4"
+      />
+
+      {view === "archived" && (
+        <Link
+          to={`/${locale}/conversations`}
+          className="w-fit text-small font-medium text-clay underline underline-offset-4 hover:text-clay-hover"
+        >
+          {t("conversations.archived.backToList")}
+        </Link>
+      )}
 
       {query.isLoading ? (
-        <p className="text-stone-500">{t("conversations.loading")}</p>
+        <p className="text-body text-ink-muted">{t("conversations.loading")}</p>
       ) : query.isError ? (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-small text-oxblood">
           {t("conversations.error")}
         </p>
       ) : conversations.length === 0 ? (
-        <p className="text-stone-600">
-          {view === "archived" ? t("conversations.emptyArchived") : t("conversations.empty")}
-        </p>
+        <EmptyState
+          title={view === "archived" ? t("conversations.emptyArchived") : t("conversations.empty")}
+        />
       ) : (
         <div className="flex flex-col gap-4">
           {conversations.map((conversation) => (
@@ -76,14 +77,15 @@ export function ConversationList({
         </div>
       )}
 
-      <footer className="border-t border-stone-200 pt-6">
+      <footer className="border-t border-rule pt-6">
         <Link
           to={`/${locale}/account`}
-          className="text-sm text-emerald-900 underline underline-offset-4"
+          className="text-small text-clay underline underline-offset-4 hover:text-clay-hover"
         >
           {t("conversations.backToAccount")}
         </Link>
       </footer>
     </main>
+    </MemberShell>
   );
 }

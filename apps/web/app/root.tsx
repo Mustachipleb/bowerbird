@@ -7,12 +7,14 @@ import {
   Scripts,
   ScrollRestoration,
 } from "react-router";
+import { useTranslation } from "react-i18next";
 
 import type { Route } from "./+types/root";
 import i18n from "~/i18n/config";
 import { DEFAULT_LOCALE, isSupportedLocale, type Locale } from "~/i18n/locales";
 import { SessionProvider } from "~/lib/session";
 import { UpdatePrompt } from "~/components/UpdatePrompt";
+import { SkipLink } from "~/components/ui/SkipLink";
 import "./app.css";
 
 export const links: Route.LinksFunction = () => [
@@ -25,17 +27,25 @@ export const links: Route.LinksFunction = () => [
 /**
  * HTML shell. `<html lang>` defaults to nl; the locale layout updates it
  * client-side per route (see app/routes/$lang.tsx).
+ *
+ * `color-scheme: light` is deliberate: dark mode is not shipped (design.md
+ * §2), and the declaration keeps form controls/scrollbars on the warm
+ * paper palette instead of the OS dark scheme (Dark Reader friendliness,
+ * design.md §6).
  */
 export function Layout({ children }: { children: React.ReactNode }) {
+  const { t } = useTranslation();
   return (
     <html lang="nl">
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="color-scheme" content="light" />
         <Meta />
         <Links />
       </head>
-      <body className="bg-stone-50 text-stone-900 antialiased">
+      <body className="bg-paper font-sans text-ink antialiased">
+        <SkipLink label={t("a11y.skipToContent")} />
         {children}
         <ScrollRestoration />
         <Scripts />
@@ -83,11 +93,11 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-prose flex-col justify-center gap-4 p-6">
-      <h1 className="text-3xl font-semibold">{message}</h1>
-      <p className="text-lg leading-relaxed">{details}</p>
+    <main id="main" className="mx-auto flex min-h-dvh max-w-prose flex-col justify-center gap-4 p-6">
+      <h1 className="font-serif text-h1 text-ink">{message}</h1>
+      <p className="text-body text-ink-muted">{details}</p>
       {notFound ? (
-        <Link to={`/${lng}`} className="text-emerald-800 underline underline-offset-4">
+        <Link to={`/${lng}`} className="w-fit text-clay underline underline-offset-4 hover:text-clay-hover">
           {t("notFound.home")}
         </Link>
       ) : null}

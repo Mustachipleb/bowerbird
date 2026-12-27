@@ -1,153 +1,231 @@
-# Bowerbird — Build Hand-off
+# Bowerbird — Design Implementation Hand-off
 
-**Date:** 2026-12-26
-**From:** product-spec/planning session
-**For:** the build agent starting work in this repo
+**Date:** 2026-12-27
+**From:** design/planning session
+**For:** the build agent implementing the visual redesign
 
-This document is the entry point for implementation. Read it, then read the two source-of-truth documents below in full.
+This document is the entry point for the redesign work. Read it, then read the
+design plan and the source-of-truth documents below in full.
 
 ---
 
 ## 1. Read these first
 
-1. [`bowerbird-spec.md`](./bowerbird-spec.md) — product spec **v0.5**. Source of truth for *what* we are building.
-2. [`docs/architecture.md`](./docs/architecture.md) — stack, repo layout, deployment, milestones. Source of truth for *how*.
-3. This file — current state, binding constraints, and the first task.
+1. [`docs/design.md`](./docs/design.md) — visual language, tokens, shells,
+   page plans, constraints and the six implementation phases. **Source of
+   truth for *how the interface should look and behave*.**
+2. [`bowerbird-spec.md`](./bowerbird-spec.md) — product spec **v0.5**. Source
+   of truth for *what* we are building and the hard principles.
+3. [`docs/architecture.md`](./docs/architecture.md) — stack, repo layout,
+   deployment, milestones. Source of truth for *how the system is built*.
+4. This file — current state, settled design decisions, binding constraints,
+   and the first task.
 
-**Rule of precedence:** if a task or idea conflicts with the product spec, the spec wins. Never violate a hard principle; ask the human before changing a decided item.
+**Rule of precedence:** if a design idea conflicts with the product spec, the
+spec wins. Never violate a hard principle; ask the human before changing a
+decided item.
 
 ---
 
 ## 2. What Bowerbird is
 
-An anti-gamification, anti-monetisation dating platform for Belgium: invite-only national beta, 18+, nl/fr/en, co-op/non-profit funded (vzw/ASBL) and donation-funded, PWA-first. Core pitch: courtship as care, not extraction. No swipe economy, no desirability ranking, no pay-to-win. The app is designed to be *finished with*.
+An anti-gamification, anti-monetisation dating platform for Belgium: invite-only
+national beta, 18+, nl/fr/en, co-op/non-profit funded (vzw/ASBL) and
+donation-funded, PWA-first. Core pitch: courtship as care, not extraction. No
+swipe economy, no desirability ranking, no pay-to-win. The app is designed to be
+*finished with*.
+
+The build is complete through **M6 — Launch readiness**: identity, bower,
+matching, conversations, trust & safety, PWA/web push and public pages all
+work and are tested. What remains open before launch is the operator/legal
+checklist in [`docs/launch-checklist.md`](./docs/launch-checklist.md) — all
+**[HUMAN]** items. The current work is a **visual and interaction redesign**:
+the product is functionally complete but visually barebones (single narrow
+column, placeholder controls, no navigation shell, no visual identity).
 
 ---
 
-## 3. Binding product constraints (apply to code, UI, data, copy)
+## 3. Binding product constraints (apply to the redesign too)
 
-From spec §2 and throughout — treat as testable requirements:
+From spec §2 and throughout — treat as testable requirements. The redesign must
+make these *visible*, never undermine them:
 
-- **Bilateral opt-in only.** Interest is only ever "yes". Non-matches are silent to both sides; no visible rejection.
-- **No public metrics.** No like counts, match counts, desirability scores, rankings, leaderboards, completion scores, or popularity boosts.
-- **No engineered urgency.** No streaks, FOMO notifications, countdown timers, scarcity, or "X liked you" bait. Notifications minimal, opt-in, user-controlled.
-- **Declared-only matching** (§4.2). Only explicitly stated preferences are used. No behavioural profiling, no inferred traits, no learning from yes/no outcomes, no "likes boost".
-- **Fair exposure** (§4.2). Weekly show budget, banded randomisation, explained introductions ("why you're seeing them").
-- **Questionnaire is declarations, not a quiz.** Deeper structured questionnaire (top values, structured dealbreakers, pace card) but no compatibility %, no progress bars, no badges.
+- **Bilateral opt-in only.** Interest is only ever "yes". Non-matches are silent
+  to both sides; no visible rejection.
+- **No public metrics.** No like counts, match counts, desirability scores,
+  rankings, leaderboards, completion scores, progress bars, or popularity
+  boosts. Do not add decorative counters or "X of Y" indicators.
+- **No engineered urgency.** No streaks, FOMO notifications, countdown timers,
+  scarcity, or "X liked you" bait.
+- **Declared-only matching** (§4.2); no behavioural profiling or inferred
+  traits. Introductions keep concrete "why you're seeing them" reasons, never
+  a score or percentage.
+- **Questionnaire is declarations, not a quiz.** No compatibility %, progress
+  bars or badges.
 - **Daily set of 3–5 people; at most 1 outgoing interest per day.**
-- **No dark patterns** anywhere (also a DSA Art. 25 compliance posture).
-- **Designed to end.** No infinite feed, no re-engagement loops; a quiet/dormant account is not a failure state.
-- **Funding detached.** No ads, no data sales, no pay-to-win, no purchasable invites, no feature gating by payment. Dues are deferred (spec §8.1); donations optional.
-- **Invites** (§3.1): curated intake, **no waitlist position or queue number**, no public invite counts, single-use 30-day codes, vouching recorded for safety only.
-- **Privacy:** EU-only processing and storage; no precise geolocation (self-declared city); strip EXIF/GPS from uploads; no third-party analytics/tracking by default; export and delete built in from the first schema; gender identity and sexual orientation are GDPR Art. 9 special-category data — explicit, granular, optional where possible.
-- **18+ only.** Age assurance is Bowerbird's own commitment.
-- **nl / fr / en from day one.** No hardcoded user-facing strings; CI checks key parity.
-- **Accessibility:** WCAG 2.2 AA target.
+- **No dark patterns** anywhere (DSA Art. 25). This includes deceptive visual
+  affordances, hidden dismissal, guilt copy, fake urgency.
+- **Designed to end.** No infinite feed, no re-engagement loops; quiet/empty
+  states look intentional and kind, not broken or pushy.
+- **Funding detached.** No ads, no data sales, no pay-to-win, no purchasable
+  invites, no payment gating.
+- **Privacy:** EU-only processing; no precise geolocation; strip EXIF/GPS;
+  no third-party analytics/tracking (this includes **no Google Fonts or other
+  external asset CDNs**); export and delete stay in the UI.
+- **18+ only.**
+- **nl / fr / en from day one.** No hardcoded user-facing strings; key parity
+  is a CI gate (`pnpm i18n:check`). New copy must go in all three locales.
+- **Accessibility:** WCAG 2.2 AA target — axe zero serious/critical is a CI
+  gate, and the manual pass in `docs/accessibility.md` still applies.
 
 ---
 
-## 4. Decisions already made (do not reopen without asking)
+## 4. Settled design decisions (do not reopen without asking)
 
-**Product**
-- Launch country: Belgium; invite-only national beta; 18+.
-- Languages: nl + fr + en (German deferred).
-- Legal form: vzw/ASBL, converting to cv/coop only via member vote; light Phase 0 admin — not product scope.
-- Invite supply: genesis 100–200 founder-invited, gender-balanced across languages, seeded in 2–3 cities; 2 invites/month, banked to cap 5; curated intake priorities under-represented cohorts; growth gated on safety/balance/moderation/density health review.
-- Matching: declared-only, three layers (mutual eligibility → alignment → fair exposure); deeper structured questionnaire; daily set 3–5; one outgoing interest per day.
-- Dues: process fixed (§8.1), amount deferred.
-- Roadmap: Phase 1 daily introductions only. **Interest spaces are Phase 2 — out of scope for now.** Payments/dues are deferred.
+Full detail in [`docs/design.md`](./docs/design.md) §2–§3. Summary:
 
-**Technical (see `docs/architecture.md` for detail)**
-- TypeScript everywhere, strict; pnpm workspaces monorepo.
-- Frontend: **React Router v7 framework mode** + Vite, SPA mode, mobile-first, installable PWA. **Not Next.js.**
-- Backend: **NestJS**, REST + OpenAPI, modular by domain.
-- PostgreSQL 17 + Drizzle ORM + drizzle-kit migrations; pg-boss for jobs.
-- Auth: session cookies; email magic link + WebAuthn passkeys; no passwords, no OAuth initially.
-- Deployment: GitHub Actions → **ghcr.io** images → self-hosted EU VPS (Hetzner or Scaleway) with Docker Compose + Caddy.
-- Local dev: `compose.dev.yml` with Postgres + Mailpit.
+- **Direction:** "naturalist's field notebook, in warm ink" — paper, ink,
+  editorial serif headings, hairline rules, generous whitespace, small set of
+  hand-drawn botanical/bower motifs.
+- **Palette:** warm paper `#FAF5EE`, surface `#FFFDF9`, panel `#F1E8DC`, rule
+  `#E0D4C3`, ink `#2A211B`, muted ink `#6E6157`, **terracotta primary**
+  `#9C4221` (hover `#84351A`), olive secondary/success `#4C6440`, oxblood
+  destructive `#8A2C2C`. No bower-blue. All text pairings verified ≥4.5:1.
+  Tokens are semantic hex custom properties in `app/app.css`.
+- **Typography:** self-host **Newsreader Variable** (latin + latin-ext, woff2;
+  `font-src 'self'` is already in the CSP) for display/headings; system sans
+  stack for body/UI. Do not use Google Fonts.
+- **Motifs:** hand-authored inline SVG components in-repo, `aria-hidden`,
+  `focusable="false"`, `currentColor`, no text baked into SVG.
+- **Dark mode:** not shipped. Keep the site **Dark Reader friendly**: semantic
+  hex tokens, no pure `#000`/`#fff`, `<meta name="color-scheme" content="light">`,
+  `currentColor` SVGs, no text-in-images, no heavy opacity hacks on text.
+  Manual Dark Reader check in Firefox during polish.
+- **No UI kit / no new heavy dependency** — Tailwind v4 + hand-rolled
+  primitives, consistent with the existing M1 decision. A small Fontsource
+  package or committed woff2 subset for Newsreader is the only expected
+  addition.
+- **Route paths, URL structure and existing copy keys stay stable**; add new
+  locale keys as needed.
 
 ---
 
 ## 5. Current repo state
 
-- `main` at commit `d75e024` — docs only: `bowerbird-spec.md`, `docs/architecture.md`, this hand-off. **No application code yet.**
-- Git is initialised on `main`. A local remote named `inbox` exists (sandbox); **no GitHub remote, org, or registry credentials are configured yet** — the human will provide/configure these before deploy works. Don't invent credentials or attempt to push to a non-existent remote.
-- `.idea/` is untracked JetBrains config — ignore it and add it to `.gitignore` in M0.
-- No package manager files exist yet. Use pnpm (workspace).
+- Build complete through M6; `pnpm lint`, `pnpm typecheck`, `pnpm test`,
+  API e2e, browser e2e + axe, screenshot tour all wired in CI.
+- New this session: [`docs/design.md`](./docs/design.md) (the design plan),
+  linked from `README.md`. No visual code changed yet.
+- Web app: `apps/web/app` — React Router v8 SPA, Tailwind v4, react-i18next
+  (`nl`/`fr`/`en`), existing `components/ui/Button.tsx` + `Field.tsx`,
+  `components/LandingPage.tsx`, per-route pages under `app/routes/`.
+- Tailwind entry today is only `@import "tailwindcss";` in `app/app.css`.
+- Production CSP: `apps/web/scripts/csp.mjs` — `style-src 'self'`, `img-src
+  'self'`, `font-src 'self'`; per-build script hashes. No inline styles, no
+  external requests.
+- PWA/service worker precaches build artefacts only; **no runtime caching** —
+  keep it that way (fonts/SVGs are build assets).
+- 25 screenshot-tour PNGs in `docs/screenshots/` + `manifest.json` reflect the
+  old design and are regenerated via
+  `pnpm --filter @bowerbird/e2e screenshots`.
 
 ---
 
-## 6. First task: M0 — Foundations
+## 6. First task: Phase 1 — Foundations
 
-**Goal:** a deployable, tested skeleton with zero product features. Do not build auth/matching/etc. yet.
+**Goal:** establish the design system and primitives without changing page
+flows yet. Follow [`docs/design.md`](./docs/design.md) §3.
 
 Acceptance criteria:
 
-- [ ] Root `.gitignore` (node_modules, dist/build output, `.env*`, `.idea/`, coverage, etc.) and `.env.example` files.
-- [ ] pnpm workspace monorepo:
-  - `apps/web` — React Router v7 framework mode, Vite, TS strict, SPA mode (`ssr: false`); one smoke route rendered in nl/fr/en (can be minimal, with route prefixes and a key-parity check script).
-  - `apps/api` — NestJS; `GET /api/health` returning `{ status: "ok" }`; OpenAPI doc served (e.g. `/api/docs`); Zod-validated config.
-  - `packages/contracts` — empty-but-wired shared Zod schemas package (health response schema as first contract).
-  - `packages/config` — shared tsconfig/eslint/prettier presets.
-- [ ] ESLint + Prettier configured and passing; `typecheck` script passes across the workspace.
-- [ ] Tests wired and passing with a real sample each: Jest (API), Vitest (web).
-- [ ] `deploy/compose.dev.yml` — Postgres 17 + Mailpit for local dev; env-driven config.
-- [ ] Multi-stage Dockerfiles for `web` and `api`: small final images, non-root user, Node LTS, pnpm with frozen lockfile.
-- [ ] `deploy/compose.yml` + `deploy/Caddyfile`: Caddy terminates TLS, serves the web build at `/`, reverse-proxies `/api` to the API; Postgres on the internal network only with no published port; healthchecks on services; web/api pinned by image tag (env var, defaulting to `latest` for local builds).
-- [ ] GitHub Actions workflows in `.github/workflows/`:
-  - `ci.yml` — on PR: install (frozen lockfile) → lint → typecheck → unit tests → build → i18n key-parity check.
-  - `release.yml` — on `main`: build and push images to `ghcr.io/<owner>/bowerbird-web` and `ghcr.io/<owner>/bowerbird-api` with `sha-<short>` + `latest` tags (uses `GITHUB_TOKEN` with `packages: write`).
-  - `deploy.yml` — on release/manual: SSH to VPS, `docker compose pull`, run migrations (one-shot job; may be a placeholder that succeeds until M1 adds schema), `docker compose up -d`. Expects the human to configure secrets/Environment; document required secrets in README.
-- [ ] Verify locally: `docker compose -f deploy/compose.yml up --build` (or documented equivalent) serves the web smoke page and `/api/health` returns ok; unit tests pass; note exact commands and results in your hand-back message.
-- [ ] Root `README.md` — what Bowerbird is (2–3 sentences), prerequisites, how to install/dev/test/run compose, required secrets, links to the spec/architecture/hand-off.
-- [ ] If any M0 decision refined the architecture doc, update `docs/architecture.md` in the same commit/PR.
+- [ ] `app/app.css` defines the semantic colour, typography, radius, spacing
+      and shadow tokens from `docs/design.md` §3 (Tailwind v4 `@theme`, plain
+      hex values). Page background switches to `--color-paper`; base text and
+      focus styles use the tokens.
+- [ ] Newsreader Variable self-hosted (committed latin + latin-ext woff2 and
+      `@font-face` in build CSS, or pinned `@fontsource-variable/newsreader`
+      with only needed subsets). `font-display: swap`, `unicode-range`,
+      `<meta name="color-scheme" content="light">`. Verify the production build
+      loads the font under the existing CSP and the service worker precaches
+      it; no external font requests.
+- [ ] Typography scale utilities/variants implemented per §3.2 (display/hero,
+      h1, h2, h3, body, small, eyebrow), serif on headings, sans on UI/body.
+- [ ] Inline SVG motif set (`Sprig`, `BowerArc`, `CollectedDots`) —
+      `aria-hidden`, `currentColor`, no hard-coded fills.
+- [ ] Primitives in `apps/web/app/components/ui/`: `Button` (primary /
+      secondary / quiet / destructive, sizes, 44px min target, focus ring),
+      `Card`, `Notice`, `Chip`, `PageHeader`, `Prose`, `EmptyState`, `Dialog`
+      (focus-trapped, Esc to close, labelled), `Field`/`Input`/`Select`/
+      `Textarea`, `SkipLink`. Restyle `SectionCard` and the bower sections'
+      shared inputs onto the new primitives without changing their accessible
+      names/labels.
+- [ ] Focus styles use `--color-focus`; `prefers-reduced-motion` respected;
+      skip link present; no colour-only state signals.
+- [ ] Existing unit tests pass; add/update Vitest coverage for any new
+      primitive behaviour (e.g. Dialog focus handling). `pnpm lint`,
+      `pnpm typecheck`, `pnpm build`, `pnpm i18n:check` pass.
 
-**Explicitly out of scope for M0:** auth, invites, profiles, questionnaire, matching, chat, payments, moderation, verification, notifications, interest spaces, dues.
-
-Suggested M0 order: workspace + config packages → API skeleton → web skeleton → tests/lint/CI → dev compose → Dockerfiles + prod compose/Caddy → verify → README.
-
----
-
-## 7. Roadmap after M0
-
-Follow milestones **M1–M6** in `docs/architecture.md` §8:
-
-- **M1 — Identity:** schema baseline; auth (magic link + passkey sessions); invite flow (codes, vouchers, budgets, interest form); admin seed.
-- **M2 — Bower:** profile sections, identity/pronouns/orientation, photos with EXIF stripping, deeper questionnaire; nl/fr/en live.
-- **M3 — Matching:** eligibility, alignment bands, fair-exposure scheduler, daily sets, one interest/day, match/silence, explained introductions.
-- **M4 — Conversation:** shared-prompt openers, graceful close, dormant archiving, opt-in notifications.
-- **M5 — Trust:** report/block, moderation queue + audit log, DSA records, export/delete flows, retention jobs.
-- **M6 — Launch readiness:** PWA polish, web push, transparency/funding pages, safety resources, backups + restore drill, DPIA inputs.
-
-One milestone at a time; confirm the plan for each before writing large amounts of code.
+**Explicitly out of scope for Phase 1:** shell layouts/navigation (Phase 2),
+page redesigns (Phases 3–5), screenshot regeneration (Phase 6).
 
 ---
 
-## 8. Working agreements for the build agent
+## 7. Roadmap after Phase 1
 
-- **Keep docs in sync.** Update the spec only for decisions the human actually approves; record new technical decisions in `docs/architecture.md` (or a short `docs/decisions.md` if notable).
-- **Ask before:** adding analytics/tracking of any kind, a third-party service that processes personal data, changing a decided stack choice, or implementing anything that resembles a spec anti-pattern.
-- **No personal data leaves the EU.** No analytics SDKs by default. No secrets in git; use `.env.example`.
-- **Tests are required for domain logic** — especially matching/fair-exposure fairness properties (deterministic seeded scheduling: every eligible member shown within the expected window; no positive feedback loop) and i18n key parity.
-- **Accessibility and i18n are acceptance criteria, not polish.**
-- **Privacy in schema from day one:** data minimisation, retention fields, export/delete/retention hooks, EXIF stripping on upload.
-- **Git hygiene:** small focused commits with clear messages; use branches/PRs once a GitHub remote exists; never commit `.idea/` or build artifacts.
-- **Placeholders marked clearly** (`TODO(M1)` etc.) rather than hidden guesses.
+Follow the phases in [`docs/design.md`](./docs/design.md) §7:
+
+- **Phase 2 — Shells:** public header/footer, member nav shell, auth letter
+  shell, admin shell; wire into the `$lang` routes without changing URLs.
+- **Phase 3 — Public surface:** landing hero, auth pages (invite, join,
+  check-email, magic-link-error), funding/safety/guidelines/transparency.
+- **Phase 4 — Core member flow:** account dashboard, bower editor with
+  section nav, introductions cards.
+- **Phase 5 — Conversations + admin:** conversations list/thread, neutral
+  close confirmation dialog, moderation tables.
+- **Phase 6 — Polish & proof:** empty states, nl/fr/en overflow pass,
+  reduced-motion and Dark Reader checks, full quality gates incl. browser
+  e2e + axe, regenerate the screenshot tour and update README screenshots.
+
+One phase at a time; verify and commit at each phase boundary.
 
 ---
 
-## 9. Open questions for the human (resolve at the relevant milestone)
+## 8. Working agreements for the redesign agent
 
-1. GitHub org/repo name, who owns the ghcr package, VPS provider/domain/DNS, deploy SSH key — before first deploy (blocking only for the deploy workflow to run, not for M0 local work).
-2. Component library / UI kit choice (Tailwind + headless assumed) — M0/M1.
-3. Email provider: Brevo vs Mailjet — M2.
-4. Error tracking: Sentry EU vs self-hosted GlitchTip — M6.
-5. Donation rails at beta launch (Stripe assumed) — M6.
-6. Age/identity verification vendor — Phase 0 / M1 auth hooks.
-7. Object storage vs local volume for photos — M2.
+- **Keep docs in sync.** If an implementation detail refines the design system
+  (new token, changed component contract), update `docs/design.md` in the same
+  commit. Record technical decisions that outlive the redesign in
+  `docs/architecture.md`.
+- **Ask before:** adding a third-party asset/font host, a new UI dependency,
+  introducing any pattern that could read as a spec anti-pattern, or changing a
+  decided designer choice (font, palette, dark mode).
+- **Preserve meaning of tests.** Keep route paths, copy keys and accessible
+  roles/names that e2e/axe tests rely on. If a selector must change, update the
+  test deliberately — never weaken assertions.
+- **i18n and accessibility are acceptance criteria, not polish.** New copy in
+  nl/fr/en; check longest French/Dutch strings; keyboard paths, focus order,
+  contrast and touch targets on every component.
+- **CSP/PWA invariants hold:** no inline styles, no external requests, no
+  runtime caching.
+- **Git hygiene:** small focused commits per component/phase with clear
+  messages; never commit `.idea/`, build artifacts, or screenshots until the
+  Phase 6 tour regeneration.
+
+---
+
+## 9. Open questions for the human (non-blocking)
+
+1. Final review of the motif SVG family once drawn in Phase 1 — flag if the
+   human wants a more restrained or more illustrative set.
+2. Whether the Phase 6 visual results warrant a brief `docs/design.md` update
+   with token values as implemented.
 
 ---
 
 ## 10. Suggested opening message for the next agent
 
-> Read `HANDOFF.md`, `bowerbird-spec.md`, and `docs/architecture.md` in full. Then start on **M0 — Foundations** as specified in the hand-off. Ask me about any open questions before deviating, verify the stack runs locally, and commit as you go.
+> Read `HANDOFF.md`, `docs/design.md`, `bowerbird-spec.md`, and
+> `docs/architecture.md`. Then implement **Phase 1 — Foundations** as specified
+> in the hand-off and `docs/design.md`: tokens, self-hosted Newsreader, motifs,
+> primitives. Run the quality gates, commit as you go, and show me the result
+> before starting Phase 2.

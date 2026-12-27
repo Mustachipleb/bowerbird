@@ -47,11 +47,9 @@ export function WhyBullets({ bullets }: { bullets: WhyBullet[] }) {
   }
 
   return (
-    <ul className="flex flex-col gap-1 text-sm text-emerald-900">
+    <ul className="flex list-disc flex-col gap-1 pl-4 text-small text-ink marker:text-olive">
       {bullets.map((bullet, index) => (
-        <li key={`${bullet.key}-${index}`}>
-          <span aria-hidden>·</span> {bulletText(bullet)}
-        </li>
+        <li key={`${bullet.key}-${index}`}>{bulletText(bullet)}</li>
       ))}
     </ul>
   );

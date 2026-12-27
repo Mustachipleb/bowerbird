@@ -70,14 +70,15 @@ export function QuestionnaireSection({ profile }: { profile: Profile }) {
 
   return (
     <SectionCard
+      id="bower-questionnaire"
       title={t("bower.questionnaire.title")}
       intro={t("bower.questionnaire.intro")}
       mutation={mutation}
       onSave={handleSave}
     >
       <div className="flex flex-col gap-1.5">
-        <p className="text-sm font-medium text-stone-700">{t("bower.questionnaire.valuesTitle")}</p>
-        <p className="text-sm text-stone-500">
+        <p className="text-small font-medium text-ink">{t("bower.questionnaire.valuesTitle")}</p>
+        <p className="text-small text-ink-muted">
           {t("bower.questionnaire.valuesSelected", {
             selected: values.length,
             max: QUESTIONNAIRE_MAX_VALUES,
@@ -100,7 +101,7 @@ export function QuestionnaireSection({ profile }: { profile: Profile }) {
       </div>
 
       <fieldset className="flex flex-col gap-4">
-        <legend className="text-sm font-medium text-stone-700">
+        <legend className="text-small font-medium text-ink">
           {t("bower.questionnaire.paceTitle")}
         </legend>
 

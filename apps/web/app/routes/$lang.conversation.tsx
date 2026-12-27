@@ -10,15 +10,25 @@ import { RequireSession } from "~/lib/session";
 import { api } from "~/lib/api";
 
 import { Button } from "~/components/ui/Button";
+import { Dialog } from "~/components/ui/Dialog";
+import { Notice } from "~/components/ui/Notice";
+import { PageHeader } from "~/components/ui/PageHeader";
 import { SafetyMenu } from "~/components/SafetyMenu";
 import { CandidateFacts } from "~/components/introductions/CandidateFacts";
 import { ConversationPrompt } from "~/components/conversations/ConversationPrompt";
+import { MemberShell } from "~/components/shell/MemberShell";
 
 /**
  * One conversation thread (M4, spec §4.5): the shared-prompt opener, the
  * message list and the composer, plus the two lifecycle actions — the
- * one-tap graceful close (neutral for both, confirmed inline so a stray tap
- * can't end a conversation) and restoring from the archive.
+ * graceful close (neutral for both; the confirmation is a focus-trapped
+ * Dialog, docs/design.md §5) and restoring from the archive.
+ *
+ * Layout (docs/design.md §5): desktop is two columns — the match context
+ * card (privacy-floor facts + opener) sticks on the left while the
+ * messages + composer live on the right; mobile is a single column with a
+ * composer that sticks above the bottom nav. Bubbles are tinted, never
+ * saturated (own: clay-soft, match: surface); timestamps are quiet.
  *
  * Polling only (10 s while active — no websockets, and no read receipts,
  * online status or typing indicators exist anywhere in the protocol). The
@@ -31,7 +41,11 @@ export default function ConversationPage() {
 
   return (
     <RequireSession redirectTo={`/${locale}/join`}>
-      {(session) => <ConversationThread locale={locale} session={session} />}
+      {(session) => (
+        <MemberShell locale={locale}>
+        <ConversationThread locale={locale} session={session} />
+        </MemberShell>
+      )}
     </RequireSession>
   );
 }
@@ -81,199 +95,217 @@ function ConversationThread({ locale, session }: { locale: Locale; session: Sess
   const [confirmingClose, setConfirmingClose] = useState(false);
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-2xl flex-col gap-6 p-6">
-      <header className="flex flex-col gap-2 pt-8">
-        <p className="text-sm font-medium tracking-wide text-emerald-800 uppercase">Bowerbird</p>
-        <h1 className="text-3xl font-semibold text-balance">{t("conversations.thread.title")}</h1>
-        <Link
-          to={`/${locale}/conversations`}
-          className="text-sm text-emerald-900 underline underline-offset-4"
-        >
-          {t("conversations.thread.backToList")}
-        </Link>
-      </header>
+    <main id="main" className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 p-6">
+      <PageHeader
+        title={t("conversations.thread.title")}
+        back={{ label: t("conversations.thread.backToList"), to: `/${locale}/conversations` }}
+        className="pt-4"
+      />
 
       {conversationQuery.isLoading ? (
-        <p className="text-stone-500">{t("conversations.loading")}</p>
+        <p className="text-body text-ink-muted">{t("conversations.loading")}</p>
       ) : conversationQuery.isError ? (
         <div className="flex flex-col gap-3">
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-small text-oxblood">
             {t("conversations.thread.notFound")}
           </p>
           <Link
             to={`/${locale}/conversations`}
-            className="text-sm font-medium text-emerald-900 underline underline-offset-4"
+            className="text-small font-medium text-clay underline underline-offset-4 hover:text-clay-hover"
           >
             {t("conversations.thread.backToList")}
           </Link>
         </div>
       ) : conversation !== undefined ? (
-        <>
-          <section aria-label={t("conversations.thread.withAria")} className="flex flex-col gap-3">
-            <CandidateFacts candidate={conversation.withUser} />
-            <ConversationPrompt prompt={conversation.prompt} />
-          </section>
-
-          {conversation.status === "closed" && (
-            <p
-              role="status"
-              className="rounded-md border border-stone-200 bg-stone-50 p-3 text-sm text-stone-700"
+        <div className="flex flex-col gap-6 lg:flex-row lg:gap-10">
+          {/* Match context — sticky on desktop, first on mobile. */}
+          <aside className="w-full shrink-0 lg:w-72">
+            <section
+              aria-label={t("conversations.thread.withAria")}
+              className="flex flex-col gap-3 rounded-card border border-rule bg-surface p-4 lg:sticky lg:top-8"
             >
-              {t("conversations.thread.closedBanner")}
-            </p>
-          )}
-          {conversation.status === "archived" && (
-            <div className="flex flex-col gap-3 rounded-md border border-stone-200 bg-stone-50 p-3">
-              <p role="status" className="text-sm text-stone-700">
-                {t("conversations.thread.archivedBanner")}
-              </p>
-              <Button disabled={restoreMutation.isPending} onClick={() => restoreMutation.mutate()}>
-                {restoreMutation.isPending
-                  ? t("conversations.archived.restoring")
-                  : t("conversations.archived.restore")}
-              </Button>
-              {restoreMutation.isError && (
-                <p role="alert" className="text-sm text-red-700">
-                  {t("conversations.archived.error")}
-                </p>
-              )}
-            </div>
-          )}
+              <CandidateFacts candidate={conversation.withUser} />
+              <ConversationPrompt prompt={conversation.prompt} />
+            </section>
+          </aside>
 
-          <section aria-labelledby="messages-heading" className="flex flex-col gap-3">
-            <h2 id="messages-heading" className="text-xl font-semibold">
-              {t("conversations.thread.messagesTitle")}
-            </h2>
-            {messagesQuery.isLoading ? (
-              <p className="text-stone-500">{t("conversations.loading")}</p>
-            ) : messagesQuery.isError ? (
-              <p role="alert" className="text-sm text-red-700">
-                {t("conversations.error")}
-              </p>
-            ) : (messagesQuery.data?.messages.length ?? 0) === 0 ? (
-              <p className="text-stone-600">{t("conversations.thread.messagesEmpty")}</p>
-            ) : (
-              <ul className="flex flex-col gap-2">
-                {(messagesQuery.data?.messages ?? []).map((message) => {
-                  const mine = message.senderId === session.id;
-                  return (
-                    <li
-                      key={message.id}
-                      className={
-                        mine
-                          ? "self-end rounded-lg bg-emerald-800 p-3 text-sm text-white"
-                          : "self-start rounded-lg bg-stone-100 p-3 text-sm"
-                      }
-                    >
-                      <p className="text-xs opacity-75">
-                        {mine ? t("conversations.thread.you") : t("conversations.thread.them")} ·{" "}
-                        {new Date(message.createdAt).toLocaleTimeString(i18n.language, {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </p>
-                      <p className="mt-1 whitespace-pre-wrap text-pretty">{message.body}</p>
-                    </li>
-                  );
-                })}
-              </ul>
+          <div className="flex min-w-0 flex-1 flex-col gap-4">
+            {conversation.status === "closed" && (
+              <Notice role="status" variant="info">
+                {t("conversations.thread.closedBanner")}
+              </Notice>
             )}
-          </section>
-
-          {active ? (
-            <form
-              className="flex flex-col gap-3"
-              onSubmit={(event) => {
-                event.preventDefault();
-                const body = draft.trim();
-                if (body === "") return;
-                sendMutation.mutate(body);
-                setDraft("");
-              }}
-            >
-              <label htmlFor="message-body" className="text-sm font-medium">
-                {t("conversations.thread.composerLabel")}
-              </label>
-              <textarea
-                id="message-body"
-                value={draft}
-                onChange={(event) => setDraft(event.target.value)}
-                rows={3}
-                maxLength={2000}
-                className="w-full rounded-md border border-stone-300 p-3 text-sm"
-              />
-              <div className="flex flex-col gap-3">
-                <Button type="submit" disabled={sendMutation.isPending || draft.trim() === ""}>
-                  {sendMutation.isPending
-                    ? t("conversations.thread.sending")
-                    : t("conversations.thread.send")}
-                </Button>
-                {sendMutation.isError && (
-                  <p role="alert" className="text-sm text-red-700">
-                    {t("conversations.thread.sendError")}
+            {conversation.status === "archived" && (
+              <div className="flex flex-col gap-3 rounded-card border border-rule bg-panel p-4">
+                <p role="status" className="text-small text-ink">
+                  {t("conversations.thread.archivedBanner")}
+                </p>
+                <div>
+                  <Button
+                    variant="secondary"
+                    disabled={restoreMutation.isPending}
+                    onClick={() => restoreMutation.mutate()}
+                  >
+                    {restoreMutation.isPending
+                      ? t("conversations.archived.restoring")
+                      : t("conversations.archived.restore")}
+                  </Button>
+                </div>
+                {restoreMutation.isError && (
+                  <p role="alert" className="text-small text-oxblood">
+                    {t("conversations.archived.error")}
                   </p>
                 )}
               </div>
-            </form>
-          ) : (
-            <p className="text-sm text-stone-500">{t("conversations.thread.noComposer")}</p>
-          )}
+            )}
 
-          {active && (
-            <section
-              aria-labelledby="close-heading"
-              className="flex flex-col gap-3 border-t border-stone-200 pt-6"
-            >
-              <h2 id="close-heading" className="text-xl font-semibold">
-                {t("conversations.close.heading")}
+            <section aria-labelledby="messages-heading" className="flex flex-col gap-3">
+              <h2 id="messages-heading" className="font-serif text-h2 text-ink">
+                {t("conversations.thread.messagesTitle")}
               </h2>
-              {confirmingClose ? (
-                <div className="flex flex-col gap-3 rounded-md border border-stone-200 bg-stone-50 p-3">
-                  <p className="text-sm text-stone-700">{t("conversations.close.confirmText")}</p>
-                  <div className="flex flex-wrap gap-3">
-                    <Button
-                      disabled={closeMutation.isPending}
-                      onClick={() => {
-                        setConfirmingClose(false);
-                        closeMutation.mutate();
-                      }}
-                    >
-                      {closeMutation.isPending
-                        ? t("conversations.close.closing")
-                        : t("conversations.close.confirmYes")}
-                    </Button>
-                    <Button variant="secondary" onClick={() => setConfirmingClose(false)}>
-                      {t("conversations.close.confirmNo")}
-                    </Button>
-                  </div>
-                  {closeMutation.isError && (
-                    <p role="alert" className="text-sm text-red-700">
-                      {t("conversations.close.error")}
+              {messagesQuery.isLoading ? (
+                <p className="text-body text-ink-muted">{t("conversations.loading")}</p>
+              ) : messagesQuery.isError ? (
+                <p role="alert" className="text-small text-oxblood">
+                  {t("conversations.error")}
+                </p>
+              ) : (messagesQuery.data?.messages.length ?? 0) === 0 ? (
+                <p className="text-body text-ink-muted">{t("conversations.thread.messagesEmpty")}</p>
+              ) : (
+                <ul className="flex flex-col gap-2">
+                  {(messagesQuery.data?.messages ?? []).map((message) => {
+                    const mine = message.senderId === session.id;
+                    return (
+                      <li
+                        key={message.id}
+                        className={
+                          mine
+                            ? "max-w-[85%] self-end rounded-card rounded-br-sm border border-clay/20 bg-clay-soft p-3 text-small text-ink"
+                            : "max-w-[85%] self-start rounded-card rounded-bl-sm border border-rule bg-surface p-3 text-small text-ink"
+                        }
+                      >
+                        <p className="text-xs text-ink-muted">
+                          {mine ? t("conversations.thread.you") : t("conversations.thread.them")} ·{" "}
+                          {new Date(message.createdAt).toLocaleTimeString(i18n.language, {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </p>
+                        <p className="mt-1 whitespace-pre-wrap text-pretty">{message.body}</p>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+
+            {active ? (
+              <form
+                /* Sticky above the mobile bottom nav (design.md §5); static
+                   in the right column on desktop. */
+                className="sticky bottom-16 z-30 -mx-6 flex flex-col gap-3 bg-paper/95 px-6 py-3 lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:py-0"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const body = draft.trim();
+                  if (body === "") return;
+                  sendMutation.mutate(body);
+                  setDraft("");
+                }}
+              >
+                <label htmlFor="message-body" className="text-small font-medium text-ink">
+                  {t("conversations.thread.composerLabel")}
+                </label>
+                <textarea
+                  id="message-body"
+                  value={draft}
+                  onChange={(event) => setDraft(event.target.value)}
+                  rows={3}
+                  maxLength={2000}
+                  className="w-full rounded-field border border-rule bg-surface px-3 py-2 text-body text-ink placeholder:text-ink-muted transition-colors focus:border-clay"
+                />
+                <div className="flex flex-col gap-3">
+                  <Button type="submit" disabled={sendMutation.isPending || draft.trim() === ""}>
+                    {sendMutation.isPending
+                      ? t("conversations.thread.sending")
+                      : t("conversations.thread.send")}
+                  </Button>
+                  {sendMutation.isError && (
+                    <p role="alert" className="text-small text-oxblood">
+                      {t("conversations.thread.sendError")}
                     </p>
                   )}
                 </div>
-              ) : (
-                <>
-                  <p className="text-sm text-stone-600">{t("conversations.close.intro")}</p>
+              </form>
+            ) : (
+              <p className="text-small text-ink-muted">{t("conversations.thread.noComposer")}</p>
+            )}
+
+            {active && (
+              <section
+                aria-labelledby="close-heading"
+                className="flex flex-col gap-3 border-t border-rule pt-6"
+              >
+                <h2 id="close-heading" className="font-serif text-h2 text-ink">
+                  {t("conversations.close.heading")}
+                </h2>
+                <p className="text-small text-ink-muted">{t("conversations.close.intro")}</p>
+                <div>
                   <Button variant="secondary" onClick={() => setConfirmingClose(true)}>
                     {t("conversations.close.button")}
                   </Button>
-                </>
-              )}
+                </div>
 
-              {/* M5 safety controls (spec §3): block ends this conversation
-                  neutrally; report is internal (DSA Art. 16). The block is
-                  never revealed to the other member. */}
-              <SafetyMenu userId={conversation.withUser.userId} onBlocked={invalidateThread} />
-            </section>
-          )}
-        </>
+                {/* The neutral close, confirmed in a focus-trapped dialog —
+                    a stray tap can never end a conversation (§5). */}
+                <Dialog
+                  open={confirmingClose}
+                  onClose={() => setConfirmingClose(false)}
+                  title={t("conversations.close.heading")}
+                  footer={
+                    <>
+                      <Button
+                        variant="secondary"
+                        disabled={closeMutation.isPending}
+                        onClick={() => setConfirmingClose(false)}
+                      >
+                        {t("conversations.close.confirmNo")}
+                      </Button>
+                      <Button
+                        disabled={closeMutation.isPending}
+                        onClick={() => {
+                          setConfirmingClose(false);
+                          closeMutation.mutate();
+                        }}
+                      >
+                        {closeMutation.isPending
+                          ? t("conversations.close.closing")
+                          : t("conversations.close.confirmYes")}
+                      </Button>
+                    </>
+                  }
+                >
+                  <p>{t("conversations.close.confirmText")}</p>
+                  {closeMutation.isError && (
+                    <p role="alert" className="mt-2 text-small text-oxblood">
+                      {t("conversations.close.error")}
+                    </p>
+                  )}
+                </Dialog>
+
+                {/* M5 safety controls (spec §3): block ends this conversation
+                    neutrally; report is internal (DSA Art. 16). The block is
+                    never revealed to the other member. */}
+                <SafetyMenu userId={conversation.withUser.userId} onBlocked={invalidateThread} />
+              </section>
+            )}
+          </div>
+        </div>
       ) : null}
 
-      <footer className="border-t border-stone-200 pt-6">
+      <footer className="border-t border-rule pt-6">
         <Link
           to={`/${locale}/account`}
-          className="text-sm text-emerald-900 underline underline-offset-4"
+          className="text-small text-clay underline underline-offset-4 hover:text-clay-hover"
         >
           {t("conversations.backToAccount")}
         </Link>

@@ -532,8 +532,12 @@ describe("PWA (M6 — installable, privacy-safe app shell)", () => {
     assert.equal(manifest.short_name, "Bowerbird");
     assert.equal(manifest.start_url, "/", "start_url is the locale-redirect route");
     assert.equal(manifest.display, "standalone");
-    assert.equal(manifest.theme_color, "#065f46");
-    assert.equal(manifest.background_color, "#fafaf9");
+    // Brand colours updated with the design-system pass (design.md §3.1,
+    // 2026-12): terracotta primary on warm paper — deliberately updated
+    // with the redesign, not a regression (the old emerald/stone values
+    // predate the token palette).
+    assert.equal(manifest.theme_color, "#9c4221");
+    assert.equal(manifest.background_color, "#fbf8f2");
     assert.equal(manifest.icons.length, 3);
     assert.ok(
       manifest.icons.some((icon) => icon.purpose === "maskable"),

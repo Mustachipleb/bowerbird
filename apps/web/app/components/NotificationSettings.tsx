@@ -53,49 +53,49 @@ export function NotificationSettings() {
   return (
     <section
       aria-labelledby="notifications-heading"
-      className="rounded-lg border border-stone-200 p-4"
+      className="rounded-card border border-rule bg-surface p-4"
     >
-      <h2 id="notifications-heading" className="font-medium">
+      <h2 id="notifications-heading" className="font-serif text-h3 text-ink">
         {t("notifications.title")}
       </h2>
-      <p className="mt-1 text-sm text-stone-600">{t("notifications.intro")}</p>
+      <p className="mt-1 text-small text-ink-muted">{t("notifications.intro")}</p>
 
       {query.isLoading ? (
-        <p className="mt-3 text-sm text-stone-500">{t("conversations.loading")}</p>
+        <p className="mt-3 text-small text-ink-muted">{t("conversations.loading")}</p>
       ) : query.isError ? (
-        <p role="alert" className="mt-3 text-sm text-red-700">
+        <p role="alert" className="mt-3 text-small text-oxblood">
           {t("notifications.error")}
         </p>
       ) : prefs !== undefined ? (
         <div className="mt-3 flex flex-col gap-4">
-          <label className="flex items-start gap-3 text-sm">
+          <label className="flex items-start gap-3 text-small text-ink">
             <input
               type="checkbox"
-              className="mt-0.5 h-4 w-4"
+              className="mt-0.5 size-4 rounded-field border-rule accent-clay"
               checked={prefs.newMatch}
               disabled={mutation.isPending}
               onChange={(event) => mutation.mutate({ newMatch: event.target.checked })}
             />
             <span>
               <span className="font-medium">{t("notifications.newMatch")}</span>
-              <span className="block text-stone-600">{t("notifications.newMatchDesc")}</span>
+              <span className="block text-ink-muted">{t("notifications.newMatchDesc")}</span>
             </span>
           </label>
-          <label className="flex items-start gap-3 text-sm">
+          <label className="flex items-start gap-3 text-small text-ink">
             <input
               type="checkbox"
-              className="mt-0.5 h-4 w-4"
+              className="mt-0.5 size-4 rounded-field border-rule accent-clay"
               checked={prefs.newMessage}
               disabled={mutation.isPending}
               onChange={(event) => mutation.mutate({ newMessage: event.target.checked })}
             />
             <span>
               <span className="font-medium">{t("notifications.newMessage")}</span>
-              <span className="block text-stone-600">{t("notifications.newMessageDesc")}</span>
+              <span className="block text-ink-muted">{t("notifications.newMessageDesc")}</span>
             </span>
           </label>
           {pushAvailable && pushConfigured ? <PushToggle disabled={mutation.isPending} /> : null}
-          <p role="status" className="text-sm text-stone-500">
+          <p role="status" className="text-small text-ink-muted">
             {mutation.isPending
               ? t("notifications.saving")
               : mutation.isSuccess
@@ -156,27 +156,27 @@ function PushToggle({ disabled }: { disabled: boolean }) {
   if (subscribed === null) return null;
 
   return (
-    <div className="flex flex-col gap-2 border-t border-stone-200 pt-3">
-      <label className="flex items-start gap-3 text-sm">
+    <div className="flex flex-col gap-2 border-t border-rule pt-3">
+      <label className="flex items-start gap-3 text-small text-ink">
         <input
           type="checkbox"
-          className="mt-0.5 h-4 w-4"
+          className="mt-0.5 size-4 rounded-field border-rule accent-clay"
           checked={subscribed}
           disabled={disabled || busy}
           onChange={(event) => void toggle(event.target.checked)}
         />
         <span>
           <span className="font-medium">{t("notifications.pushTitle")}</span>
-          <span className="block text-stone-600">{t("notifications.pushDesc")}</span>
+          <span className="block text-ink-muted">{t("notifications.pushDesc")}</span>
         </span>
       </label>
       {status === "denied" ? (
-        <p role="status" className="text-sm text-stone-500">
+        <p role="status" className="text-small text-ink-muted">
           {t("notifications.pushDenied")}
         </p>
       ) : null}
       {status === "error" ? (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-small text-oxblood">
           {t("notifications.pushError")}
         </p>
       ) : null}

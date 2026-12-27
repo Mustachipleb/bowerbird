@@ -10,7 +10,8 @@ import type { IntroductionCandidate } from "@bowerbird/contracts";
  *
  * The photo is fetched through the authenticated `/api/photos/:id` route —
  * same origin, session cookie travels with the <img> request automatically,
- * and the server decides whether this viewer may see the bytes.
+ * and the server decides whether this viewer may see the bytes. Shown as a
+ * 4:5 portrait thumb (docs/design.md §5).
  */
 export function CandidateFacts({ candidate }: { candidate: IntroductionCandidate }) {
   const { t } = useTranslation();
@@ -29,18 +30,20 @@ export function CandidateFacts({ candidate }: { candidate: IntroductionCandidate
         <img
           src={`/api/photos/${candidate.photoIds[0]}`}
           alt={t("introductions.photoAlt")}
-          className="h-24 w-24 shrink-0 rounded-lg bg-stone-100 object-cover"
+          className="aspect-4/5 w-24 shrink-0 rounded-field bg-panel object-cover"
         />
       )}
       <div className="flex min-w-0 flex-col gap-1">
-        {facts.length > 0 && <p className="text-sm text-stone-600">{facts.join(" · ")}</p>}
+        {facts.length > 0 && <p className="text-small text-ink-muted">{facts.join(" · ")}</p>}
         {candidate.pronouns !== null && (
-          <p className="text-sm text-stone-600">{candidate.pronouns}</p>
+          <p className="text-small text-ink-muted">{candidate.pronouns}</p>
         )}
         {candidate.bio !== null && (
-          <p className="text-sm leading-relaxed text-pretty">{candidate.bio}</p>
+          <p className="text-small leading-relaxed text-pretty text-ink">{candidate.bio}</p>
         )}
       </div>
     </div>
   );
 }
+
+export default CandidateFacts;

@@ -2,6 +2,17 @@
   "language": {
     "label": "Choose your language"
   },
+  "a11y": {
+    "skipToContent": "Skip to content"
+  },
+  "nav": {
+    "main": "Main navigation",
+    "menu": "Menu",
+    "today": "Today"
+  },
+  "publicPage": {
+    "onThisPage": "On this page"
+  },
   "notFound": {
     "title": "Page not found",
     "body": "This page doesn't exist (yet).",
@@ -14,9 +25,38 @@
     "goToAccount": "Go to your account",
     "doors": "What would you like to do?",
     "haveInvite": "I have an invite",
+    "haveInviteHint": "Enter your code and set up your bower.",
     "areMember": "I'm already a member",
+    "areMemberHint": "Sign in with your email — we'll send you a magic link.",
     "interestTitle": "No invite yet?",
-    "interestBody": "Let us know you're interested. We select per cohort on published criteria, prioritising under-represented groups for balance. There is no queue position and no number to track — just patience."
+    "interestBody": "Let us know you're interested. We select per cohort on published criteria, prioritising under-represented groups for balance. There is no queue position and no number to track — just patience.",
+    "interestNotice": "No queue number, no countdown: your interest simply waits for the next cohort.",
+    "howTitle": "How it works",
+    "step1Title": "You arrive through trust",
+    "step1Body": "Bowerbird is invite-only: every member is invited by someone they know, or arrives through the curated interest list.",
+    "step2Title": "You build your bower",
+    "step2Body": "A few honest declarations — who you're looking for, your story, your values and your pace. No quiz, no score, no completeness meter.",
+    "step3Title": "You meet a few people a day",
+    "step3Body": "A small daily set of introductions, each with a concrete reason why you're seeing them. At most one yes per day; if it's mutual, you talk.",
+    "notTitle": "What Bowerbird is not",
+    "notSwiping": "No swipe economy — no decks, no infinite feed.",
+    "notScores": "No scores, rankings or leaderboards — matching uses your declarations, never inferred traits.",
+    "notUrgency": "No urgency — no streaks, no countdowns, no “X liked you”.",
+    "notAds": "No ads and no pay-to-win — funded by members and donations.",
+    "notMore": "Read the full Funding & Promises",
+    "faqTitle": "Common questions",
+    "faq": {
+      "freeQ": "Is Bowerbird free?",
+      "freeA": "Bowerbird is a non-profit association (vzw/ASBL) funded by members and donations. There are no ads, no purchasable invites and nothing to buy — and any future dues decision is committed in advance, in writing.",
+      "inviteQ": "What is an invite?",
+      "inviteA": "A single-use code from an existing member. No invite? The interest form on this page is the quieter path: we select per cohort on published criteria, and there is no queue position to track.",
+      "introQ": "How do introductions work?",
+      "introA": "You see a small daily set of people — at most five — each with concrete reasons why you're seeing them. You can say yes to at most one per day; a match only happens when both say yes, and a non-match stays silent to both sides.",
+      "dataQ": "Where does my data live?",
+      "dataA": "In the EU only. No third-party analytics or trackers, no precise geolocation, photos have their EXIF/GPS stripped, and you can export or delete your data from your account at any time.",
+      "langQ": "Which languages are supported?",
+      "langA": "Dutch, French and English — every page, every email, from day one."
+    }
   },
   "join": {
     "title": "Member sign-in",
@@ -56,6 +96,7 @@
     "loading": "Loading…",
     "sessionError": "Couldn't check the session state.",
     "sessionRetry": "Try again",
+    "dataCta": "To your data",
     "roleMember": "Member",
     "roleAdmin": "Admin",
     "signOut": "Sign out",
@@ -141,6 +182,7 @@
     "saved": "Saved",
     "saveError": "Saving didn't work. Try again.",
     "backToAccount": "Back to your account",
+    "sectionIndex": "Sections",
     "accountCta": "Your profile, photos and declarations — built up in sections, over weeks.",
     "openBower": "Open your bower",
     "identity": {
@@ -296,6 +338,7 @@
   "introductions": {
     "title": "Today's introductions",
     "intro": "Up to five people a day who fit your declarations — with the concrete reason you're seeing them. One yes per day; nothing to complete and no score to keep.",
+    "whyTitle": "Why you see them",
     "loading": "Loading…",
     "empty": "Nobody new today. Your bower keeps working — come back tomorrow.",
     "backToAccount": "Back to your account",

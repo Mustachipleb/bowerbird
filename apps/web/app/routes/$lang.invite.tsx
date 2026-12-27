@@ -11,6 +11,7 @@ import { validationFieldError } from "~/lib/field-errors";
 
 import { Button } from "~/components/ui/Button";
 import { CheckboxField, Field, SelectInput, TextInput } from "~/components/ui/Field";
+import { AuthShell } from "~/components/shell/AuthShell";
 
 /**
  * Invite redemption (spec §3.1): the invitee enters the code they were
@@ -75,11 +76,10 @@ export default function InvitePage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-prose flex-col gap-6 p-6">
-      <header className="flex flex-col gap-2 pt-8">
-        <p className="text-sm font-medium tracking-wide text-emerald-800 uppercase">Bowerbird</p>
-        <h1 className="text-3xl font-semibold text-balance">{t("invite.title")}</h1>
-        <p className="text-lg leading-relaxed text-pretty">{t("invite.body")}</p>
+    <AuthShell locale={locale}>
+      <header className="flex flex-col gap-2">
+        <h1 className="font-serif text-h1 text-balance text-ink">{t("invite.title")}</h1>
+        <p className="text-body text-pretty text-ink-muted">{t("invite.body")}</p>
       </header>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -143,7 +143,7 @@ export default function InvitePage() {
         />
 
         {genericError !== undefined ? (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-small text-oxblood">
             {genericError}
           </p>
         ) : null}
@@ -153,11 +153,11 @@ export default function InvitePage() {
         </Button>
       </form>
 
-      <p className="text-sm text-stone-500">
-        <Link to={`/${locale}`} className="underline underline-offset-4">
+      <p className="text-small text-ink-muted">
+        <Link to={`/${locale}`} className="text-clay underline underline-offset-4 hover:text-clay-hover">
           {t("invite.backHome")}
         </Link>
       </p>
-    </main>
+    </AuthShell>
   );
 }

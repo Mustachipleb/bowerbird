@@ -25,15 +25,15 @@ export function UpdatePrompt() {
   return (
     <div
       role="status"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-stone-200 bg-white p-3 shadow-lg"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-rule bg-surface p-3 shadow-float"
     >
       <div className="mx-auto flex max-w-prose flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-stone-700">{t("pwa.updateAvailable")}</p>
+        <p className="text-small text-ink">{t("pwa.updateAvailable")}</p>
         <div className="flex items-center gap-2">
-          <Button variant="secondary" onClick={() => void activateUpdate()}>
+          <Button size="sm" variant="secondary" onClick={() => void activateUpdate()}>
             {t("pwa.reload")}
           </Button>
-          <Button variant="ghost" onClick={() => setDismissed(true)}>
+          <Button size="sm" variant="quiet" onClick={() => setDismissed(true)}>
             {t("pwa.dismiss")}
           </Button>
         </div>

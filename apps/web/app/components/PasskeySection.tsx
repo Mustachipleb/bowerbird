@@ -47,36 +47,36 @@ export function PasskeySection() {
 
   return (
     <section
-      className="flex flex-col gap-4 border-t border-stone-200 pt-6"
+      className="flex flex-col gap-4 border-t border-rule pt-6"
       aria-labelledby="passkeys-heading"
     >
       <div>
-        <h2 id="passkeys-heading" className="text-xl font-semibold">
+        <h2 id="passkeys-heading" className="font-serif text-h2 text-ink">
           {t("account.passkeysTitle")}
         </h2>
-        <p className="mt-1 text-sm text-stone-600">{t("account.passkeysBody")}</p>
+        <p className="mt-1 text-small text-ink-muted">{t("account.passkeysBody")}</p>
       </div>
 
       {listQuery.isPending ? (
-        <p className="text-sm text-stone-500">{t("account.loading")}</p>
+        <p className="text-small text-ink-muted">{t("account.loading")}</p>
       ) : passkeys.length === 0 ? (
-        <p className="text-sm text-stone-500">{t("account.passkeysEmpty")}</p>
+        <p className="text-small text-ink-muted">{t("account.passkeysEmpty")}</p>
       ) : (
         <ul className="flex flex-col gap-2">
           {passkeys.map((passkey) => (
             <li
               key={passkey.id}
-              className="flex items-center justify-between gap-4 rounded-md border border-stone-200 bg-white px-3 py-2 text-sm"
+              className="flex items-center justify-between gap-4 rounded-card border border-rule bg-surface px-3 py-2 text-small"
             >
-              <span className="font-mono text-xs text-stone-500">{passkey.id.slice(0, 8)}…</span>
+              <span className="font-mono text-xs text-ink-muted">{passkey.id.slice(0, 8)}…</span>
               <span className="flex items-center gap-3">
-                <span className="text-stone-600">
+                <span className="text-ink-muted">
                   {t("account.passkeyAddedOn", {
                     date: new Date(passkey.createdAt).toLocaleDateString(i18n.language),
                   })}
                 </span>
                 <Button
-                  variant="ghost"
+                  variant="quiet"
                   className="text-xs"
                   disabled={deleteMutation.isPending}
                   onClick={() => deleteMutation.mutate(passkey.id)}
@@ -90,7 +90,7 @@ export function PasskeySection() {
       )}
 
       {registerMutation.isError || deleteMutation.isError ? (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-small text-oxblood">
           {deleteMutation.isError ? t("account.removePasskeyError") : t("account.passkeyError")}
         </p>
       ) : null}

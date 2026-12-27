@@ -9,7 +9,8 @@ import { CandidateFacts } from "~/components/introductions/CandidateFacts";
  * One row of the conversation list (M4): the counterpart privacy-floor
  * facts, the lifecycle status and the link into the thread. No last-message
  * preview, no unread state, no counts — the row is a quiet entry, and the
- * thread itself is where conversation lives.
+ * thread itself is where conversation lives. The status label is neutral
+ * text on a panel chip (docs/design.md §5), never colour-coded.
  */
 export function ConversationListItem({
   conversation,
@@ -30,17 +31,17 @@ export function ConversationListItem({
   return (
     <article
       aria-label={t("conversations.list.entry")}
-      className="flex flex-col gap-3 rounded-lg border border-stone-200 bg-white p-4"
+      className="flex flex-col gap-3 rounded-card border border-rule bg-surface p-4"
     >
       <CandidateFacts candidate={conversation.withUser} />
-      <div className="flex flex-wrap items-center gap-2 text-sm">
+      <div className="flex flex-wrap items-center gap-2 text-small">
         {statusKey !== null && (
-          <span className="rounded-full bg-stone-100 px-2.5 py-0.5 font-medium text-stone-700">
+          <span className="rounded-full border border-rule bg-panel px-2.5 py-0.5 font-medium text-ink-muted">
             {t(statusKey)}
           </span>
         )}
         {conversation.status === "active" && (
-          <span className="text-stone-500">
+          <span className="text-ink-muted">
             {t("conversations.list.lastActivity", {
               date: new Date(conversation.lastActivityAt).toLocaleDateString(i18n.language),
             })}
@@ -48,7 +49,7 @@ export function ConversationListItem({
         )}
         <Link
           to={`/${locale}/conversations/${conversation.id}`}
-          className="font-medium text-emerald-900 underline underline-offset-4"
+          className="font-medium text-clay underline underline-offset-4 hover:text-clay-hover"
         >
           {t("conversations.list.open")}
         </Link>
@@ -56,3 +57,5 @@ export function ConversationListItem({
     </article>
   );
 }
+
+export default ConversationListItem;

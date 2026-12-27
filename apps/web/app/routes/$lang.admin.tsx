@@ -16,6 +16,7 @@ import { RequireSession } from "~/lib/session";
 import { api } from "~/lib/api";
 
 import { Button } from "~/components/ui/Button";
+import { AdminShell } from "~/components/shell/AdminShell";
 
 /**
  * The admin moderation surface (M5 — DSA Art. 16/17/20, TODO P3-3): the
@@ -35,11 +36,13 @@ export default function AdminPage() {
     <RequireSession redirectTo={`/${locale}/join`}>
       {(session) =>
         session.role === "admin" ? (
-          <AdminContent />
+          <AdminShell locale={locale}>
+            <AdminContent />
+          </AdminShell>
         ) : (
-          <main className="mx-auto flex min-h-dvh max-w-prose flex-col gap-6 p-6">
-            <h1 className="text-3xl font-semibold">Bowerbird</h1>
-            <p role="alert" className="text-sm text-red-700">
+          <main id="main" className="mx-auto flex min-h-dvh max-w-prose flex-col gap-6 p-6">
+            <h1 className="font-serif text-h1 text-ink">Bowerbird</h1>
+            <p role="alert" className="text-small text-oxblood">
               <AdminNotAdmin />
             </p>
           </main>
@@ -100,26 +103,25 @@ function AdminContent() {
   const appeals = appealsQuery.data?.appeals ?? [];
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-2xl flex-col gap-6 p-6">
-      <header className="flex flex-col gap-2 pt-8">
-        <p className="text-sm font-medium tracking-wide text-emerald-800 uppercase">Bowerbird</p>
-        <h1 className="text-3xl font-semibold text-balance">{t("admin.title")}</h1>
-        <p className="text-sm text-stone-600">{t("admin.intro")}</p>
+    <main id="main" className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 p-6">
+      <header className="flex flex-col gap-2 pt-4">
+        <h1 className="font-serif text-h1 text-balance text-ink">{t("admin.title")}</h1>
+        <p className="text-small text-ink-muted">{t("admin.intro")}</p>
       </header>
 
       {/* --- report queue ----------------------------------------------------- */}
       <section aria-labelledby="admin-reports-heading" className="flex flex-col gap-3">
-        <h2 id="admin-reports-heading" className="text-xl font-semibold">
+        <h2 id="admin-reports-heading" className="font-serif text-h2 text-ink">
           {t("admin.queueTitle")}
         </h2>
         {reportsQuery.isLoading ? (
-          <p className="text-sm text-stone-500">{t("admin.loading")}</p>
+          <p className="text-small text-ink-muted">{t("admin.loading")}</p>
         ) : reportsQuery.isError ? (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-small text-oxblood">
             {t("errors.generic")}
           </p>
         ) : reports.length === 0 ? (
-          <p className="text-sm text-stone-600">{t("admin.queueEmpty")}</p>
+          <p className="text-small text-ink-muted">{t("admin.queueEmpty")}</p>
         ) : (
           <ul className="flex flex-col gap-4">
             {reports.map((report) => (
@@ -145,17 +147,17 @@ function AdminContent() {
 
       {/* --- appeal/complaint queue ------------------------------------------- */}
       <section aria-labelledby="admin-appeals-heading" className="flex flex-col gap-3">
-        <h2 id="admin-appeals-heading" className="text-xl font-semibold">
+        <h2 id="admin-appeals-heading" className="font-serif text-h2 text-ink">
           {t("admin.appealQueueTitle")}
         </h2>
         {appealsQuery.isLoading ? (
-          <p className="text-sm text-stone-500">{t("admin.loading")}</p>
+          <p className="text-small text-ink-muted">{t("admin.loading")}</p>
         ) : appealsQuery.isError ? (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-small text-oxblood">
             {t("errors.generic")}
           </p>
         ) : appeals.length === 0 ? (
-          <p className="text-sm text-stone-600">{t("admin.appealQueueEmpty")}</p>
+          <p className="text-small text-ink-muted">{t("admin.appealQueueEmpty")}</p>
         ) : (
           <ul className="flex flex-col gap-4">
             {appeals.map((appeal) => (
@@ -175,10 +177,10 @@ function AdminContent() {
         )}
       </section>
 
-      <footer className="border-t border-stone-200 pt-6">
+      <footer className="border-t border-rule pt-6">
         <Link
           to={`/${i18n.language}/account`}
-          className="text-sm text-emerald-900 underline underline-offset-4"
+          className="text-small text-clay underline underline-offset-4 hover:text-clay-hover"
         >
           {t("admin.backToAccount")}
         </Link>
@@ -207,44 +209,44 @@ function ReportCard({
   const reviewed = report.status === "resolved" || report.status === "dismissed";
 
   return (
-    <li className="flex flex-col gap-3 rounded-md border border-stone-200 p-4 text-sm">
+    <li className="flex flex-col gap-3 rounded-card border border-rule bg-surface p-4 text-small">
       <p className="font-medium">
         {t(`safety.category.${report.category}`)} ·{" "}
         {new Date(report.createdAt).toLocaleDateString(i18n.language)} · {report.status}
       </p>
       {/* Internal view — the only surface that may carry both member ids. */}
-      <p className="text-stone-600">
+      <p className="text-ink-muted">
         {t("admin.reporterLabel")}: <code className="text-xs">{report.reporterUserId}</code>
         {" · "}
         {t("admin.targetLabel")}: <code className="text-xs">{report.targetUserId}</code>
       </p>
       {report.details !== null && (
-        <p className="whitespace-pre-wrap rounded-md bg-stone-50 p-2 text-stone-700">
+        <p className="whitespace-pre-wrap rounded-field bg-panel p-2 text-ink">
           {report.details}
         </p>
       )}
       {reviewed ? (
-        <p className="text-stone-600">
+        <p className="text-ink-muted">
           {t(`safety.resolution.${report.resolution ?? "dismiss"}`)}
           {report.statementOfReason !== null && <> — {report.statementOfReason}</>}
         </p>
       ) : (
         <form
-          className="flex flex-col gap-3 border-t border-stone-200 pt-3"
+          className="flex flex-col gap-3 border-t border-rule pt-3"
           onSubmit={(event) => {
             event.preventDefault();
             if (memberAffecting && statement.trim() === "") return;
             onAct(action, memberAffecting ? statement.trim() : undefined);
           }}
         >
-          <label htmlFor={`action-${report.id}`} className="text-sm font-medium">
+          <label htmlFor={`action-${report.id}`} className="text-small font-medium text-ink">
             {t("admin.actionLabel")}
           </label>
           <select
             id={`action-${report.id}`}
             value={action}
             onChange={(event) => setAction(event.target.value as ModerationAction)}
-            className="w-full rounded-md border border-stone-300 bg-white p-2 text-sm"
+            className="w-full rounded-field border border-rule bg-surface p-2 text-small text-ink focus:border-clay"
           >
             {ACTIONS.map((value) => (
               <option key={value} value={value}>
@@ -254,7 +256,7 @@ function ReportCard({
           </select>
           {memberAffecting && (
             <>
-              <label htmlFor={`statement-${report.id}`} className="text-sm font-medium">
+              <label htmlFor={`statement-${report.id}`} className="text-small font-medium text-ink">
                 {t("admin.statementLabel")}
               </label>
               <textarea
@@ -263,7 +265,7 @@ function ReportCard({
                 onChange={(event) => setStatement(event.target.value)}
                 rows={2}
                 required
-                className="w-full rounded-md border border-stone-300 bg-white p-2 text-sm"
+                className="w-full rounded-field border border-rule bg-surface p-2 text-small text-ink focus:border-clay"
               />
             </>
           )}
@@ -273,7 +275,7 @@ function ReportCard({
             </Button>
           </div>
           {error && (
-            <p role="alert" className="text-sm text-red-700">
+            <p role="alert" className="text-small text-oxblood">
               {t("admin.actionError")}
             </p>
           )}
@@ -299,22 +301,22 @@ function AppealCard({
   const [statement, setStatement] = useState("");
 
   return (
-    <li className="flex flex-col gap-3 rounded-md border border-stone-200 p-4 text-sm">
+    <li className="flex flex-col gap-3 rounded-card border border-rule bg-surface p-4 text-small">
       <p className="font-medium">
         {appeal.kind === "appeal" ? t("admin.appealKind") : t("admin.complaintKind")} ·{" "}
         {new Date(appeal.createdAt).toLocaleDateString(i18n.language)} · {appeal.status}
       </p>
-      <p className="whitespace-pre-wrap rounded-md bg-stone-50 p-2 text-stone-700">
+      <p className="whitespace-pre-wrap rounded-field bg-panel p-2 text-ink">
         {appeal.details}
       </p>
       {appeal.status !== "submitted" ? (
-        <p className="text-stone-600">
+        <p className="text-ink-muted">
           {appeal.status === "upheld" ? t("admin.upheld") : t("admin.rejected")}
           {appeal.statementOfReason !== null && <> — {appeal.statementOfReason}</>}
         </p>
       ) : (
         <form
-          className="flex flex-col gap-3 border-t border-stone-200 pt-3"
+          className="flex flex-col gap-3 border-t border-rule pt-3"
           onSubmit={(event) => {
             event.preventDefault();
             if (statement.trim() === "") return;
@@ -326,7 +328,7 @@ function AppealCard({
             onResolve(status, statement.trim());
           }}
         >
-          <label htmlFor={`appeal-statement-${appeal.id}`} className="text-sm font-medium">
+          <label htmlFor={`appeal-statement-${appeal.id}`} className="text-small font-medium text-ink">
             {t("admin.appealStatementLabel")}
           </label>
           <textarea
@@ -335,7 +337,7 @@ function AppealCard({
             onChange={(event) => setStatement(event.target.value)}
             rows={2}
             required
-            className="w-full rounded-md border border-stone-300 bg-white p-2 text-sm"
+            className="w-full rounded-field border border-rule bg-surface p-2 text-small text-ink focus:border-clay"
           />
           <div className="flex flex-wrap gap-3">
             <Button
@@ -359,7 +361,7 @@ function AppealCard({
             </Button>
           </div>
           {error && (
-            <p role="alert" className="text-sm text-red-700">
+            <p role="alert" className="text-small text-oxblood">
               {t("admin.actionError")}
             </p>
           )}

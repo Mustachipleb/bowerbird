@@ -15,6 +15,7 @@ M3 matching, M2 bower, M1 identity and the M0 monorepo skeleton.
 
 - [`bowerbird-spec.md`](./bowerbird-spec.md) — product spec; source of truth for _what_ we build.
 - [`docs/architecture.md`](./docs/architecture.md) — stack, repo layout, deployment, milestones; source of truth for _how_.
+- [`docs/design.md`](./docs/design.md) — visual language, design tokens, shells and page-level design plan.
 - [`docs/safety.md`](./docs/safety.md) — the trust & safety model: why blocking never reveals who blocked whom and reporting never reveals the reporter, structurally.
 - [`docs/retention.md`](./docs/retention.md) — the published retention schedule and the member-driven export/erasure.
 - [`docs/dpia.md`](./docs/dpia.md) — DPIA inputs (processing, special-category data, lawful bases, risks) for legal review; no compliance sign-off asserted.
@@ -37,7 +38,7 @@ Vitest (web) · PostgreSQL 17 (M1) · Docker Compose + Caddy · ghcr.io images.
 
 - **Nix (recommended):** `nix develop` gives you Node 24 + pnpm 12 — the
   toolchain is pinned by `flake.nix` / `flake.lock`. Without Nix: Node 24 and
-  `corepack enable` (pnpm 12.9.0 via the `packageManager` field).
+  `corepack enable` (pnpm 12.31.0 via the `packageManager` field).
 - **Docker + Compose v2** for the local services and the production stack.
 
 ## Getting started

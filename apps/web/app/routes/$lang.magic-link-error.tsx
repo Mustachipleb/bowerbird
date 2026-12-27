@@ -2,12 +2,13 @@ import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 
 import { isSupportedLocale } from "~/i18n/locales";
+import { AuthShell } from "~/components/shell/AuthShell";
 
 /**
  * One generic destination for every magic-link failure (expired, used,
  * malformed, address unavailable — the API redirects here for all of them,
  * so this page cannot and does not distinguish failure modes). No state
- * probing, no blame.
+ * probing, no blame: the letter card offers the two calm next steps.
  */
 export default function MagicLinkErrorPage() {
   const { t } = useTranslation();
@@ -15,29 +16,29 @@ export default function MagicLinkErrorPage() {
   const locale = isSupportedLocale(lang) ? lang : "nl";
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-prose flex-col gap-6 p-6">
-      <header className="flex flex-col gap-3 pt-8">
-        <h1 className="text-3xl font-semibold text-balance">{t("magicLinkError.title")}</h1>
-        <p className="text-lg leading-relaxed text-pretty">{t("magicLinkError.body")}</p>
+    <AuthShell locale={locale}>
+      <header className="flex flex-col gap-2">
+        <h1 className="font-serif text-h1 text-balance text-ink">{t("magicLinkError.title")}</h1>
+        <p className="text-body text-pretty text-ink-muted">{t("magicLinkError.body")}</p>
       </header>
 
       <nav className="flex flex-col gap-3" aria-label={t("magicLinkError.next")}>
         <Link
           to={`/${locale}/join`}
-          className="rounded-md bg-emerald-800 px-4 py-3 text-center font-medium text-white hover:bg-emerald-900"
+          className="inline-flex min-h-11 w-full items-center justify-center rounded-field bg-clay px-4 text-body font-medium text-white transition-colors hover:bg-clay-hover"
         >
           {t("magicLinkError.requestNew")}
         </Link>
         <Link
           to={`/${locale}/invite`}
-          className="rounded-md border border-emerald-800 px-4 py-3 text-center font-medium text-emerald-900 hover:bg-emerald-50"
+          className="inline-flex min-h-11 w-full items-center justify-center rounded-field border border-clay bg-surface px-4 text-body font-medium text-clay transition-colors hover:bg-clay-soft"
         >
           {t("magicLinkError.redeemInvite")}
         </Link>
-        <Link to={`/${locale}`} className="text-sm text-emerald-900 underline underline-offset-4">
+        <Link to={`/${locale}`} className="w-fit text-small text-clay underline underline-offset-4 hover:text-clay-hover">
           {t("magicLinkError.backHome")}
         </Link>
       </nav>
-    </main>
+    </AuthShell>
   );
 }

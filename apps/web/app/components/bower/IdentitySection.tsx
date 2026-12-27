@@ -74,6 +74,7 @@ export function IdentitySection({ profile }: { profile: Profile }) {
 
   return (
     <SectionCard
+      id="bower-identity"
       title={t("bower.identity.title")}
       intro={t("bower.identity.intro")}
       mutation={mutation}
@@ -135,18 +136,18 @@ export function IdentitySection({ profile }: { profile: Profile }) {
       </Field>
 
       <div className="flex flex-col gap-1.5">
-        <p className="text-sm font-medium text-stone-700">{t("bower.identity.attraction")}</p>
+        <p className="text-small font-medium text-ink">{t("bower.identity.attraction")}</p>
         <ChipGroup
           label={t("bower.identity.attraction")}
           options={attractionOptions}
           selected={attraction}
           onToggle={toggleAttraction}
         />
-        <p className="text-sm text-stone-500">{t("bower.identity.attractionHint")}</p>
+        <p className="text-small text-ink-muted">{t("bower.identity.attractionHint")}</p>
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <p className="text-sm font-medium text-stone-700">{t("bower.identity.languages")}</p>
+        <p className="text-small font-medium text-ink">{t("bower.identity.languages")}</p>
         <ChipGroup
           label={t("bower.identity.languages")}
           options={languageOptions}
@@ -154,7 +155,7 @@ export function IdentitySection({ profile }: { profile: Profile }) {
           onToggle={toggleLanguage}
           error={fieldError(mutation, "languages")}
         />
-        <p className="text-sm text-stone-500">{t("bower.identity.languagesHint")}</p>
+        <p className="text-small text-ink-muted">{t("bower.identity.languagesHint")}</p>
       </div>
     </SectionCard>
   );

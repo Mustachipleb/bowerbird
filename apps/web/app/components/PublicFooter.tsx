@@ -3,8 +3,6 @@ import { Link } from "react-router";
 
 import type { Locale } from "@bowerbird/contracts";
 
-import { LanguageSwitcher } from "~/components/LanguageSwitcher";
-
 /**
  * Footer shared by the public pages (landing, Funding & Promises, safety,
  * community guidelines). Every link is a page a signed-out visitor can read —
@@ -12,14 +10,20 @@ import { LanguageSwitcher } from "~/components/LanguageSwitcher";
  * the Funding & Promises page is "live from day one"). The transparency page
  * keeps its own footer (it predates this component and carries a back-home
  * link); this one is the canonical public navigation.
+ *
+ * No language switcher here: the header is the switcher's one canonical
+ * home (design.md §4). A second `Kies je taal` <nav> in the footer made two
+ * same-named navigation landmarks on every public page (axe
+ * landmark-unique, and a genuinely noisy screen-reader landmark list).
  */
 export function PublicFooter({ locale }: { locale: Locale }) {
   const { t } = useTranslation();
 
-  const linkClass = "text-sm text-emerald-900 underline underline-offset-4 hover:text-emerald-700";
+  const linkClass =
+    "text-small text-clay underline underline-offset-4 hover:text-clay-hover";
 
   return (
-    <footer className="flex flex-col gap-4 border-t border-stone-200 pt-6 pb-2">
+    <footer className="mt-auto flex flex-col gap-4 border-t border-rule pt-6 pb-2">
       <nav aria-label={t("footer.nav")} className="flex flex-wrap gap-x-5 gap-y-2">
         <Link to={`/${locale}/funding`} className={linkClass}>
           {t("footer.funding")}
@@ -34,7 +38,6 @@ export function PublicFooter({ locale }: { locale: Locale }) {
           {t("footer.transparency")}
         </Link>
       </nav>
-      <LanguageSwitcher />
     </footer>
   );
 }

@@ -508,6 +508,19 @@ Launch readiness (TODO P4). Decisions recorded as they land.
      revision; the SW source moved to `app/sw.js` (injectManifest, plain JS,
      `rollupFormat: "iife"` for classic registration). The browser suite
      asserts the shell is precached.
+    - **Build note (found while self-hosting the display font, redesign
+     Phase 1)**: vite-plugin-pwa reads precache glob options from the
+     `workbox` section only in generateSW mode — in injectManifest mode the
+     `workbox.globDirectory`/`globPatterns` were silently ignored and
+     workbox fell back to its default patterns (`js,css,html,png,svg,jpg,jpeg`
+     — no `woff2`). Every existing artefact happened to match the defaults,
+     so the bug was latent until the first committed woff2 subset: the
+     fonts copied to `build/client/fonts/` but never entered the precache
+     manifest. Fix: the glob options now live under `injectManifest`
+     (`apps/web/vite.config.ts`); the build log and the generated `sw.js`
+     are the proof (the manifest lists both woff2 files). Rule of thumb:
+     whatever you add to `public/` that must survive offline must match a
+     pattern in the `injectManifest` section.
 
 3. **Funding & Promises / safety / community-guidelines pages (TODO
    P4-3)** — three public routes (`/funding`, `/safety`,

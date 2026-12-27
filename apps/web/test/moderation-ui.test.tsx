@@ -234,7 +234,9 @@ describe("TransparencyPage (public aggregates)", () => {
     await i18n.changeLanguage("nl");
     renderAt("/nl/transparency", <TransparencyPage />);
 
-    expect(await screen.findByText("Transparantie")).toBeDefined();
+    // Heading-scoped: the public shell's header also carries the
+    // "Transparantie" link (design.md §4).
+    expect(await screen.findByRole("heading", { name: "Transparantie" })).toBeDefined();
     // Wait for the DATA (the heading renders while loading).
     expect(await screen.findByText("Meldingen ontvangen")).toBeDefined();
     // The received count renders.
@@ -244,8 +246,9 @@ describe("TransparencyPage (public aggregates)", () => {
     expect(screen.getByText("Vrouwen")).toBeDefined();
     // Median response renders as days.
     expect(screen.getByText("1.5")).toBeDefined();
-    // Single point of contact: the in-app complaint flow.
-    expect(screen.getByText("Enkel contactpunt")).toBeDefined();
+    // Single point of contact: the in-app complaint flow. Heading-scoped:
+    // the "On this page" TOC also carries the section title (design.md §5).
+    expect(screen.getByRole("heading", { name: "Enkel contactpunt" })).toBeDefined();
     expect(screen.getByText(/klachtenformulier in de app/)).toBeDefined();
   });
 
@@ -253,10 +256,12 @@ describe("TransparencyPage (public aggregates)", () => {
     stubModerationUiApi();
     await i18n.changeLanguage("fr");
     renderAt("/fr/transparency", <TransparencyPage />);
-    expect(await screen.findByText("Transparence")).toBeDefined();
+    // Heading-scoped: the public shell's header also carries the link.
+    expect(await screen.findByRole("heading", { name: "Transparence" })).toBeDefined();
     // Wait for the DATA (the heading renders while loading).
     expect(await screen.findByText("Signalements reçus")).toBeDefined();
-    expect(screen.getByText("Point de contact unique")).toBeDefined();
+    // Heading-scoped: the "On this page" TOC also carries the title.
+    expect(screen.getByRole("heading", { name: "Point de contact unique" })).toBeDefined();
   });
 });
 
