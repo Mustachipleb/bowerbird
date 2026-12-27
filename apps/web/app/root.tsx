@@ -15,6 +15,7 @@ import { DEFAULT_LOCALE, isSupportedLocale, type Locale } from "~/i18n/locales";
 import { SessionProvider } from "~/lib/session";
 import { UpdatePrompt } from "~/components/UpdatePrompt";
 import { SkipLink } from "~/components/ui/SkipLink";
+import { PerchedBird, Sprig, TwigDivider } from "~/components/ui/motifs";
 import "./app.css";
 
 export const links: Route.LinksFunction = () => [
@@ -97,8 +98,18 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 
   return (
     <main id="main" className="mx-auto flex min-h-dvh max-w-prose flex-col justify-center gap-4 p-6">
+      {/* The field-sketch vignette (character pass P6-4): a 404 gets the
+          perched bird + twig divider — the same quiet exit as the
+          NotFoundPage — and a generic failure a small sprig. Kind and
+          intentional, never blame (HANDOFF §5B). */}
+      {notFound ? (
+        <PerchedBird className="h-12 w-12 text-clay" />
+      ) : (
+        <Sprig className="h-9 w-9 text-ink-muted" />
+      )}
       <h1 className="font-serif text-h1 text-ink">{message}</h1>
       <p className="text-body text-ink-muted">{details}</p>
+      {notFound ? <TwigDivider className="h-4 w-44 text-ink-muted" /> : null}
       {notFound ? (
         <Link to={`/${lng}`} className="w-fit text-clay underline underline-offset-4 hover:text-clay-hover">
           {t("notFound.home")}

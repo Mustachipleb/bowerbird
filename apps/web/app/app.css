@@ -257,4 +257,25 @@
     border-top: 4px double var(--color-rule);
     padding-top: 1rem;
   }
+
+  /* Auth letter card (character pass P6-4, HANDOFF §5B): two soft
+   * horizontal fold creases — the letter was folded in thirds — in ink
+   * alpha only (Dark Reader friendly), no motion. */
+  .paper-fold {
+    background-image:
+      linear-gradient(
+        to bottom,
+        transparent calc(33% - 1px),
+        rgb(42 33 27 / 0.05) calc(33% - 1px),
+        rgb(42 33 27 / 0.05) 33%,
+        transparent 33%
+      ),
+      linear-gradient(
+        to bottom,
+        transparent calc(66% - 1px),
+        rgb(42 33 27 / 0.05) calc(66% - 1px),
+        rgb(42 33 27 / 0.05) 66%,
+        transparent 66%
+      );
+  }
 }

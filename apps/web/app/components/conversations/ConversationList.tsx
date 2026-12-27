@@ -9,6 +9,7 @@ import { api } from "~/lib/api";
 import { ConversationListItem } from "~/components/conversations/ConversationListItem";
 import { MemberShell } from "~/components/shell/MemberShell";
 import { EmptyState } from "~/components/ui/EmptyState";
+import { FoldedNote } from "~/components/ui/motifs";
 import { PageHeader } from "~/components/ui/PageHeader";
 
 /**
@@ -64,6 +65,7 @@ export function ConversationList({
       ) : conversations.length === 0 ? (
         <EmptyState
           title={view === "archived" ? t("conversations.emptyArchived") : t("conversations.empty")}
+          motif={<FoldedNote className="h-8 w-8 text-ink-muted" />}
         />
       ) : (
         <div className="flex flex-col gap-4">

@@ -325,3 +325,68 @@ export function NotebookVignette({ className = "" }: MotifProps) {
     </svg>
   );
 }
+
+/**
+ * A postmark: the circular cancellation stamp with its wavy killer lines —
+ * the auth letter card's "sent through the mail" mark (HANDOFF §5B). The
+ * leaf inside keeps it botanical; no text baked in (no fabricated dates).
+ */
+export function Postmark({ className = "" }: MotifProps) {
+  return (
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      viewBox="0 0 64 48"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <circle cx="24" cy="24" r="20" />
+      <circle cx="24" cy="24" r="15.5" />
+      {/* a pressed leaf inside the stamp */}
+      <path d="M24 15c-3.6 2.8-5.5 6-5.5 9.6 0 3.8 2.2 6.6 5.5 8 3.3-1.4 5.5-4.2 5.5-8 0-3.6-1.9-6.8-5.5-9.6Z" />
+      <path d="M24 17.5v13" />
+      {/* the killer lines */}
+      <path d="M47 15c4 2.2 8 2.2 12 0" />
+      <path d="M47 24c4 2.2 8 2.2 12 0" />
+      <path d="M47 33c4 2.2 8 2.2 12 0" />
+    </svg>
+  );
+}
+
+/**
+ * A wax seal with a check at its centre — the confirmation moment: the
+ * letter is sealed and on its way (HANDOFF §5B, check-email). The beaded
+ * rim reads as melted wax; the check is its only "state".
+ */
+export function WaxSeal({ className = "" }: MotifProps) {
+  return (
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      viewBox="0 0 48 48"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <circle cx="24" cy="24" r="15" />
+      <circle cx="24" cy="24" r="11" />
+      <path d="M19.5 24.5l3.2 3.2 6.3-7.4" />
+      {/* the melted bead rim */}
+      <circle cx="24" cy="6.5" r="1.4" fill="currentColor" stroke="none" />
+      <circle cx="36.6" cy="11.4" r="1.4" fill="currentColor" stroke="none" />
+      <circle cx="41.5" cy="24" r="1.4" fill="currentColor" stroke="none" />
+      <circle cx="36.6" cy="36.6" r="1.4" fill="currentColor" stroke="none" />
+      <circle cx="24" cy="41.5" r="1.4" fill="currentColor" stroke="none" />
+      <circle cx="11.4" cy="36.6" r="1.4" fill="currentColor" stroke="none" />
+      <circle cx="6.5" cy="24" r="1.4" fill="currentColor" stroke="none" />
+      <circle cx="11.4" cy="11.4" r="1.4" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}

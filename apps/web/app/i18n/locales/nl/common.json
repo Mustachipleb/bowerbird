@@ -81,7 +81,8 @@
     "title": "Check je mailbox",
     "body": "Als er een link voor je klaarligt, staat die nu in je mailbox. De link is een tijdje geldig en slechts één keer te gebruiken.",
     "spam": "Niets gezien? Check ook je spamfolder.",
-    "backHome": "Terug naar de startpagina"
+    "backHome": "Terug naar de startpagina",
+    "sealedNote": "Je brief is verzegeld en onderweg."
   },
   "magicLinkError": {
     "title": "Deze link werkt niet meer",

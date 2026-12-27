@@ -81,7 +81,8 @@
     "title": "Consulte ta boîte mail",
     "body": "Si un lien t'attend, il est maintenant dans ta boîte mail. Le lien est valable un moment et ne peut être utilisé qu'une seule fois.",
     "spam": "Rien vu ? Jette aussi un œil aux indésirables.",
-    "backHome": "Retour à l'accueil"
+    "backHome": "Retour à l'accueil",
+    "sealedNote": "Votre lettre est scellée et en route."
   },
   "magicLinkError": {
     "title": "Ce lien n'est plus valide",

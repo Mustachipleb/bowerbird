@@ -12,6 +12,7 @@ import { CandidateFacts } from "~/components/introductions/CandidateFacts";
 import { IntroductionCard } from "~/components/introductions/IntroductionCard";
 import { MemberShell } from "~/components/shell/MemberShell";
 import { EmptyState } from "~/components/ui/EmptyState";
+import { PerchedBird } from "~/components/ui/motifs";
 import { Notice } from "~/components/ui/Notice";
 import { PageHeader } from "~/components/ui/PageHeader";
 
@@ -119,8 +120,12 @@ function IntroductionsContent({ locale }: { locale: Locale }) {
           )}
 
           {set.introductions.length === 0 ? (
-            // A composed empty day — intentional, not broken (§6).
-            <EmptyState title={t("introductions.empty")} />
+            // A composed empty day — intentional, not broken (§6). The
+            // perched bird keeps the quiet moment kind (P6-4).
+            <EmptyState
+              title={t("introductions.empty")}
+              motif={<PerchedBird className="h-9 w-9 text-ink-muted" />}
+            />
           ) : (
             set.introductions.map((introduction, index) => (
               <IntroductionCard

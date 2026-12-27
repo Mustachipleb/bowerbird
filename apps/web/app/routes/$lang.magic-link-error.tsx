@@ -3,12 +3,16 @@ import { Link, useParams } from "react-router";
 
 import { isSupportedLocale } from "~/i18n/locales";
 import { AuthShell } from "~/components/shell/AuthShell";
+import { FoldedNote } from "~/components/ui/motifs";
 
 /**
  * One generic destination for every magic-link failure (expired, used,
  * malformed, address unavailable — the API redirects here for all of them,
  * so this page cannot and does not distinguish failure modes). No state
  * probing, no blame: the letter card offers the two calm next steps.
+ *
+ * The folded note (HANDOFF §5B, character pass P6-4) keeps the state kind
+ * and intentional — a letter that didn't arrive, not an error to blame.
  */
 export default function MagicLinkErrorPage() {
   const { t } = useTranslation();
@@ -17,6 +21,7 @@ export default function MagicLinkErrorPage() {
 
   return (
     <AuthShell locale={locale}>
+      <FoldedNote className="h-10 w-10 text-clay" />
       <header className="flex flex-col gap-2">
         <h1 className="font-serif text-h1 text-balance text-ink">{t("magicLinkError.title")}</h1>
         <p className="text-body text-pretty text-ink-muted">{t("magicLinkError.body")}</p>
