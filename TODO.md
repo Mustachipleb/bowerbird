@@ -981,7 +981,32 @@ through someone they trust").
 
 ## P4 — M6: Launch readiness
 
-### [ ] P4-1 — Installable PWA (privacy-safe)
+### [x] P4-1 — Installable PWA (privacy-safe) (2026-12-27)
+
+Done — `vite-plugin-pwa` (Workbox generateSW) wired in
+`apps/web/vite.config.ts`: precache = build artefacts only (hashed
+JS/CSS/shell/committed icons — generated dependency-free by
+`scripts/generate-icons.mjs`, 4x-supersampled origami-bird mark in
+emerald-800/stone-50, maskable variant included); **no runtimeCaching at
+all** → `/api/*` (incl. photos) is always network-only; navigate fallback
+denylists `/api`. Manifest: brand + icons + colours + `start_url: "/"`
+(locale-redirect route) + standalone; **no description/lang** — a static
+manifest can't be localised and every string must exist in nl/fr/en
+(documented decision). Manifest link via the root route's `links` export
+(the plugin's HTML injection is overwritten by RR's SPA shell generation —
+found by the e2e). Updates: hand-rolled `app/lib/pwa.ts` (no
+workbox-window dep) + one quiet dismissible `UpdatePrompt` banner —
+nothing reloads without the member pressing the button (SKIP_WAITING →
+one reload); registration inert outside production builds. nginx:
+`no-cache` for sw.js/manifest, short cache for icons (Caddy proxies to
+nginx; no Caddy change needed). Docs: architecture §0 M6.1 + §7 (31
+checks), README "Installable app (M6)". Tests: `test/pwa.test.ts` (7 —
+inert in dev/test, update-found/already-waiting/dispose/failing-register,
+activateUpdate SKIP_WAITING+reload); browser e2e +4 checks (built manifest
+fields, sw.js posture incl. no `/api` precache + denylist + SKIP_WAITING,
+live Firefox registration + manifest link/content-type, **Cache API holds
+zero `/api` entries after real traffic** — the privacy guarantee, tested).
+Full `pnpm test:e2e` green: 31/31 browser checks.
 
 - Add `vite-plugin-pwa`/Workbox config: manifest (name, icons generated/
   committed, theme, start_url respecting locale redirect, display

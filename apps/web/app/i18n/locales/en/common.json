@@ -537,5 +537,10 @@
     "contactBody": "Complaints and questions about the service go through the in-app complaint flow (Account → Safety & reports). They are handled internally (DSA Art. 20) and every outcome carries a statement of reason.",
     "open": "View the figures",
     "backHome": "Back to home"
+  },
+  "pwa": {
+    "updateAvailable": "A new version of Bowerbird is available.",
+    "reload": "Reload now",
+    "dismiss": "Later"
   }
 }

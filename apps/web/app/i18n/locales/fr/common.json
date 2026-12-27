@@ -537,5 +537,10 @@
     "contactBody": "Les plaintes et questions sur le service passent par le formulaire de plainte dans l'application (Compte → Sécurité et signalements). Elles sont traitées en interne (DSA article 20) et chaque résultat comporte une motivation.",
     "open": "Voir les chiffres",
     "backHome": "Retour à l'accueil"
+  },
+  "pwa": {
+    "updateAvailable": "Une nouvelle version de Bowerbird est disponible.",
+    "reload": "Actualiser maintenant",
+    "dismiss": "Plus tard"
   }
 }

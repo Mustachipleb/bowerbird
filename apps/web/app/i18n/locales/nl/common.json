@@ -537,5 +537,10 @@
     "contactBody": "Klachten en vragen over de dienst lopen via het klachtenformulier in de app (Account → Veiligheid & meldingen). Ze worden intern afgehandeld (DSA-artikel 20) en elk resultaat bevat een motivatie.",
     "open": "Cijfers bekijken",
     "backHome": "Terug naar home"
+  },
+  "pwa": {
+    "updateAvailable": "Er is een nieuwe versie van Bowerbird beschikbaar.",
+    "reload": "Nu vernieuwen",
+    "dismiss": "Later"
   }
 }

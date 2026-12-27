@@ -12,9 +12,15 @@ import type { Route } from "./+types/root";
 import i18n from "~/i18n/config";
 import { DEFAULT_LOCALE, isSupportedLocale, type Locale } from "~/i18n/locales";
 import { SessionProvider } from "~/lib/session";
+import { UpdatePrompt } from "~/components/UpdatePrompt";
 import "./app.css";
 
-export const links: Route.LinksFunction = () => [];
+export const links: Route.LinksFunction = () => [
+  // Web manifest (TODO P4-1). Declared here rather than relying on
+  // vite-plugin-pwa's HTML injection: React Router regenerates the SPA
+  // shell's index.html after Vite's transform hooks, which would drop it.
+  { rel: "manifest", href: "/manifest.webmanifest" },
+];
 
 /**
  * HTML shell. `<html lang>` defaults to nl; the locale layout updates it
@@ -42,6 +48,9 @@ export default function App() {
   return (
     <SessionProvider>
       <Outlet />
+      {/* Quiet, opt-in "new version" banner (TODO P4-1); inert outside
+          production builds with a waiting service worker. */}
+      <UpdatePrompt />
     </SessionProvider>
   );
 }

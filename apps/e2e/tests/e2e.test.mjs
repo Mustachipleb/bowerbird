@@ -521,6 +521,115 @@ describe("introductions (M3)", () => {
   });
 });
 
+describe("PWA (M6 — installable, privacy-safe app shell)", () => {
+  const CLIENT_DIR = fileURLToPath(new URL("../../web/build/client/", import.meta.url));
+
+  it("the build emits a localised-free manifest with brand + icons only", () => {
+    const manifestPath = join(CLIENT_DIR, "manifest.webmanifest");
+    assert.ok(existsSync(manifestPath), "manifest.webmanifest is built");
+    const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+    assert.equal(manifest.name, "Bowerbird");
+    assert.equal(manifest.short_name, "Bowerbird");
+    assert.equal(manifest.start_url, "/", "start_url is the locale-redirect route");
+    assert.equal(manifest.display, "standalone");
+    assert.equal(manifest.theme_color, "#065f46");
+    assert.equal(manifest.background_color, "#fafaf9");
+    assert.equal(manifest.icons.length, 3);
+    assert.ok(
+      manifest.icons.some((icon) => icon.purpose === "maskable"),
+      "a maskable icon exists for Android masks",
+    );
+    // No `description`/`lang`: a static manifest cannot be localised and
+    // every user-facing string must exist in nl/fr/en (TODO P4-1 decision).
+    assert.equal(manifest.description, undefined);
+    assert.equal(manifest.lang, undefined);
+  });
+
+  it("the service worker precaches build artefacts only — never /api", () => {
+    const swPath = join(CLIENT_DIR, "sw.js");
+    assert.ok(existsSync(swPath), "sw.js is built");
+    const sw = readFileSync(swPath, "utf8");
+    // Precache manifest = build artefacts; extract every precached URL.
+    // NB: match real API *paths* (pathname), not substrings — the web
+    // client's own bundle is literally named `assets/api-*.js`.
+    const urls = [...sw.matchAll(/\{url:"([^"]+)"/g)].map((m) => m[1]);
+    assert.ok(urls.length > 10, `precache manifest has entries (got ${urls.length})`);
+    const apiLike = urls.filter((url) => {
+      const path = url.startsWith("http") ? new URL(url).pathname : url;
+      return path === "/api" || path.startsWith("/api/");
+    });
+    assert.deepEqual(apiLike, [], "no /api URL is ever precached");
+    // Navigations to /api must never fall back to the SPA shell…
+    assert.match(sw, /denylist:\[[^\]]*api/, "navigate fallback denylists /api");
+    // …and there is no runtime caching of anything (privacy: API/photo
+    // responses are never stored by the app shell).
+    assert.ok(!/runtimeCaching/.test(sw), "no runtimeCaching configuration");
+    // Respectful updates: the worker accepts SKIP_WAITING from the UI only.
+    assert.match(sw, /SKIP_WAITING/);
+  });
+
+  it(
+    "the browser registers the SW and links the manifest",
+    async () => {
+      await browser.navAndWait("/nl");
+      await browser.waitForHydration();
+      // The manifest link is in the served HTML.
+      const manifestHref = await session.exec(
+        "const cb = arguments[arguments.length - 1]; cb(document.querySelector('link[rel=\"manifest\"]')?.href ?? null);",
+      );
+      assert.ok(manifestHref !== null, "index.html links the web manifest");
+      // The manifest itself is served with the right type.
+      const manifestResponse = await fetch(`${BASE_URL}/manifest.webmanifest`);
+      assert.equal(manifestResponse.status, 200);
+      assert.match(
+        manifestResponse.headers.get("content-type") ?? "",
+        /application\/manifest\+json/,
+      );
+      // Firefox registers /sw.js (127.0.0.1 is a trustworthy origin).
+      await browser.waitFor("service worker registration", async () => {
+        const registration = await session.exec(
+          "const cb = arguments[arguments.length - 1]; navigator.serviceWorker.getRegistration().then((r) => cb(r ? { scope: r.scope, active: !!r.active } : null));",
+        );
+        return registration !== null && registration.active === true ? registration : null;
+      });
+    },
+    { timeout: 60_000 },
+  );
+
+  it(
+    "no /api response is ever stored in a cache (the privacy guarantee)",
+    async () => {
+      await browser.navAndWait("/nl/account");
+      await browser.waitForHydration();
+      // The app has now made several /api calls (session, account data) with
+      // the SW active — none of them may live in any Cache.
+      const cacheReport = await session.exec(`
+      const cb = arguments[arguments.length - 1];
+      (async () => {
+        const names = await caches.keys();
+        const apiEntries = [];
+        let total = 0;
+        for (const name of names) {
+          const cache = await caches.open(name);
+          const keys = await cache.keys();
+          total += keys.length;
+          for (const key of keys) {
+            // Real API paths only — the web client's own bundle is named
+            // assets/api-*.js and must not false-positive.
+            const path = new URL(key.url).pathname;
+            if (path === "/api" || path.startsWith("/api/")) apiEntries.push(key.url);
+          }
+        }
+        cb({ names, total, apiEntries });
+      })();
+    `);
+      assert.ok(cacheReport.total > 0, "the precache actually holds the app shell");
+      assert.deepEqual(cacheReport.apiEntries, [], "no /api URL in any cache");
+    },
+    { timeout: 60_000 },
+  );
+});
+
 describe("accessibility (axe — zero serious/critical violations)", () => {
   /** Per-page readiness so axe runs on the settled UI, not a spinner. */
   const readyChecks = {

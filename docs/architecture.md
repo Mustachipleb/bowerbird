@@ -437,6 +437,44 @@ schedule in `docs/retention.md`; this section records the architecture.
    through pg-boss (M4); the member-driven erasure above. Every mechanism is
    code, named in the doc.
 
+### M6 (2026-12-27)
+
+Launch readiness (TODO P4). Decisions recorded as they land.
+
+1. **Installable PWA (TODO P4-1)** — `vite-plugin-pwa` (Workbox
+   `generateSW`) in `apps/web/vite.config.ts`:
+   - **Precache = build artefacts only** (hashed JS/CSS, the SPA shell, the
+     committed brand icons). There is deliberately **no `runtimeCaching`**,
+     so every `/api/*` response — sessions, profiles, introductions,
+     messages, photos — goes straight to the network and is never stored by
+     the app shell; the navigation fallback additionally denylists `/api` so
+     the shell is never served for an API navigation. The browser suite
+     asserts both the built `sw.js` (no `/api` precache entry, denylist
+     present) and the live **Cache API after real API traffic** (zero `/api`
+     entries) — the privacy guarantee, tested.
+   - **Manifest**: brand name + icons (192/512/maskable, generated
+     dependency-free by `apps/web/scripts/generate-icons.mjs` and
+     committed) + `theme_color`/`background_color` + `start_url: "/"` (the
+     locale-redirect route — an install never lands on a stale deep link) +
+     `display: standalone`. **No `description`/`lang`**: a static manifest
+     cannot be localised and every user-facing string must exist in nl/fr/en
+     — so the manifest carries no prose at all (decision; the install
+     dialog shows the brand + page title instead). The link is declared via
+     the root route's `links` export, not the plugin's HTML injection —
+     React Router regenerates the SPA shell after Vite's transform hooks.
+   - **Updates are respectful**: `registerType: prompt` semantics,
+     hand-rolled in `app/lib/pwa.ts` (no `workbox-window` dependency): a
+     waiting worker surfaces ONE quiet banner (`UpdatePrompt`); nothing
+     reloads until the member presses the button (SKIP_WAITING → one
+     reload). Dismissing keeps the current version. Registration is inert
+     outside production builds (dev/test never touch `navigator.serviceWorker`).
+   - **Serving**: nginx sends `Cache-Control: no-cache` for `sw.js` +
+     `manifest.webmanifest` (a stale SW pins the app to an old version),
+     short-cache for icons, immutable for hashed assets (existing rule).
+   - Offline behaviour: the shell loads from the precache; every API call is
+     network-only, so an offline session shows the app's normal error
+     states — **no stale data is ever presented** (the deliberate posture).
+
 ---
 
 ## 1. Decisions at a glance
@@ -593,8 +631,10 @@ Hetzner Object Storage: photos (S3-compatible, EU)
   (six sections with save/reload/API verification, photo resize + EXIF-strip
   proof on the served bytes, the six-photo cap, the conditional smoking
   follow-up, the questionnaire cap, fr/en surfaces) → daily introductions
-  (the account CTA, the settled daily set, no raw keys, no percentage) —
-  27 checks, CI job `browser-e2e`. Not Playwright: the development machines
+  (the account CTA, the settled daily set, no raw keys, no percentage) →
+  PWA (built manifest + SW, live registration in Firefox, and the Cache-API
+  proof that no `/api` response is ever stored) — 31 checks, CI job
+  `browser-e2e`. Not Playwright: the development machines
   are NixOS, where Playwright's downloaded browsers cannot run (stub loader
   refuses generic ELF binaries) while nix-built Firefox + geckodriver work;
   CI uses the runner's preinstalled Firefox + a pinned geckodriver download.

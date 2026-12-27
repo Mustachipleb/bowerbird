@@ -202,6 +202,26 @@ anywhere — an ending is a state, not a blame).
   (magic-link) plus a vouching invite; there is no ID check, no trust score
   and no badge anywhere — verification is a door, not a status symbol.
 
+## Installable app (M6 — PWA)
+
+Bowerbird is an installable PWA (add to home screen on mobile/desktop):
+`vite-plugin-pwa`/Workbox with a committed, dependency-free icon set
+(`apps/web/scripts/generate-icons.mjs` regenerates them).
+
+- **Privacy-safe by construction**: the service worker precaches **build
+  artefacts only** (app shell, hashed assets, icons). There is no runtime
+  caching — every `/api/*` call (session, profile, introductions, messages,
+  photos) is network-only and can never be stored by the app shell. The
+  browser e2e suite proves it: the built `sw.js` holds no `/api` entry and
+  the live Cache API stays empty of `/api` URLs after real traffic.
+- **Offline = shell only**: with no network the app loads but shows its
+  normal error states — it never presents stale data.
+- **Respectful updates**: a new version never reloads anything by itself;
+  one quiet banner appears and the member chooses when to move to it.
+- The web manifest carries brand + icons only — no prose, because a static
+  manifest cannot be localised and every user-facing string must exist in
+  nl/fr/en (decision recorded in architecture §0 M6).
+
 ## Quality gates
 
 ```sh
@@ -228,8 +248,10 @@ real Firefox — invite redemption → magic-link sign-in → the bower's six
 sections (save + reload + API verification), photo upload with the
 resize/EXIF-strip proof on the served bytes, the six-photo cap, the
 conditional smoking follow-up, the questionnaire cap, the fr/en surfaces,
-the daily introductions page, the conversations page — followed by axe
-over twelve key pages (zero serious/critical violations). CI runs it as
+the daily introductions page, the conversations page, the PWA checks
+(manifest + service worker built, registered in Firefox, and the Cache-API
+proof that no `/api` response is ever stored) — followed by axe over
+twelve key pages (zero serious/critical violations). CI runs it as
 the `browser-e2e` job.
 
 Prerequisites locally:
