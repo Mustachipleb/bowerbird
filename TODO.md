@@ -1257,25 +1257,56 @@ accessibility.md` = honest WCAG 2.2 AA checklist (automated coverage vs
 
 ## P5 — Human/operator & legal checklist (do not fabricate; prepare docs only)
 
+**Status (2026-12-27): intentionally left open — every build-side
+preparation is done; these six items are human/legal/operator work that
+the build agent cannot perform and must not fake.** The prepared material
+for each is in place (see `docs/launch-checklist.md`, which consolidates
+all of it with a pre-launch sign-off gate):
+
 - [ ] **[HUMAN]** Legal entity vzw/ASBL statutes, governance/member rights,
       banking, member-vote conversion clause (spec §6.1/§8.2).
+      — prepared: the structure is stated on the public `/funding` page
+      (no payment gating); statutes themselves are Phase 0 admin
+      (`docs/launch-checklist.md` §1).
 - [ ] **[HUMAN]** Legal review/DPO opinion (Art. 37), DPIA sign-off,
       consumer-law review before any dues (spec §6.1/§8.1); review our
       `docs/dpia.md` + `docs/records-of-processing.md`.
+      — prepared: `docs/dpia.md` (inputs, no sign-off asserted),
+      `docs/records-of-processing.md` (Art. 30), `docs/launch-checklist.md`
+      §2/§4 (DPO question, breach/DSR runbooks, consumer-law gate).
 - [ ] **[HUMAN]** Confirm Belgian DSA Digital Services Coordinator / VRM
       posture at launch; publish single point of contact.
+      — prepared: single point of contact exists as the in-app complaint
+      flow (`docs/safety.md` §6, `/nl/transparency`); the DSC/VRM
+      confirmation is `docs/launch-checklist.md` §3.
 - [ ] **[HUMAN]** GitHub org/repo, ghcr package ownership, VPS/domain/DNS,
       deploy SSH keys and secrets; SMTP provider/domain/credentials;
       optional backup storage credentials/restic key.
+      — prepared: `deploy/.env.example` + README "Deployment secrets"
+      (GitHub-side), `deploy/backup/README.md` §6 (restic/bucket); no
+      credentials are committed anywhere.
 - [ ] **[HUMAN]** Decide/approve any future third-party services
       (Sentry/GlitchTip, Stripe donations, email provider, age/ID vendor);
       no code depends on them now.
+      — verified: source scan shows zero analytics/tracking SDKs and no
+      external resource loads; the processor list is exactly
+      `docs/dpia.md` §7 (email/storage/hosting/push-service).
 - [ ] **[HUMAN]** Dues amount and any future §8.1 proposal/vote/notice;
       donation rails/legal if/when enabled; keep no feature gating.
+      — prepared: the §8.1 process + guarantees are published on
+      `/funding`; no payment integration exists; no feature is gated.
 
 ---
 
 ## Definition of done for the whole run
+
+**Final state (2026-12-27): every P0–P4 item is completed and committed
+(P4-5 `a875a81`, P4-6 `a18ac25`); P5 remains intentionally open as
+[HUMAN] work with all build-side preparation done (notes above). Full
+CI-equivalent gates green at the final commit: lint, typecheck, test
+(contracts 111 / API 218 unit + 122 integration + 3 e2e / web 143),
+i18n 541×3, build, browser e2e 35/35 (incl. the production CSP and axe on
+15 pages).**
 
 - Every P0–P4 checkbox completed (or honestly left open with a documented
   reason if blocked by human/legal/external credentials; never fake).
@@ -1288,4 +1319,5 @@ accessibility.md` = honest WCAG 2.2 AA checklist (automated coverage vs
   export/delete).
 - Documentation (`README.md`, `docs/architecture.md` §0 and roadmap,
   `docs/retention.md`, `docs/dpia.md`, `docs/records-of-processing.md`,
-  `docs/launch-checklist.md`) accurately describes the implementation.
+  `docs/launch-checklist.md`, `docs/accessibility.md`,
+  `deploy/backup/README.md`) accurately describes the implementation.
