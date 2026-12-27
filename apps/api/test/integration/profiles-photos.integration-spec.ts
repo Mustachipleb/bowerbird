@@ -103,6 +103,7 @@ describe("Bower: profiles + photos (integration)", () => {
       genderNote: null,
       pronouns: null,
       attraction: [],
+      languages: [],
       intent: null,
       relationshipStyle: null,
       birthYear: null,
@@ -138,6 +139,32 @@ describe("Bower: profiles + photos (integration)", () => {
       pronouns: "they/them",
       attraction: ["women", "nonbinary_people"],
     });
+  });
+
+  it("round-trips spoken languages (M3, declared-only matching input)", async () => {
+    const res = await withSession(alice.cookie)
+      .put("/api/me/profile")
+      .send({ languages: ["nl", "fr"] })
+      .expect(200);
+    expect(res.body.languages).toEqual(["nl", "fr"]);
+
+    // Clearing means [] (undeclared — matching falls back to the locale),
+    // never NULL: the stored shape is always an array.
+    const cleared = await withSession(alice.cookie)
+      .put("/api/me/profile")
+      .send({ languages: null })
+      .expect(200);
+    expect(cleared.body.languages).toEqual([]);
+  });
+
+  it("rejects invalid spoken languages (empty, duplicate, unknown)", async () => {
+    for (const bad of [[], ["nl", "nl"], ["de"], ["nl", "fr", "en", "nl"]]) {
+      const res = await withSession(alice.cookie)
+        .put("/api/me/profile")
+        .send({ languages: bad })
+        .expect(400);
+      expect(res.body.code).toBe("validation_failed");
+    }
   });
 
   it("round-trips the looking-for section (intent/style/birth year/city/bio/ages)", async () => {
@@ -228,14 +255,20 @@ describe("Bower: profiles + photos (integration)", () => {
   it("clears fields sent as null (and keeps structured fields empty, not NULL)", async () => {
     await withSession(alice.cookie)
       .put("/api/me/profile")
-      .send({ gender: "man", pronouns: "he/him", attraction: ["men"], city: "Utrecht" })
+      .send({
+        gender: "man",
+        pronouns: "he/him",
+        attraction: ["men"],
+        languages: ["nl"],
+        city: "Utrecht",
+      })
       .expect(200);
 
     const res = await withSession(alice.cookie)
       .put("/api/me/profile")
-      .send({ pronouns: null, attraction: null, city: null })
+      .send({ pronouns: null, attraction: null, languages: null, city: null })
       .expect(200);
-    expect(res.body).toMatchObject({ pronouns: null, attraction: [], city: null });
+    expect(res.body).toMatchObject({ pronouns: null, attraction: [], languages: [], city: null });
     // Untouched field survives the clear.
     expect(res.body.gender).toBe("man");
   });

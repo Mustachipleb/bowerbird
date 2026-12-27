@@ -6,5 +6,6 @@ export * from "./health.js";
 export * from "./intake.js";
 export * from "./invites.js";
 export * from "./locales.js";
+export * from "./matching.js";
 export * from "./photo.js";
 export * from "./profile.js";

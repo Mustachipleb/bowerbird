@@ -15,6 +15,13 @@
       "when": 1798318920999,
       "tag": "0001_chilly_lyja",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798338007785,
+      "tag": "0002_brief_groot",
+      "breakpoints": true
     }
   ]
 }

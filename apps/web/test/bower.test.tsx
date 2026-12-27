@@ -28,6 +28,7 @@ const PROFILE: Profile = {
   genderNote: null,
   pronouns: null,
   attraction: [],
+  languages: [],
   intent: null,
   relationshipStyle: null,
   birthYear: null,
@@ -69,11 +70,13 @@ function jsonResponse(body: unknown, status = 200): Response {
  * tests can assert on PUT bodies (section-wise patches) and POST/DELETE
  * calls.
  */
-function stubBowerApi(options: {
-  session?: typeof SESSION | null;
-  profile?: Profile;
-  photos?: (typeof PHOTO)[];
-} = {}) {
+function stubBowerApi(
+  options: {
+    session?: typeof SESSION | null;
+    profile?: Profile;
+    photos?: (typeof PHOTO)[];
+  } = {},
+) {
   const puts: Record<string, unknown>[] = [];
   const posts: FormData[] = [];
   const deletes: string[] = [];
@@ -85,13 +88,22 @@ function stubBowerApi(options: {
     const method = init?.method ?? "GET";
 
     if (url === "/api/auth/session") {
-      return options.session === null ? jsonResponse({ code: "unauthorized" }, 401) : jsonResponse(options.session ?? SESSION);
+      return options.session === null
+        ? jsonResponse({ code: "unauthorized" }, 401)
+        : jsonResponse(options.session ?? SESSION);
     }
     if (url === "/api/me/profile") {
       if (method === "PUT") {
         const patch = JSON.parse(String(init?.body)) as Record<string, unknown>;
         puts.push(patch);
-        return jsonResponse({ ...PROFILE, ...options.profile, ...patch });
+        // The server normalises a cleared attraction/languages to [] before
+        // returning (profiles.service.ts — the stored shape is always an
+        // array); the stub mirrors that so the response satisfies
+        // profileSchema exactly like the real endpoint.
+        const merged: Record<string, unknown> = { ...PROFILE, ...options.profile, ...patch };
+        if (!Array.isArray(merged.attraction)) merged.attraction = [];
+        if (!Array.isArray(merged.languages)) merged.languages = [];
+        return jsonResponse(merged);
       }
       return jsonResponse(options.profile ?? PROFILE);
     }
@@ -190,8 +202,12 @@ describe("IdentitySection", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Vrouwen" }));
     fireEvent.click(screen.getByRole("button", { name: "Non-binaire mensen" }));
-    expect(screen.getByRole("button", { name: "Vrouwen" }).getAttribute("aria-pressed")).toBe("true");
-    expect(screen.getByRole("button", { name: "Mannen" }).getAttribute("aria-pressed")).toBe("false");
+    expect(screen.getByRole("button", { name: "Vrouwen" }).getAttribute("aria-pressed")).toBe(
+      "true",
+    );
+    expect(screen.getByRole("button", { name: "Mannen" }).getAttribute("aria-pressed")).toBe(
+      "false",
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "Deel opslaan" }));
     await waitFor(() => expect(api.puts).toHaveLength(1));
@@ -202,8 +218,37 @@ describe("IdentitySection", () => {
       genderNote: null,
       pronouns: null,
       attraction: ["women", "nonbinary_people"],
+      languages: null,
     });
     expect(await screen.findByText("Opgeslagen")).toBeDefined();
+  });
+
+  it("toggles spoken-language chips and saves them (or clears to null)", async () => {
+    const api = stubBowerApi();
+    await i18n.changeLanguage("nl");
+    withProviders(<IdentitySection profile={PROFILE} />);
+
+    // Chips show each language in its own language (locale catalogue).
+    fireEvent.click(screen.getByRole("button", { name: "Nederlands" }));
+    fireEvent.click(screen.getByRole("button", { name: "Français" }));
+    expect(screen.getByRole("button", { name: "Nederlands" }).getAttribute("aria-pressed")).toBe(
+      "true",
+    );
+    expect(screen.getByRole("button", { name: "English" }).getAttribute("aria-pressed")).toBe(
+      "false",
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Deel opslaan" }));
+    await waitFor(() => expect(api.puts).toHaveLength(1));
+    expect(api.puts[0]).toMatchObject({ languages: ["nl", "fr"] });
+
+    // Clearing the selection undeclares languages: the patch sends null
+    // (stored as [] — matching then falls back to the account locale).
+    fireEvent.click(screen.getByRole("button", { name: "Nederlands" }));
+    fireEvent.click(screen.getByRole("button", { name: "Français" }));
+    fireEvent.click(screen.getByRole("button", { name: "Deel opslaan" }));
+    await waitFor(() => expect(api.puts).toHaveLength(2));
+    expect(api.puts[1]).toMatchObject({ languages: null });
   });
 });
 
@@ -244,7 +289,9 @@ describe("QuestionnaireSection", () => {
     const sixth = screen.getByRole("button", { name: "Creativiteit" });
     expect((sixth as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Loyaliteit" }));
-    expect((screen.getByRole("button", { name: "Creativiteit" }) as HTMLButtonElement).disabled).toBe(false);
+    expect(
+      (screen.getByRole("button", { name: "Creativiteit" }) as HTMLButtonElement).disabled,
+    ).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: "Loyaliteit" }));
 
     expect(await screen.findByText(/5 van 5 gekozen/)).toBeDefined();
@@ -255,7 +302,9 @@ describe("QuestionnaireSection", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Deel opslaan" }));
     await waitFor(() => expect(api.puts).toHaveLength(1));
-    const patch = api.puts[0] as { questionnaire: { values: string[]; paceCard: Record<string, string> } };
+    const patch = api.puts[0] as {
+      questionnaire: { values: string[]; paceCard: Record<string, string> };
+    };
     // A set, in pick order (loyalty was re-picked last), with no ranking
     // field anywhere.
     expect(patch.questionnaire.values).toEqual([
@@ -310,12 +359,15 @@ describe("DealbreakersSection", () => {
     withProviders(<DealbreakersSection profile={PROFILE} />);
 
     const habit = document.getElementById("bower-smoking-habit") as HTMLSelectElement;
-    const question = () => screen.queryByText("Zou je volledig stoppen voor een potentiële partner?");
+    const question = () =>
+      screen.queryByText("Zou je volledig stoppen voor een potentiële partner?");
     expect(question()).toBeNull();
 
     // Occasional → the conditional deep-dive appears.
     fireEvent.change(habit, { target: { value: "occasional" } });
-    expect(await screen.findByText("Zou je volledig stoppen voor een potentiële partner?")).toBeDefined();
+    expect(
+      await screen.findByText("Zou je volledig stoppen voor een potentiële partner?"),
+    ).toBeDefined();
     const quitCheckbox = document.getElementById("bower-smoking-quit") as HTMLInputElement;
     fireEvent.click(quitCheckbox);
 
@@ -360,14 +412,23 @@ describe("PhotosSection", () => {
   });
 
   it("enforces the six-photo cap in the UI", async () => {
-    const photos = Array.from({ length: 6 }, (_, i) => ({ ...PHOTO, id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}` }));
+    const photos = Array.from({ length: 6 }, (_, i) => ({
+      ...PHOTO,
+      id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
+    }));
     stubBowerApi({ photos });
     await i18n.changeLanguage("nl");
     const { container } = withProviders(<PhotosSection />);
 
     await screen.findByRole("img", { name: "Foto 1" });
-    expect((container.querySelector("#bower-photo-upload") as HTMLInputElement).disabled).toBe(true);
-    expect(screen.getByText("Dat is het maximum (6 foto's). Verwijder er één om een andere toe te voegen.")).toBeDefined();
+    expect((container.querySelector("#bower-photo-upload") as HTMLInputElement).disabled).toBe(
+      true,
+    );
+    expect(
+      screen.getByText(
+        "Dat is het maximum (6 foto's). Verwijder er één om een andere toe te voegen.",
+      ),
+    ).toBeDefined();
   });
 
   it("deletes a photo", async () => {

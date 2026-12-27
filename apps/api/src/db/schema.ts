@@ -1,6 +1,8 @@
 import {
   bigint,
   boolean,
+  check,
+  date,
   index,
   integer,
   jsonb,
@@ -12,12 +14,19 @@ import {
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
-import type { Attraction, Dealbreakers, Questionnaire } from "@bowerbird/contracts";
+import type {
+  Attraction,
+  Dealbreakers,
+  Language,
+  Questionnaire,
+  WhyBullet,
+} from "@bowerbird/contracts";
 
 /**
  * Schema baseline — M1 identity (users, sessions, magic links, invites,
- * WebAuthn, intake, audit log) + M2 bower declarations (profiles, photos).
- * Matching arrives in M3; see docs/architecture.md §8.
+ * WebAuthn, intake, audit log) + M2 bower declarations (profiles, photos)
+ * + M3 matching (daily introductions, interests, matches).
+ * See docs/architecture.md §8.
  *
  * Privacy posture baked in from the first schema (HANDOFF §8, spec §6.1):
  * - Secrets at rest are hashes, never plaintext (session tokens, magic-link
@@ -176,6 +185,13 @@ export const profiles = pgTable("profiles", {
     .$type<Attraction[]>()
     .notNull()
     .default(sql`'[]'::jsonb`),
+  /** Spoken languages (M3, product decision 2026-12-26): `[]` = undeclared —
+   *  matching then falls back to `users.locale` as a single declared
+   *  language. Never inferred from behaviour (spec §4.2). */
+  languages: jsonb("languages")
+    .$type<Language[]>()
+    .notNull()
+    .default(sql`'[]'::jsonb`),
   intent: text("intent"),
   relationshipStyle: text("relationship_style"),
   /** Declaration data for mutual age-range matching — not date of birth. */
@@ -220,6 +236,120 @@ export const photos = pgTable(
 );
 
 /**
+ * Formed matches (M3, spec §4.3): both members said yes. Stored as an
+ * ordered pair (`user_low_id < user_high_id`, DB-enforced) with a unique
+ * constraint — one match per member pair, ever. `status` exists so M4/M5
+ * can close a match without a migration; M3 only ever writes "active".
+ *
+ * A match is silent to both sides until formed, and nothing here reveals
+ * who declined: the counterpart of a non-match never appears anywhere
+ * (spec §4.3: "if not, nothing is revealed to either side").
+ */
+export const matches = pgTable(
+  "matches",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userLowId: uuid("user_low_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    userHighId: uuid("user_high_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    status: text("status").notNull().default("active"),
+    matchedAt: timestamp("matched_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("matches_pair_key").on(table.userLowId, table.userHighId),
+    check("matches_ordered_pair_check", sql`${table.userLowId} < ${table.userHighId}`),
+  ],
+);
+
+/**
+ * Interests — bilateral opt-in, "yes" only (spec §2/§4.3). The row's
+ * existence IS the yes: there is no status column, no "pass" and no
+ * rejection anywhere in the protocol. Pending = row exists and
+ * `expires_at` is in the future; an expired row without a reciprocal yes
+ * is a neutral round closure ("no match this round") shown to the sender
+ * only — recipients are never told about a pending interest.
+ *
+ * `match_id` links the interest to the match a reciprocal yes formed, so
+ * round history stays exact even when the same pair interacts again in a
+ * later round (an expired round must not be re-marked as matched). It is
+ * an outcome link, not a status. Receiving an interest never boosts the
+ * recipient's exposure (spec §5) — nothing here is an input to scheduling.
+ */
+export const interests = pgTable(
+  "interests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    fromUserId: uuid("from_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    toUserId: uuid("to_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** Europe/Brussels day of sending — one outgoing interest per member per day. */
+    day: date("day").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    matchId: uuid("match_id").references(() => matches.id, { onDelete: "set null" }),
+  },
+  (table) => [
+    // At most one outgoing interest per member per day (DB-enforced, TODO P1-1).
+    uniqueIndex("interests_from_user_id_day_key").on(table.fromUserId, table.day),
+    // Reciprocity lookups ("did X say yes to me?") and the expiry job.
+    index("interests_to_user_id_idx").on(table.toUserId),
+    index("interests_expires_at_idx").on(table.expiresAt),
+  ],
+);
+
+/**
+ * Daily introduction sets (M3, spec §4.2/§4.3): what each member was shown
+ * on one Europe/Brussels calendar day, with the internal alignment band
+ * (a scheduler input — never sent to clients, never a score, spec §2.2)
+ * and the why-bullets (concrete shared declarations) rendered on the card.
+ *
+ * This table IS the exposure ledger: "how often has a candidate been
+ * shown" is a COUNT of rows per candidate — no separate fairness ledger,
+ * no public metric columns. Under-shown members are scheduled first, so
+ * fair exposure needs no extra state (TODO P1-1/P1-2 decision).
+ */
+export const dailyIntroductions = pgTable(
+  "daily_introductions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    viewerUserId: uuid("viewer_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    candidateUserId: uuid("candidate_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** Europe/Brussels calendar day — one set per member per day (idempotent). */
+    day: date("day").notNull(),
+    /** Internal alignment band (spec §4.2) — never crosses the API boundary. */
+    alignmentBand: text("alignment_band").notNull(),
+    /** Why-bullets (contracts matching.ts `whyBulletSchema`), min 1 per card. */
+    why: jsonb("why")
+      .$type<WhyBullet[]>()
+      .notNull()
+      .default(sql`'[]'::jsonb`),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    // Idempotent generation: a member is shown a candidate at most once per day.
+    uniqueIndex("daily_introductions_viewer_candidate_day_key").on(
+      table.viewerUserId,
+      table.candidateUserId,
+      table.day,
+    ),
+    // "Today's set for this viewer" lookups.
+    index("daily_introductions_viewer_day_idx").on(table.viewerUserId, table.day),
+    // Exposure counts per candidate (fair-exposure scheduler, under-shown first).
+    index("daily_introductions_candidate_user_id_idx").on(table.candidateUserId),
+  ],
+);
+
+/**
  * Append-only audit log (architecture §4): admin/moderation actions. No
  * update/delete path exists in the application layer; M5 moderation writes
  * here as well.
@@ -246,3 +376,8 @@ export type AuditLogEntry = typeof auditLog.$inferSelect;
 // Type helpers for the M2 tables.
 export type Profile = typeof profiles.$inferSelect;
 export type Photo = typeof photos.$inferSelect;
+
+// Type helpers for the M3 tables.
+export type Match = typeof matches.$inferSelect;
+export type Interest = typeof interests.$inferSelect;
+export type DailyIntroduction = typeof dailyIntroductions.$inferSelect;

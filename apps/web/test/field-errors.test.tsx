@@ -75,6 +75,7 @@ const PROFILE: Profile = {
   genderNote: null,
   pronouns: null,
   attraction: [],
+  languages: [],
   intent: null,
   relationshipStyle: null,
   birthYear: null,

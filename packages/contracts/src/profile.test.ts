@@ -4,6 +4,8 @@ import {
   QUESTIONNAIRE_MAX_VALUES,
   QUESTIONNAIRE_VALUES,
   dealbreakersSchema,
+  languageSchema,
+  languagesSchema,
   profileSchema,
   profileUpdateSchema,
   questionnaireSchema,
@@ -22,6 +24,7 @@ describe("profileUpdateSchema (the bower, spec §4.1/§4.2)", () => {
       attraction: ["women", "men", "nonbinary_people"] as Array<
         "women" | "men" | "nonbinary_people"
       >,
+      languages: ["nl", "fr"] as Array<"nl" | "fr">,
       intent: "open_ended" as const,
       relationshipStyle: "exploring" as const,
       birthYear: 1995,
@@ -57,6 +60,32 @@ describe("profileUpdateSchema (the bower, spec §4.1/§4.2)", () => {
 
   it("dedupes the attraction set", () => {
     expect(profileUpdateSchema.safeParse({ attraction: ["women", "women"] }).success).toBe(false);
+  });
+
+  it("accepts spoken languages as a unique non-empty subset of nl/fr/en", () => {
+    // Declared-only matching input: 1–3 unique languages, or null.
+    expect(languagesSchema.parse(["nl"])).toEqual(["nl"]);
+    expect(languagesSchema.parse(["nl", "fr", "en"])).toEqual(["nl", "fr", "en"]);
+    expect(profileUpdateSchema.parse({ languages: ["fr", "en"] }).languages).toEqual(["fr", "en"]);
+    // null clears the declaration — matching then falls back to the locale.
+    expect(profileUpdateSchema.parse({ languages: null }).languages).toBeNull();
+    // An empty list is NOT valid (undeclared means null, never []).
+    expect(languagesSchema.safeParse([]).success).toBe(false);
+    // Duplicates and unknown languages are rejected, with a stable rule param.
+    const dup = languagesSchema.safeParse(["nl", "nl"]);
+    expect(dup.success).toBe(false);
+    if (!dup.success) {
+      const issue = dup.error.issues[0];
+      expect((issue.params as { rule?: string } | undefined)?.rule).toBe("languagesUnique");
+    }
+    expect(languagesSchema.safeParse(["de"]).success).toBe(false);
+    expect(languagesSchema.safeParse(["nl", "fr", "en", "nl"].slice(0, 3)).success).toBe(true);
+    expect(languagesSchema.safeParse(["nl", "fr", "en", "nl"]).success).toBe(false);
+    expect(languagesSchema.safeParse(["nl", "nl", "nl"]).success).toBe(false);
+  });
+
+  it("exposes the language enum as the three product languages", () => {
+    expect(languageSchema.options).toEqual(["nl", "fr", "en"]);
   });
 
   it("enforces the age-range ordering", () => {
@@ -181,6 +210,7 @@ describe("profileSchema (stored shape on the wire)", () => {
     genderNote: null,
     pronouns: null,
     attraction: [],
+    languages: [],
     intent: null,
     relationshipStyle: null,
     birthYear: null,
@@ -200,8 +230,16 @@ describe("profileSchema (stored shape on the wire)", () => {
   it("carries the structured fields as objects/arrays, never null", () => {
     const parsed = profileSchema.parse(empty);
     expect(parsed.attraction).toEqual([]);
+    expect(parsed.languages).toEqual([]);
     expect(parsed.dealbreakers).toEqual({});
     expect(parsed.questionnaire).toEqual({});
+  });
+
+  it("requires languages on the wire — [] means undeclared, never missing", () => {
+    const { languages: _ignored, ...withoutLanguages } = empty;
+    expect(profileSchema.safeParse(withoutLanguages).success).toBe(false);
+    expect(profileSchema.safeParse({ ...empty, languages: null }).success).toBe(false);
+    expect(profileSchema.safeParse({ ...empty, languages: ["nl"] }).success).toBe(true);
   });
 
   it("rejects a missing updatedAt or a non-uuid user", () => {

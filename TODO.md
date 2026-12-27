@@ -353,7 +353,7 @@ _Done 2026-12-27 (local commit)._
 
 ## P1 — M3: Matching
 
-### [ ] P1-1 — Matching contracts + schema/migrations
+### [x] P1-1 — Matching contracts + schema/migrations
 
 - Extend `packages/contracts` with:
   - optional spoken `languages` (`nl|fr|en` unique non-empty subset) on
@@ -376,6 +376,47 @@ _Done 2026-12-27 (local commit)._
     counting; no public metric columns.
 - Acceptance: migrations apply cleanly from empty DB; contracts tests;
   existing integration suites pass.
+
+*Done 2026-12-27 (local commit).*
+- **Contracts** (`packages/contracts/src/matching.ts`): `introduction
+  CandidateSchema` — the privacy floor (userId/gender/pronouns/birthYear/
+  city/bio/languages/photoIds only; zod strips anything a buggy service
+  might attach); `WHY_BULLET_KEYS` (sharedIntent/sharedValues/
+  sharedLanguage/sameCity/elsewhereInBelgium) + `whyBulletSchema`
+  (primitive params only — never a score); `dailySetSchema` (date,
+  introductions with min-1 why bullet, outgoingInterestUsed,
+  pendingInterest expiry, closure); `roundOutcomeSchema` (matched|closed
+  discriminated union — no "declined" outcome exists); interest
+  request/accepted (yes only, acceptance strips extras); match +
+  matchList; history entries. Constants `DAILY_SET_SIZE_MIN/MAX/DEFAULT`
+  (3/5/5), `INTEREST_TTL_DAYS` (7), `RECENTLY_SHOWN_WINDOW_DAYS` (14).
+  Language schemas live in profile.ts (one-way dependency: matching →
+  profile; avoids an ESM cycle) — `languages` added to profile update
+  (optional nullable) + stored shape (always an array, `[]` = undeclared).
+- **Schema/migration** (`0002_brief_groot.sql`): `profiles.languages`
+  jsonb NOT NULL default `[]`; `daily_introductions` (unique
+  viewer+candidate+day → idempotent generation; viewer+day and candidate
+  indexes — the table IS the exposure ledger, no separate fairness
+  ledger, no metric columns); `interests` (unique from+day → one outgoing
+  interest/day DB-enforced; to-user + expiresAt indexes; **no status
+  column** — row existence is the yes, pending = row && future expiry;
+  nullable `match_id` outcome link so round history stays exact when the
+  same pair interacts in later rounds); `matches` (ordered pair + DB
+  check constraint, unique pair, status default active). Verified:
+  migrations apply cleanly from an **empty** database, all constraints
+  fire (reversed pair, duplicate same-day interest, duplicate daily
+  intro), smoke inserts round-trip.
+- **Service**: `profiles.service` normalises `languages: null → []` (like
+  attraction) and the wire shape always carries the array.
+- **Web**: IdentitySection gets a languages ChipGroup (labels from the
+  `locale.*` catalogue — each language in its own language); empty
+  selection saves `null` (undeclared → locale fallback); nl/fr/en copy
+  (`bower.identity.languages(+Hint)`, i18n parity 251×3); component test
+  covers toggle + clear-to-null; test stubs mirror the server's
+  null→[] normalisation.
+- Gates at this commit: contracts 72 (was 49, +23); API tsc + lint + 92
+  unit + 52 integration (+2 languages round-trip) + 3 e2e; web 57 (+1) +
+  lint + build; `pnpm test:e2e` 24/24.
 
 ### [ ] P1-2 — Pure deterministic matching domain module
 

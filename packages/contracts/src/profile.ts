@@ -17,6 +17,31 @@ import { z } from "zod";
  *   decision 2026-12-26, docs/architecture.md §9.3).
  */
 
+// --- spoken languages (product decision 2026-12-26) ----------------------------
+
+/**
+ * The languages a member speaks, declared on the bower. Mirrors the UI
+ * locale set for now (nl/fr/en, spec §3); kept as its own schema so a
+ * future spoken language (e.g. German) is a one-line addition here without
+ * touching locale routing.
+ */
+export const languageSchema = z.enum(["nl", "fr", "en"]);
+export type Language = z.infer<typeof languageSchema>;
+
+/**
+ * 1–3 unique languages. An empty list is NOT valid: undeclared means `null`
+ * on update (stored as `[]`), which matching resolves to the account locale
+ * as a single declared language — never inferred from behaviour.
+ */
+export const languagesSchema = z
+  .array(languageSchema)
+  .min(1)
+  .max(3)
+  .refine((languages) => new Set(languages).size === languages.length, {
+    message: "Languages must be unique",
+    params: { rule: "languagesUnique" },
+  });
+
 // --- identity (special-category; optional, undisclosed everywhere) -----------
 
 export const genderSchema = z.enum(["woman", "man", "nonbinary", "undisclosed"]);
@@ -221,9 +246,11 @@ export type Questionnaire = z.infer<typeof questionnaireSchema>;
  * Clearing semantics are uniform: scalar fields accept `null` ("not declared
  * (yet)"); the structured `dealbreakers`/`questionnaire` are never nullable —
  * clearing one means sending the empty object `{}` (omitted topics are
- * dropped), and the service normalises a `null` attraction to the empty set
- * `[]`. The stored/wire shape is always an object/array for these, never
- * NULL (profileSchema enforces it).
+ * dropped), and the service normalises a `null` attraction or `languages`
+ * to the empty set `[]` (for languages, `[]` means undeclared — matching
+ * then falls back to the account locale, product decision 2026-12-26). The
+ * stored/wire shape is always an object/array for these, never NULL
+ * (profileSchema enforces it).
  */
 export const profileUpdateSchema = z
   .object({
@@ -231,6 +258,7 @@ export const profileUpdateSchema = z
     genderNote: genderNoteSchema.optional().nullable(),
     pronouns: pronounsSchema.optional().nullable(),
     attraction: attractionSetSchema.optional().nullable(),
+    languages: languagesSchema.optional().nullable(),
     intent: intentSchema.optional().nullable(),
     relationshipStyle: relationshipStyleSchema.optional().nullable(),
     birthYear: birthYearSchema.optional().nullable(),
@@ -241,21 +269,19 @@ export const profileUpdateSchema = z
     dealbreakers: dealbreakersSchema.optional(),
     questionnaire: questionnaireSchema.optional(),
   })
-  .refine(
-    (p) => p.ageRangeMin == null || p.ageRangeMax == null || p.ageRangeMin <= p.ageRangeMax,
-    {
-      message: "ageRangeMin must not exceed ageRangeMax",
-      path: ["ageRangeMin"],
-      params: { rule: "ageRangeOrder" },
-    },
-  );
+  .refine((p) => p.ageRangeMin == null || p.ageRangeMax == null || p.ageRangeMin <= p.ageRangeMax, {
+    message: "ageRangeMin must not exceed ageRangeMax",
+    path: ["ageRangeMin"],
+    params: { rule: "ageRangeOrder" },
+  });
 
 export type ProfileUpdate = z.infer<typeof profileUpdateSchema>;
 
 /**
  * The stored profile, serialized for the wire. `null` means "not declared
  * (yet)"; an empty profile is a valid state (spec §4.1). `attraction`,
- * `dealbreakers` and `questionnaire` are always present objects/arrays once
+ * `languages`, `dealbreakers` and `questionnaire` are always present
+ * objects/arrays once
  * a profile exists — empty rather than null where the shape is structured.
  */
 export const profileSchema = z.object({
@@ -264,6 +290,8 @@ export const profileSchema = z.object({
   genderNote: z.string().nullable(),
   pronouns: z.string().nullable(),
   attraction: z.array(attractionSchema),
+  /** Always an array; `[]` means undeclared — matching falls back to locale. */
+  languages: z.array(languageSchema),
   intent: intentSchema.nullable(),
   relationshipStyle: relationshipStyleSchema.nullable(),
   birthYear: z.number().int().nullable(),

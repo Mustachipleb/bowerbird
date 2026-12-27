@@ -43,6 +43,7 @@ const PROFILE: Profile = {
   genderNote: null,
   pronouns: null,
   attraction: [],
+  languages: [],
   intent: null,
   relationshipStyle: null,
   birthYear: null,
@@ -80,7 +81,10 @@ function seedUserScopedCache(client: QueryClient): void {
 
 /** Cache query keys, as the F5 leak would show them. */
 function cachedKeys(client: QueryClient) {
-  return client.getQueryCache().getAll().map((query) => query.queryKey);
+  return client
+    .getQueryCache()
+    .getAll()
+    .map((query) => query.queryKey);
 }
 
 // --- clearUserScopedQueries: the pure cache rule ----------------------------
@@ -143,9 +147,14 @@ describe("AccountPage logout (audit F5)", () => {
 
     // The navigation completes and the session query says signed-out…
     expect(await screen.findByText("landing-page-marker")).toBeDefined();
-    await waitFor(() => expect(fetchMock.mock.calls.some(
-      ([input, init]) => String(input) === "/api/auth/logout" && (init as RequestInit).method === "POST",
-    )).toBe(true));
+    await waitFor(() =>
+      expect(
+        fetchMock.mock.calls.some(
+          ([input, init]) =>
+            String(input) === "/api/auth/logout" && (init as RequestInit).method === "POST",
+        ),
+      ).toBe(true),
+    );
 
     // …and the previous member's profile/photos/passkeys/invite data is gone
     // from the cache — the next member who signs in on this tab can never be
@@ -266,7 +275,9 @@ describe("JoinPage passkey sign-in (audit F5)", () => {
       </MemoryRouter>,
     );
 
-    fireEvent.change(screen.getByLabelText(/e-mail/i), { target: { value: "andere@bowerbird.test" } });
+    fireEvent.change(screen.getByLabelText(/e-mail/i), {
+      target: { value: "andere@bowerbird.test" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Log in met passkey" }));
 
     // The new session is published and the old member's cache is gone —

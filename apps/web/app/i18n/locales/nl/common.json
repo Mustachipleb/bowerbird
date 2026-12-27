@@ -160,7 +160,9 @@
       "attractionHint": "Kies een combinatie — alle drie betekent iedereen. Er worden geen orientatielabels verzameld.",
       "attractionWomen": "Vrouwen",
       "attractionMen": "Mannen",
-      "attractionNonbinary": "Non-binaire mensen"
+      "attractionNonbinary": "Non-binaire mensen",
+      "languages": "Talen die je spreekt",
+      "languagesHint": "Optioneel. Matching vereist minstens één gedeelde taal — laat leeg en we gebruiken je app-taal."
     },
     "lookingFor": {
       "title": "Waar je naar zoekt",

@@ -25,7 +25,7 @@ describe("ApiError parsing", () => {
         email: [
           {
             code: "invalid_format",
-            message: "Invalid email: expected string at \"email\"",
+            message: 'Invalid email: expected string at "email"',
             params: { format: "email", origin: "string" },
           },
         ],
@@ -101,6 +101,7 @@ const PROFILE = {
   genderNote: null,
   pronouns: null,
   attraction: [],
+  languages: [],
   intent: null,
   relationshipStyle: null,
   birthYear: null,
@@ -156,7 +157,9 @@ describe("bower API client (M2)", () => {
 
   it("uploadPhoto sends multipart without a JSON content-type (boundary is the browser's)", async () => {
     const fetchMock = stubFetch(201, PHOTO);
-    const photo = await api.uploadPhoto(new File([new Uint8Array([1, 2, 3])], "cat.jpg", { type: "image/jpeg" }));
+    const photo = await api.uploadPhoto(
+      new File([new Uint8Array([1, 2, 3])], "cat.jpg", { type: "image/jpeg" }),
+    );
     expect(photo.width).toBe(1600);
     const [url, init] = fetchMock.mock.calls[0] ?? [];
     expect(url).toBe("/api/me/photos");

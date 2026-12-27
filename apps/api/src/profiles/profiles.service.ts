@@ -19,6 +19,7 @@ export function toWireProfile(row: ProfileRow): Profile {
     genderNote: row.genderNote,
     pronouns: row.pronouns,
     attraction: row.attraction ?? [],
+    languages: row.languages ?? [],
     intent: row.intent,
     relationshipStyle: row.relationshipStyle,
     birthYear: row.birthYear,
@@ -98,10 +99,15 @@ export class ProfilesService {
     const set: Record<string, unknown> = { updatedAt: new Date() };
     for (const [field, value] of entries) {
       // "Clearing" a structured field means empty, not NULL: the attraction
-      // column is NOT NULL (a profile always has an attraction *set*,
-      // possibly empty — spec §4.1). dealbreakers/questionnaire are never
-      // nullable in the contract, so only attraction needs this.
-      set[field] = field === "attraction" && value === null ? [] : value;
+      // and languages columns are NOT NULL (a profile always has an
+      // attraction *set* / a language list, possibly empty — spec §4.1;
+      // for languages `[]` means undeclared — matching falls back to the
+      // account locale, product decision 2026-12-26). dealbreakers/
+      // questionnaire are never nullable in the contract, so only these
+      // two need this.
+      const normalized =
+        (field === "attraction" || field === "languages") && value === null ? [] : value;
+      set[field] = normalized;
     }
 
     await this.db.insert(profiles).values({ userId }).onConflictDoNothing();

@@ -160,7 +160,9 @@
       "attractionHint": "Choisissez une combinaison — les trois signifient tout le monde. Aucun label d'orientation n'est collecté.",
       "attractionWomen": "Femmes",
       "attractionMen": "Hommes",
-      "attractionNonbinary": "Personnes non-binaires"
+      "attractionNonbinary": "Personnes non-binaires",
+      "languages": "Langues parlées",
+      "languagesHint": "Facultatif. Le matching exige au moins une langue commune — laissez vide et nous utiliserons votre langue d'application."
     },
     "lookingFor": {
       "title": "Ce que vous cherchez",
