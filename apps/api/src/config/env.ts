@@ -71,6 +71,11 @@ export const envSchema = z
     S3_ENDPOINT: optionalText,
     S3_ACCESS_KEY_ID: optionalText,
     S3_SECRET_ACCESS_KEY: optionalText,
+
+    // --- Logging (audit F8) ------------------------------------------------------
+    /** Pino level override; per-NODE_ENV defaults apply when unset (test:
+     *  silent, production: info, development: debug). */
+    LOG_LEVEL: optionalText,
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === "production" && env.DATABASE_URL === undefined) {

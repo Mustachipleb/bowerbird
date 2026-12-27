@@ -148,6 +148,20 @@ describe("ErrorEnvelopeFilter", () => {
     expect(body).toEqual({ code: "internal_error", message: "Internal server error" });
   });
 
+  it("redacts the diagnostic log line — messages can quote emails and tokens (audit F8)", () => {
+    const errorSpy = jest.spyOn(Logger.prototype, "error");
+    run(
+      new Error(
+        "insert into users (email) values ('jane@example.org') failed while signing ?token=secrettoken123",
+      ),
+    );
+    const logged = String(errorSpy.mock.calls[0]?.[0]);
+    expect(logged).toContain("[redacted-email]");
+    expect(logged).toContain("token=[redacted]");
+    expect(logged).not.toContain("jane@example.org");
+    expect(logged).not.toContain("secrettoken123");
+  });
+
   it("normalizes a non-Error primitive throw", () => {
     const { status, body } = run("boom");
     expect(status).toBe(500);

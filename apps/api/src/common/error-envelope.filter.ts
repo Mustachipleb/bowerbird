@@ -9,6 +9,8 @@ import type { Response } from "express";
 
 import { ErrorCodes } from "@bowerbird/contracts";
 
+import { redactText } from "./redact.js";
+
 /**
  * The error envelope, everywhere (architecture §4): every non-2xx response
  * carries `{ code, message }` — the shape `packages/contracts` promises and
@@ -51,7 +53,9 @@ export class ErrorEnvelopeFilter implements ExceptionFilter {
     }
 
     // Non-HttpException: uniform 500 envelope, internals stay server-side.
-    this.logger.error(formatError(exception));
+    // The stack/message can still quote user data (SQL with a parameter,
+    // mailer errors naming a recipient) — redact before it reaches a log.
+    this.logger.error(redactText(formatError(exception)));
     response.status(500).json({
       code: "internal_error",
       message: "Internal server error",

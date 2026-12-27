@@ -4,6 +4,7 @@ import nodemailer, { type Transporter } from "nodemailer";
 
 import type { Locale } from "@bowerbird/contracts";
 
+import { redactError } from "../common/redact.js";
 import type { Env } from "../config/env.js";
 import { renderMagicLinkEmail, type MagicLinkKind } from "./email-templates.js";
 
@@ -66,17 +67,26 @@ export class MailService implements OnModuleInit {
     const message: SentEmail = { to: opts.to, ...rendered };
     if (this.transporter === null) {
       this.captured.push(message);
-      this.logger.log(`[memory] magic link (${opts.kind}) captured for ${opts.to}`);
+      // Audit F8: recipient addresses are personal data — never logged.
+      this.logger.log(`[memory] magic link (${opts.kind}) captured`);
       return;
     }
-    await this.transporter.sendMail({
-      from: this.config.get("SMTP_FROM", { infer: true }),
-      to: opts.to,
-      subject: rendered.subject,
-      text: rendered.text,
-      html: rendered.html,
-    });
-    this.logger.log(`magic link (${opts.kind}) sent to ${opts.to}`);
+    try {
+      await this.transporter.sendMail({
+        from: this.config.get("SMTP_FROM", { infer: true }),
+        to: opts.to,
+        subject: rendered.subject,
+        text: rendered.text,
+        html: rendered.html,
+      });
+    } catch (err) {
+      // Delivery failures can quote the recipient (nodemailer includes the
+      // address in its error messages) — redact before anything reaches a
+      // log, then rethrow so the caller still sees the failure.
+      this.logger.error(redactError(err));
+      throw err;
+    }
+    this.logger.log(`magic link (${opts.kind}) sent`);
   }
 
   /** Test-only: messages captured in memory mode. */

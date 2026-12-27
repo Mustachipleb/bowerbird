@@ -1,10 +1,13 @@
 import { type MiddlewareConsumer, Module, type NestModule } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import { APP_GUARD } from "@nestjs/core";
 import { ScheduleModule } from "@nestjs/schedule";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
+import { LoggerModule } from "nestjs-pino";
 
 import { AuthModule } from "./auth/auth.module.js";
 import { AppConfigModule } from "./config/config.module.js";
+import type { Env } from "./config/env.js";
 import { OriginCheckMiddleware } from "./common/origin-check.middleware.js";
 import { DbModule } from "./db/db.module.js";
 import { HealthModule } from "./health/health.module.js";
@@ -22,13 +25,35 @@ import { UsersModule } from "./users/users.module.js";
  * the Origin allow-list for cookie-authenticated state changes (CSRF
  * defense-in-depth on top of SameSite=Lax).
  *
- * Structured logging (pino via nestjs-pino, with redaction and request ids)
- * is still pending — tracked as audit F8 (TODO.md P0-7); Nest's Logger is
- * used meanwhile and carries no PII.
+ * Logging (audit F8): pino via nestjs-pino — structured JSON with request
+ * ids, cookie/authorization headers redacted, level per NODE_ENV (or the
+ * LOG_LEVEL override; the test suites force "silent"). Services keep the
+ * Nest Logger API; free-text redaction lives in common/redact.ts.
  */
 @Module({
   imports: [
     AppConfigModule,
+    LoggerModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>) => {
+        const nodeEnv = config.get("NODE_ENV", { infer: true });
+        return {
+          pinoHttp: {
+            level:
+              config.get("LOG_LEVEL", { infer: true }) ??
+              (nodeEnv === "test" ? "silent" : nodeEnv === "production" ? "info" : "debug"),
+            redact: {
+              paths: [
+                "req.headers.cookie",
+                "req.headers.authorization",
+                "res.headers['set-cookie']",
+              ],
+              censor: "[redacted]",
+            },
+          },
+        };
+      },
+    }),
     DbModule,
     HealthModule,
     UsersModule,

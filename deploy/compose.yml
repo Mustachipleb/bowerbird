@@ -76,6 +76,9 @@ services:
       SMTP_FROM: ${SMTP_FROM:?set SMTP_FROM in deploy/.env}
       # WebAuthn relying party id (defaults to WEB_APP_URL's hostname).
       WEBAUTHN_RP_ID: ${WEBAUTHN_RP_ID:-}
+      # Logging level override (empty = production default "info"; see
+      # architecture §0 M2.10). Redaction is unconditional.
+      LOG_LEVEL: ${LOG_LEVEL:-}
       # Photo storage (M2): local Docker volume by default (product decision
       # 2026-12-26); STORAGE_DRIVER=s3 switches to object storage with env
       # alone — no code changes, no image rebuild.

@@ -262,7 +262,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
   clean stale TODOs (Home, i18n, pino) and record the OpenAPI/Zod decision.
 - Acceptance: tests added for each; docs match reality.
 
-### [ ] P0-7 — Structured redacted logging (Audit F8)
+### [x] P0-7 — Structured redacted logging (Audit F8)
 - Add `nestjs-pino`/pino with request IDs and redaction; remove recipient
   emails and all PII/tokens from log messages (MailService, services).
   Respect `NODE_ENV`/test silence; keep logs useful; no external transport.

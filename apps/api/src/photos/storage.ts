@@ -8,7 +8,6 @@ import {
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
-import { Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
 import type { Env } from "../config/env.js";
@@ -70,8 +69,6 @@ export class LocalDiskDriver implements StorageDriver {
 }
 
 export class S3Driver implements StorageDriver {
-  private readonly logger = new Logger(S3Driver.name);
-
   constructor(
     private readonly client: S3Client,
     private readonly bucket: string,

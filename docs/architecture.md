@@ -181,6 +181,19 @@ Decisions made while building M2 (the bower) that refine this document:
    + EXIF stripping on the served bytes, the six-photo cap, the conditional
    smoking follow-up, the questionnaire cap, and the fr/en surfaces (21
    checks). It is a local harness (like the M1 browser suite), not committed.
+10. **Structured redacted logging (audit F8, 2026-12-27)**: pino via
+    `nestjs-pino` — JSON logs to stdout with request ids, `cookie`/
+    `authorization`/`set-cookie` headers redacted; the level follows
+    `NODE_ENV` (production `info`, development `debug`, test `silent`) with
+    a `LOG_LEVEL` override, and the test suites force `silent`. Free text
+    (exception messages and stacks, mailer failures) passes through
+    `common/redact.ts`, which masks email addresses and secret URL params
+    (`token`/`code`/`challengeId`/…); `MailService` never logs the
+    recipient at all. Services keep the Nest Logger API (pino backs it).
+    No external transport — stdout only, collected by the platform (the
+    Sentry/GlitchTip choice stays open, §9.6). User ids in logs are the
+    pseudonymous uuids, never emails; operator tooling (`db:seed`,
+    `db:migrate`) writes to the terminal by design.
 
 ---
 
@@ -279,7 +292,7 @@ NestJS 12 — **ESM-only** since v12 (§0.2) — modular by domain. Modules map 
 - **Realtime:** start with polling or SSE (`@Sse()`). No presence, no read receipts by design — no need for WebSockets at beta scale.
 - **Uploads:** image processed with `sharp` (re-encode, **strip EXIF/GPS**), stored in Hetzner Object Storage; short-lived signed URLs for member-visible photos.
 - **Jobs queue:** pg-boss for durable work (daily sets, email, export/delete, moderation expiry). No Redis needed.
-- **Logging:** pino via `nestjs-pino`, redacting message content and personal data.
+- **Logging:** pino structured JSON via `nestjs-pino` with request ids; `cookie`/`authorization`/`set-cookie` headers and free-text emails/secret URL params redacted (architecture §0 M2.10); level per `NODE_ENV` or `LOG_LEVEL`, stdout only — no external transport.
 - **Audit log:** append-only table for moderation and admin actions (DSA transparency reporting).
 
 ---

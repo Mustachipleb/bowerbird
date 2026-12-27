@@ -18,6 +18,11 @@ import { join } from "node:path";
 // behaves identically no matter what the surrounding shell exports.
 process.env.MAIL_MODE = "memory";
 
+// LOG_LEVEL=silent: the test suites capture what they need explicitly (see
+// the logging tests) — pino's request logs would otherwise drown the output
+// of every request the integration/e2e apps serve.
+process.env.LOG_LEVEL = "silent";
+
 // STORAGE_LOCAL_DIR: the local photo driver would default to /data/photos
 // (the Docker-volume path in production). Tests write to a fresh temp
 // directory instead — forced for the same reason as MAIL_MODE, and unique per
