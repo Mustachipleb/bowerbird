@@ -57,7 +57,13 @@ export class SessionsService {
     return { token, expiresAt };
   }
 
-  /** Resolve a token to its (non-deleted) user, or null when unknown/expired. */
+  /**
+   * Resolve a token to its user, or null when unknown/expired. The user
+   * must be active: soft-deleted (erasure) and suspended/banned members
+   * (M5 moderation markers) never validate — revoking access is blocking
+   * validation here AND deleting the member's session rows when the
+   * marker is set (belt and braces; either alone holds).
+   */
   async validateToken(token: string): Promise<User | null> {
     const rows = await this.db
       .select({ user: users })
@@ -68,6 +74,8 @@ export class SessionsService {
           eq(sessions.tokenHash, hashToken(token)),
           gt(sessions.expiresAt, new Date()),
           isNull(users.deletedAt),
+          isNull(users.suspendedAt),
+          isNull(users.bannedAt),
         ),
       )
       .limit(1);

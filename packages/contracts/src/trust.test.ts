@@ -8,6 +8,7 @@ import {
   REPORT_CATEGORIES,
   REPORT_MAX_DETAILS_LENGTH,
   STATEMENT_MAX_LENGTH,
+  appealResolutionRequestSchema,
   appealRequestSchema,
   appealSchema,
   blockRequestSchema,
@@ -15,6 +16,8 @@ import {
   exportConversationSchema,
   exportSchema,
   moderationActionRequestSchema,
+  moderationNoticeListSchema,
+  moderationReportListQuerySchema,
   moderationReportSchema,
   moderationStatusSchema,
   reportListSchema,
@@ -153,6 +156,42 @@ describe("moderation contracts (admin-only, DSA records)", () => {
       suspendedAt: null,
       bannedAt: WHEN,
     });
+  });
+
+  it("parses the queue filter, the appeal resolution and the notices list", () => {
+    // Queue filter: optional status, closed set.
+    expect(moderationReportListQuerySchema.parse({}).status).toBeUndefined();
+    expect(moderationReportListQuerySchema.parse({ status: "pending" }).status).toBe("pending");
+    expect(() => moderationReportListQuerySchema.parse({ status: "nope" })).toThrow();
+
+    // Appeal resolution: upheld/rejected, statement required (Art. 17).
+    expect(
+      appealResolutionRequestSchema.parse({ status: "upheld", statementOfReason: "Reversed." }),
+    ).toEqual({ status: "upheld", statementOfReason: "Reversed." });
+    expect(() => appealResolutionRequestSchema.parse({ status: "upheld" })).toThrow();
+    expect(() =>
+      appealResolutionRequestSchema.parse({ status: "maybe", statementOfReason: "x" }),
+    ).toThrow();
+
+    // Notices: the affected member's view — resolution + statement, no
+    // reporter identity anywhere (the report view cannot carry one).
+    const notices = moderationNoticeListSchema.parse({
+      notices: [
+        {
+          id: REPORT,
+          category: "harassment",
+          status: "resolved",
+          createdAt: WHEN,
+          resolution: "suspension",
+          statementOfReason: "Your messages harmed another member.",
+          appealStatus: "none",
+        },
+      ],
+    });
+    expect(notices.notices[0]?.resolution).toBe("suspension");
+    const raw = notices.notices[0] as Record<string, unknown>;
+    expect("reporterUserId" in raw).toBe(false);
+    expect("details" in raw).toBe(false);
   });
 });
 

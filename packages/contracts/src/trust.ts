@@ -171,6 +171,34 @@ export const moderationReportListSchema = z.object({
 });
 export type ModerationReportList = z.infer<typeof moderationReportListSchema>;
 
+/** `GET /api/admin/reports?status=` — the queue filter (optional). */
+export const moderationReportListQuerySchema = z.object({
+  status: reportStatusSchema.optional(),
+});
+export type ModerationReportListQuery = z.infer<typeof moderationReportListQuerySchema>;
+
+/**
+ * The admin resolution of an appeal/complaint (DSA Art. 20): upheld or
+ * rejected, with a statement of reason for the member (Art. 17).
+ */
+export const appealResolutionRequestSchema = z.object({
+  status: z.enum(["upheld", "rejected"]),
+  statementOfReason: z.string().trim().min(1).max(STATEMENT_MAX_LENGTH),
+});
+export type AppealResolutionRequest = z.infer<typeof appealResolutionRequestSchema>;
+
+/**
+ * The member's notices — reports filed AGAINST them that produced a
+ * member-affecting resolution (warning/suspension/ban). The wire shape is
+ * the same report view: resolution + statement of reason (DSA Art. 17 —
+ * the affected member must be told), never the reporter's identity, never
+ * the report details.
+ */
+export const moderationNoticeListSchema = z.object({
+  notices: z.array(reportSchema),
+});
+export type ModerationNoticeList = z.infer<typeof moderationNoticeListSchema>;
+
 /**
  * The user's moderation status (suspension/ban are timestamps, not flags —
  * the record keeps WHEN, and revoking is a delete/restore of the marker).
