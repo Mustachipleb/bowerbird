@@ -38,7 +38,7 @@ Vitest (web) · PostgreSQL 17 (M1) · Docker Compose + Caddy · ghcr.io images.
 
 - **Nix (recommended):** `nix develop` gives you Node 24 + pnpm 12 — the
   toolchain is pinned by `flake.nix` / `flake.lock`. Without Nix: Node 24 and
-  `corepack enable` (pnpm 12.9.0 via the `packageManager` field).
+  `corepack enable` (pnpm 12.31.0 via the `packageManager` field).
 - **Docker + Compose v2** for the local services and the production stack.
 
 ## Getting started

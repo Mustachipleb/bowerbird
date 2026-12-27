@@ -2,11 +2,13 @@ packages:
   - apps/*
   - packages/*
 
-# The repo pins pnpm 12.10.0 (packageManager field — CI's setup-pnpm and the
-# Dockerfiles' corepack both honour it; 12.10.0 fixes GHSA-jg5c-8mvg-5wph,
-# audit triage TODO P4-6). Restricted runtimes (WebContainers) cannot install
-# the pinned version — fall back to whatever pnpm they ship instead of
-# failing every command.
+# The repo pins pnpm 12.31.0 (packageManager field — CI's action-setup and
+# the Dockerfiles' corepack both honour it; 12.10.0 fixed GHSA-jg5c-8mvg-5wph,
+# audit triage TODO P4-6, and 12.31.0 is the current npm release). The NixOS
+# dev shell packages the same version from pnpm's official static musl
+# standalone (flake.nix `mkPnpm`) — nixpkgs' pnpm lags at 12.9.0. Restricted
+# runtimes (WebContainers) cannot install the pinned version — fall back to
+# whatever pnpm they ship instead of failing every command.
 pmOnFail: ignore
 
 # pnpm 12 supply-chain gate: packages must age before they are installed by
