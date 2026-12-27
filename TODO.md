@@ -695,7 +695,7 @@ _Done 2026-12-27 (local commit)._
 - **Tests**: 19 contract tests (parses, privacy floor, no presence
   fields, validation bounds, prompt keys).
 
-### [ ] P2-2 — Conversation service/API + lifecycle jobs
+### [x] P2-2 — Conversation service/API + lifecycle jobs
 
 - Open conversation automatically when a match forms (idempotent); seed a
   shared prompt chosen deterministically from shared value/intent with
@@ -712,6 +712,46 @@ _Done 2026-12-27 (local commit)._
   off.
 - Acceptance: integration tests (match→conversation→message→close/archive
   /restore, auth/ownership, closed no-send, opt-in notification behavior).
+
+_Done 2026-12-27 (local commit)._
+
+- **Auto-open**: `ConversationsService.openForMatch` runs inside the
+  interest transaction (matching `InterestsService`) — unique `match_id` +
+  on-conflict-do-nothing: a match never exists without its conversation
+  and never gets two. Lazy ensure-on-read covers matches that predate M4.
+- **Shared prompt**: `conversations/domain/prompt.ts` — pure and
+  deterministic, reusing the matching alignment computation (the same
+  inputs as the why bullets): shared intent → shared values → shared
+  language (locale fallback counts) → null (never invent a declaration).
+  6 unit tests incl. determinism + symmetry.
+- **Endpoints** (`/api/me/conversations…`): list (`?status=` filter),
+  detail, thread (oldest first), send (closed/archived → one neutral
+  409), one-tap close (no body; neutral for both; no "who closed"
+  anywhere), restore. Ownership failures share one 404 envelope (no
+  enumeration — the photos/interests posture). No typing/read/online
+  endpoints exist.
+- **Member-directory extraction**: `loadDeclarations`/`loadCandidateViews`
+  moved out of the matching services into `MembersModule` — one privacy
+  floor for introductions, matches and conversations, no module cycle
+  (matching → conversations → members; members is a leaf).
+- **Jobs** (pg-boss, same lifecycle as the matching jobs —
+  createQueue→work→schedule, dot names): `conversations.archive` (daily
+  04:30 Europe/Brussels — 30-day dormancy, no nag) + `conversations.purge`
+  (05:00 — 180-day retention, messages cascade; M5 publishes the
+  schedule page and reviews the window). Registration order + name
+  charset pinned by `conversation-jobs.service.spec.ts` (4 tests).
+- **Notifications**: opt-in only, default off; `MailService.sendNotification`
+  - nl/fr/en templates — exactly two kinds exist ("newMatch",
+    "newMessage"); the template table cannot carry a "liked you" kind.
+    Emails never quote a message body or a name and always say how to turn
+    notifications off; every failure is logged (redacted) and swallowed — a
+    match or a send never fails on email. MAIL_MODE=memory tests assert:
+    zero emails when off, one per opted-in member when on, per-event-type
+    opt-in (newMessage does not enable match emails).
+- **Tests**: 13 integration tests (match→open→prompt→thread→ownership→
+  validation→close→closed-no-send→archive→restore→purge+cascade→
+  preferences→opt-in emails) over the full app stack. Gates: 197 unit /
+  83 integration / 3 API e2e green; lint + tsc clean.
 
 ### [ ] P2-3 — Conversation UI + i18n/accessibility
 

@@ -22,6 +22,8 @@ import {
 
 import type { Env } from "../config/env.js";
 import { DB, type Database } from "../db/db.module.js";
+import { MemberDirectoryService } from "../members/member-directory.service.js";
+import { ConversationsService } from "../conversations/conversations.service.js";
 import { dailyIntroductions, interests, matches, users } from "../db/schema.js";
 
 import { brusselsDay } from "./brussels-day.js";
@@ -54,6 +56,8 @@ export class InterestsService {
     @Inject(DB) private readonly db: Database,
     private readonly config: ConfigService<Env, true>,
     @Inject(DailySetsService) private readonly dailySets: DailySetsService,
+    @Inject(MemberDirectoryService) private readonly members: MemberDirectoryService,
+    @Inject(ConversationsService) private readonly conversations: ConversationsService,
   ) {}
 
   /** The configured pending-interest lifetime (product decision: 7 days). */
@@ -83,13 +87,20 @@ export class InterestsService {
       });
     }
 
+    // Did this round form the match? Set inside the transaction; the
+    // opt-in "new match" email (default off) goes out after commit.
+    let matchFormed = false;
+
+    // Ordered pair (user_low < user_high) — deterministic outside the tx so
+    // the post-commit notification can use it too.
+    const [low, high] = fromUserId < toUserId ? [fromUserId, toUserId] : [toUserId, fromUserId];
+
     await this.db.transaction(async (tx) => {
       // Serialise concurrent reciprocal interests for this pair: with a
       // plain snapshot read, two simultaneous "yes" transactions could each
       // miss the other's uncommitted insert and form no match at all. The
       // advisory xact lock (released at commit/rollback) makes the pair's
       // rounds strictly sequential.
-      const [low, high] = fromUserId < toUserId ? [fromUserId, toUserId] : [toUserId, fromUserId];
       const pairKey = `${low}:${high}`;
       await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${pairKey}))`);
 
@@ -223,7 +234,18 @@ export class InterestsService {
             isNull(interests.matchId),
           ),
         );
+      // M4 (spec §4.5): the conversation opens with the match, in the same
+      // transaction — idempotent per match (unique match_id), so a match
+      // never exists without its conversation and never gets two.
+      await this.conversations.openForMatch(tx, match);
+      matchFormed = true;
     });
+
+    if (matchFormed) {
+      // Opt-in only (default off) — never fails the request, never blocks
+      // the match. Both members are notified, each per their own preference.
+      await this.conversations.notifyMatchFormed(low, high);
+    }
 
     return interestAcceptedSchema.parse({ accepted: true });
   }
@@ -301,7 +323,7 @@ export class InterestsService {
 
     const otherIds = rows.map((row) => (row.userLowId === userId ? row.userHighId : row.userLowId));
     const views: Map<string, IntroductionCandidate> =
-      otherIds.length > 0 ? await this.dailySets.loadCandidateViews(otherIds) : new Map();
+      otherIds.length > 0 ? await this.members.loadCandidateViews(otherIds) : new Map();
 
     return matchListSchema.parse({
       matches: rows.flatMap((row) => {

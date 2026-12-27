@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { and, desc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
 import {
   DAILY_SET_SIZE_DEFAULT,
   DAILY_SET_SIZE_MAX,
@@ -9,17 +9,13 @@ import {
   dailySetSchema,
   whyBulletSchema,
   type DailySet,
-  type Gender,
-  type Intent,
-  type IntroductionCandidate,
-  type Locale,
-  type RelationshipStyle,
   type WhyBullet,
 } from "@bowerbird/contracts";
 
 import type { Env } from "../config/env.js";
 import { DB, type Database } from "../db/db.module.js";
-import { dailyIntroductions, interests, matches, photos, profiles, users } from "../db/schema.js";
+import { MemberDirectoryService } from "../members/member-directory.service.js";
+import { dailyIntroductions, interests, matches } from "../db/schema.js";
 
 import {
   computeAlignment,
@@ -27,20 +23,8 @@ import {
   explainAlignment,
   scheduleDailySet,
   type AlignmentBand,
-  type MemberDeclarations,
   type ScheduleCandidate,
 } from "./domain/index.js";
-
-/**
- * Declarations plus the display fields the introduction card needs. The
- * domain functions only ever see {@link MemberDeclarations} (pronouns/bio
- * are display, never matching input); this superset is what the service
- * loads so a card read is one query.
- */
-export type MemberView = MemberDeclarations & {
-  pronouns: string | null;
-  bio: string | null;
-};
 
 /** Wire shape: the stored why-bullets re-validate through the contract. */
 function toWhyBullets(value: unknown): WhyBullet[] {
@@ -73,6 +57,7 @@ export class DailySetsService {
   constructor(
     @Inject(DB) private readonly db: Database,
     private readonly config: ConfigService<Env, true>,
+    private readonly members: MemberDirectoryService,
   ) {}
 
   /** The configured set size, clamped to the 3..5 product clamp. */
@@ -94,7 +79,7 @@ export class DailySetsService {
     const now = new Date();
     const currentYear = now.getUTCFullYear();
 
-    const members = await this.loadDeclarations();
+    const members = await this.members.loadDeclarations();
     const byId = new Map(members.map((m) => [m.userId, m]));
 
     // Viewers that already have a set for this day are skipped — what was
@@ -231,7 +216,8 @@ export class DailySetsService {
       .orderBy(dailyIntroductions.createdAt, dailyIntroductions.id);
 
     const candidateIds = rows.map((r) => r.candidateUserId);
-    const views = candidateIds.length > 0 ? await this.loadCandidateViews(candidateIds) : new Map();
+    const views =
+      candidateIds.length > 0 ? await this.members.loadCandidateViews(candidateIds) : new Map();
 
     const introductions = rows.flatMap((row) => {
       const candidate = views.get(row.candidateUserId);
@@ -285,110 +271,10 @@ export class DailySetsService {
       closure,
     });
   }
-
-  /**
-   * Declarations for matching: every active member (or the given subset),
-   * left-joined with the profile. A member without a profile row is fully
-   * undeclared — `languages` falls back to the account locale inside the
-   * domain (product decision 2026-12-26).
-   */
-  async loadDeclarations(userIds?: string[]): Promise<MemberView[]> {
-    // Soft-deleted members never appear as candidates — not in generation
-    // (the member loop) and not on a card that outlived their erasure
-    // (the candidate view drops the row; see getTodaySet).
-    const where =
-      userIds === undefined
-        ? isNull(users.deletedAt)
-        : and(isNull(users.deletedAt), inArray(users.id, userIds));
-    const rows = await this.db
-      .select({
-        userId: users.id,
-        locale: users.locale,
-        gender: profiles.gender,
-        pronouns: profiles.pronouns,
-        attraction: profiles.attraction,
-        languages: profiles.languages,
-        intent: profiles.intent,
-        relationshipStyle: profiles.relationshipStyle,
-        birthYear: profiles.birthYear,
-        ageRangeMin: profiles.ageRangeMin,
-        ageRangeMax: profiles.ageRangeMax,
-        city: profiles.city,
-        bio: profiles.bio,
-        questionnaire: profiles.questionnaire,
-        dealbreakers: profiles.dealbreakers,
-      })
-      .from(users)
-      .leftJoin(profiles, eq(profiles.userId, users.id))
-      .where(where);
-
-    return rows.map((row) => ({
-      userId: row.userId,
-      locale: row.locale as Locale,
-      gender: row.gender as Gender | null,
-      pronouns: row.pronouns,
-      bio: row.bio,
-      attraction: row.attraction ?? [],
-      languages: row.languages ?? [],
-      intent: row.intent as Intent | null,
-      relationshipStyle: row.relationshipStyle as RelationshipStyle | null,
-      birthYear: row.birthYear,
-      ageRangeMin: row.ageRangeMin,
-      ageRangeMax: row.ageRangeMax,
-      city: row.city,
-      questionnaire: row.questionnaire ?? {},
-      dealbreakers: row.dealbreakers ?? {},
-    }));
-  }
-
-  /**
-   * Privacy-floor candidate views for the given members: the declarations
-   * that explain an introduction plus photo ids — nothing else (contract
-   * `introductionCandidateSchema`: no email, no dealbreakers, no raw
-   * questionnaire values, no exposure counts). Erased/deleted members are
-   * simply absent from the map, so callers drop their rows instead of
-   * surfacing ghosts.
-   */
-  async loadCandidateViews(userIds: string[]): Promise<Map<string, IntroductionCandidate>> {
-    const [declarations, photoRows] = await Promise.all([
-      this.loadDeclarations(userIds),
-      userIds.length > 0
-        ? this.db
-            .select({ id: photos.id, userId: photos.userId })
-            .from(photos)
-            .where(inArray(photos.userId, userIds))
-            .orderBy(photos.createdAt)
-        : Promise.resolve([]),
-    ]);
-    const photoIdsByUser = new Map<string, string[]>();
-    for (const photo of photoRows) {
-      addToList(photoIdsByUser, photo.userId, photo.id);
-    }
-    const views = new Map<string, IntroductionCandidate>();
-    for (const member of declarations) {
-      views.set(member.userId, {
-        userId: member.userId,
-        gender: member.gender,
-        pronouns: member.pronouns,
-        birthYear: member.birthYear,
-        city: member.city,
-        bio: member.bio,
-        languages: member.languages,
-        photoIds: photoIdsByUser.get(member.userId) ?? [],
-      });
-    }
-    return views;
-  }
 }
 
 function addToSet<K, V>(map: Map<K, Set<V>>, key: K, value: V): void {
   const set = map.get(key);
   if (set === undefined) map.set(key, new Set([value]));
   else set.add(value);
-}
-
-function addToList<K, V>(map: Map<K, V[]>, key: K, value: V): void {
-  const list = map.get(key);
-  if (list === undefined) map.set(key, [value]);
-  else list.push(value);
 }

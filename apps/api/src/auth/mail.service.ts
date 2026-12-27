@@ -6,7 +6,12 @@ import type { Locale } from "@bowerbird/contracts";
 
 import { redactError } from "../common/redact.js";
 import type { Env } from "../config/env.js";
-import { renderMagicLinkEmail, type MagicLinkKind } from "./email-templates.js";
+import {
+  renderMagicLinkEmail,
+  renderNotificationEmail,
+  type MagicLinkKind,
+  type NotificationKind,
+} from "./email-templates.js";
 
 export interface SentEmail {
   to: string;
@@ -64,29 +69,52 @@ export class MailService implements OnModuleInit {
       opts.url,
       this.config.get("MAGIC_LINK_TTL_MINUTES", { infer: true }),
     );
-    const message: SentEmail = { to: opts.to, ...rendered };
+    await this.deliver({ to: opts.to, ...rendered }, `magic link (${opts.kind})`);
+  }
+
+  /**
+   * Send a conversation notification (M4) — "new match" or "new message",
+   * localized to `locale`. Opt-in only: the caller checks the recipient's
+   * preference first (default off). The email never quotes a message body
+   * or a name — it links to the app (privacy floor).
+   */
+  async sendNotification(opts: {
+    to: string;
+    locale: Locale;
+    url: string;
+    kind: NotificationKind;
+  }): Promise<void> {
+    const rendered = renderNotificationEmail(opts.kind, opts.locale, opts.url);
+    await this.deliver({ to: opts.to, ...rendered }, `notification (${opts.kind})`);
+  }
+
+  /**
+   * Shared delivery: capture in memory mode, send via SMTP otherwise.
+   * Delivery failures are redacted (they can quote the recipient) and
+   * rethrown — callers decide whether a failure is fatal (magic links:
+   * yes) or logged and swallowed (notifications: yes, never block a match
+   * or a send on email).
+   */
+  private async deliver(message: SentEmail, label: string): Promise<void> {
     if (this.transporter === null) {
       this.captured.push(message);
       // Audit F8: recipient addresses are personal data — never logged.
-      this.logger.log(`[memory] magic link (${opts.kind}) captured`);
+      this.logger.log(`[memory] ${label} captured`);
       return;
     }
     try {
       await this.transporter.sendMail({
         from: this.config.get("SMTP_FROM", { infer: true }),
-        to: opts.to,
-        subject: rendered.subject,
-        text: rendered.text,
-        html: rendered.html,
+        to: message.to,
+        subject: message.subject,
+        text: message.text,
+        html: message.html,
       });
     } catch (err) {
-      // Delivery failures can quote the recipient (nodemailer includes the
-      // address in its error messages) — redact before anything reaches a
-      // log, then rethrow so the caller still sees the failure.
       this.logger.error(redactError(err));
       throw err;
     }
-    this.logger.log(`magic link (${opts.kind}) sent`);
+    this.logger.log(`${label} sent`);
   }
 
   /** Test-only: messages captured in memory mode. */

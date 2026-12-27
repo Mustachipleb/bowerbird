@@ -9,6 +9,7 @@ import { Pool } from "pg";
 
 import { loadEnv, type Env } from "../config/env.js";
 import * as schema from "../db/schema.js";
+import { MemberDirectoryService } from "../members/member-directory.service.js";
 import { brusselsDay } from "../matching/brussels-day.js";
 import { DailySetsService } from "../matching/daily-sets.service.js";
 
@@ -56,7 +57,8 @@ export async function generateDailySets(
   const pool = new Pool({ connectionString: env.DATABASE_URL });
   try {
     const db = drizzle(pool, { schema });
-    const service = new DailySetsService(db, new ConfigService<Env, true>(env));
+    const members = new MemberDirectoryService(db);
+    const service = new DailySetsService(db, new ConfigService<Env, true>(env), members);
     const result = await service.generateForDay(resolvedDay);
     console.log(
       `[generate-daily-sets] ${resolvedDay}: generated ${result.rows} introduction row(s) for ${result.viewers} member(s)`,
