@@ -402,5 +402,51 @@
     "saving": "Opslaan…",
     "saved": "Opgeslagen.",
     "error": "Opslaan lukte niet. Probeer het later opnieuw."
+  },
+  "safety": {
+    "menu": "Veiligheid & melding",
+    "block": "Dit lid blokkeren",
+    "blocking": "Blokkeren…",
+    "blockConfirm": "Dit lid blokkeren? Jullie worden elkaar nooit meer voorgesteld en een gesprek tussen jullie eindigt voor beide kanten. Er wordt niets onthuld — het lid krijgt nooit te horen dat het geblokkeerd is.",
+    "blockConfirmYes": "Ja, blokkeren",
+    "blockConfirmNo": "Terug",
+    "blockDone": "Je hebt dit lid geblokkeerd. Jullie zien elkaar niet meer en een gesprek tussen jullie is beeindigd.",
+    "blockError": "Blokkeren lukte niet. Probeer het later opnieuw.",
+    "reportCategoryLabel": "Waar gaat deze melding over?",
+    "reportDetailsLabel": "Meer details (optioneel)",
+    "reportSubmit": "Melding versturen",
+    "reportSending": "Versturen…",
+    "reportSent": "Je melding is verstuurd. Een moderator bekijkt ze. Het lid hoort nooit wie er gemeld heeft.",
+    "reportError": "Melden lukte niet. Probeer het later opnieuw.",
+    "reportRateLimited": "Je hebt onlangs meerdere meldingen verstuurd. Probeer het later opnieuw.",
+    "category": {
+      "harassment": "Intimidatie",
+      "hate_speech": "Haatspraak",
+      "sexual_content": "Seksuele inhoud",
+      "spam_or_scam": "Spam of oplichting",
+      "impersonation": "Imitatie",
+      "minor_safety": "Kindveiligheid",
+      "other": "Iets anders"
+    },
+    "title": "Veiligheid & meldingen",
+    "reportsIntro": "Hier zie je je eigen meldingen en hun status. Meldingen zijn intern: het gemelde lid ziet ze nooit, en meldingsaantallen zijn nooit openbaar.",
+    "reportsLoading": "Je meldingen laden…",
+    "reportsEmpty": "Je hebt nog geen meldingen verstuurd.",
+    "reportsError": "Je meldingen laden lukte niet.",
+    "statementLabel": "Reden/motivering",
+    "status": {
+      "pending": "Ontvangen — wacht op beoordeling",
+      "reviewing": "Wordt beoordeeld",
+      "resolved": "Beoordeeld",
+      "dismissed": "Afgewezen"
+    },
+    "resolution": {
+      "dismiss": "Geen actie ondernomen",
+      "warning": "Het lid gewaarschuwd",
+      "suspension": "Het lid opgeschort",
+      "ban": "Het lid geband",
+      "pauseInvites": "De uitnodigingen van het lid gepauzeerd",
+      "resumeInvites": "De uitnodigingen van het lid hervat"
+    }
   }
 }

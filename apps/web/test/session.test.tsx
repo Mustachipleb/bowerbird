@@ -124,6 +124,7 @@ describe("AccountPage logout (audit F5)", () => {
       if (url === "/api/me/photos") return jsonResponse([]);
       if (url === "/api/me/notification-preferences")
         return jsonResponse({ newMatch: false, newMessage: false });
+      if (url === "/api/me/reports") return jsonResponse({ reports: [] });
       throw new Error(`unexpected fetch: ${method} ${url}`);
     });
     vi.stubGlobal("fetch", fetchMock);
@@ -145,6 +146,10 @@ describe("AccountPage logout (audit F5)", () => {
     // Signed in: the account page shows the member.
     expect(await screen.findByText("Je account")).toBeDefined();
     expect(screen.getByText(SESSION.email)).toBeDefined();
+    // Let every section query settle (the trust section fetches the member's
+    // reports) — an in-flight fetch resolving after the cache clear would
+    // re-add its entry and race the assertion below.
+    expect(await screen.findByText("Je hebt nog geen meldingen verstuurd.")).toBeDefined();
 
     fireEvent.click(screen.getByRole("button", { name: "Uitloggen" }));
 

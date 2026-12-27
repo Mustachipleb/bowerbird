@@ -14,6 +14,8 @@ import {
   passkeyListSchema,
   photoSchema,
   profileSchema,
+  reportListSchema,
+  reportSchema,
   sessionResponseSchema,
   updateNotificationPreferencesRequestSchema,
   validationErrorSchema,
@@ -38,6 +40,9 @@ import {
   type Photo,
   type Profile,
   type ProfileUpdate,
+  type Report,
+  type ReportCategory,
+  type ReportList,
   type SessionResponse,
   type UpdateNotificationPreferencesRequest,
 } from "@bowerbird/contracts";
@@ -346,6 +351,42 @@ export const api = {
     return apiFetch(`/me/conversations/${encodeURIComponent(conversationId)}/restore`, {
       method: "POST",
     }).then((body) => conversationSchema.parse(body));
+  },
+
+  // --- trust (M5, spec §3) ----------------------------------------------------
+  /**
+   * Block a member — bilateral-hiding: the two of you never appear in each
+   * other's introductions or messages, and any existing conversation ends
+   * neutrally. The response is empty: there is nothing to confirm on the
+   * wire, and the block is never revealed to the blocked member.
+   */
+  blockMember(userId: string): Promise<void> {
+    return apiFetch("/me/blocks", {
+      method: "POST",
+      body: JSON.stringify({ userId }),
+    });
+  },
+
+  /** Unblock a member (idempotent — unblocking a stranger is a no-op). */
+  unblockMember(userId: string): Promise<void> {
+    return apiFetch(`/me/blocks/${encodeURIComponent(userId)}`, { method: "DELETE" });
+  },
+
+  /**
+   * File a report against a member (notice-and-action, DSA Art. 16). The
+   * report is internal — the reported member never sees it. The response
+   * is the report's own view (status `pending`).
+   */
+  reportMember(targetUserId: string, category: ReportCategory, details?: string): Promise<Report> {
+    return apiFetch("/me/reports", {
+      method: "POST",
+      body: JSON.stringify({ targetType: "user", targetUserId, category, details }),
+    }).then((body) => reportSchema.parse(body));
+  },
+
+  /** The member's OWN reports, newest first — never anyone else's, no counts. */
+  listMyReports(): Promise<ReportList> {
+    return apiFetch("/me/reports").then((body) => reportListSchema.parse(body));
   },
 
   // --- notification preferences (opt-in, default off) ----------------------------

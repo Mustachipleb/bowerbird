@@ -10,6 +10,7 @@ import { Button } from "~/components/ui/Button";
 import { InviteSection } from "~/components/InviteSection";
 import { NotificationSettings } from "~/components/NotificationSettings";
 import { PasskeySection } from "~/components/PasskeySection";
+import { TrustSection } from "~/components/TrustSection";
 
 /**
  * The signed-in area (M1 identity + M2 entry point): who you are, the bower
@@ -100,6 +101,7 @@ export default function AccountPage() {
           <PasskeySection />
           <InviteSection />
           <NotificationSettings />
+          <TrustSection />
 
           <div className="flex flex-col gap-3 border-t border-stone-200 pt-6">
             <div>

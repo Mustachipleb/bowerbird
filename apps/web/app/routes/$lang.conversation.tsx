@@ -10,6 +10,7 @@ import { RequireSession } from "~/lib/session";
 import { api } from "~/lib/api";
 
 import { Button } from "~/components/ui/Button";
+import { SafetyMenu } from "~/components/SafetyMenu";
 import { CandidateFacts } from "~/components/introductions/CandidateFacts";
 import { ConversationPrompt } from "~/components/conversations/ConversationPrompt";
 
@@ -259,6 +260,11 @@ function ConversationThread({ locale, session }: { locale: Locale; session: Sess
                   </Button>
                 </>
               )}
+
+              {/* M5 safety controls (spec §3): block ends this conversation
+                  neutrally; report is internal (DSA Art. 16). The block is
+                  never revealed to the other member. */}
+              <SafetyMenu userId={conversation.withUser.userId} onBlocked={invalidateThread} />
             </section>
           )}
         </>

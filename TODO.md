@@ -829,35 +829,56 @@ Done: migration `0004_parched_colleen_wing.sql` (blocks/reports/appeals +
 moderation/appeal/complaint/transparency/export shapes, 12 new tests —
 101 total); `SafetyService` + `TrustModule` (trust → conversations →
 members, no DI cycle); wired blocks into M3 generation (blocked-set gate)
-+ read-time card drop, interest block gate + suspended/banned recipient
-exclusion, M4 send-path check + `closeForPair` neutral close (same
-graceful template — no "blocked" variant to leak), member-directory
-eligibility excludes suspended/banned (ghost rule applies);
-`trust.integration-spec.ts` (9 tests: baseline eligibility, bilateral
-hiding, no-leak envelopes, no-match-when-blocked, mid-round block refusal,
-match→block→neutral close→409 sends, suspension exclusion, unblock
-restores eligibility, service validation/idempotency/symmetry).
-Decisions: bilateral hiding; blocked-close uses the SAME graceful template;
-closed conversation stays closed after unblock; failure envelopes generic.
-API gates green: 197 unit / 92 integration / 3 API e2e / lint / tsc.
 
-- Tables: `blocks` (blockerId, blockedId, createdAt; unique pair),
+- read-time card drop, interest block gate + suspended/banned recipient
+  exclusion, M4 send-path check + `closeForPair` neutral close (same
+  graceful template — no "blocked" variant to leak), member-directory
+  eligibility excludes suspended/banned (ghost rule applies);
+  `trust.integration-spec.ts` (9 tests: baseline eligibility, bilateral
+  hiding, no-leak envelopes, no-match-when-blocked, mid-round block refusal,
+  match→block→neutral close→409 sends, suspension exclusion, unblock
+  restores eligibility, service validation/idempotency/symmetry).
+  Decisions: bilateral hiding; blocked-close uses the SAME graceful template;
+  closed conversation stays closed after unblock; failure envelopes generic.
+  API gates green: 197 unit / 92 integration / 3 API e2e / lint / tsc.
+
+* Tables: `blocks` (blockerId, blockedId, createdAt; unique pair),
   `reports` (reporterId, targetUserId/targetType/targetId, reason enum/
   category, details, status, createdAt, reviewedAt, resolution/action,
   statementOfReason, appeal fields; no public counts), moderation
   actions/records (append to `audit_log`; statements of reason),
   complaints/appeals, user moderation status (`suspended_at`/`banned_at`
   or equivalent), retention/export request tracking if needed.
-- Contracts for report/block, moderation queue/actions, statements of
+* Contracts for report/block, moderation queue/actions, statements of
   reason, complaint/appeal, transparency metrics, export/delete.
-- Wire blocks/safety status into M3 eligibility/day-set/matching and M4
+* Wire blocks/safety status into M3 eligibility/day-set/matching and M4
   messaging (blocked pairs cannot be introduced/message; block hides
   gracefully without exposing blocker to blocked where possible; existing
   conversation closes neutrally/archives).
-- Acceptance: contracts/migrations/tests; blocked users excluded from
+* Acceptance: contracts/migrations/tests; blocked users excluded from
   eligibility and cannot send.
 
-### [ ] P3-2 — Report/block API + member UI everywhere
+### [x] P3-2 — Report/block API + member UI everywhere (2026-12-27)
+
+Done — API: `TrustController` (POST/DELETE `/me/blocks` 204 idempotent;
+POST `/me/reports` notice-and-action 201 with the own-report view,
+5/hour per-member throttle; GET `/me/reports` strictly self-scoped);
+`ReportsService` (self-report 400, unknown target one generic 404, pending
+queue ingestion); audit entries `block_created`/`block_removed`
+(conditional — idempotent ops write nothing) and `report_filed`;
+`UserThrottlerGuard` tracks the hashed session so per-member limits are
+real (fallback IP for anonymous). API tests:
+`trust-endpoints.integration-spec.ts` (6).
+UI: `SafetyMenu` (inline-confirmed block + category/details report behind
+a quiet disclosure) on introduction cards and the conversation view;
+`TrustSection` on the account page lists only the member's own reports
+(status + resolution + DSA Art. 17 statement); `api.ts` client methods;
+nl/fr/en catalogs (372 keys × 3, `i18n:check` OK); logout F5 test waits
+for the reports query to settle (cache-clear race). `docs/safety.md`
+documents the leak-proof model (no wire shape can carry a block state;
+identical envelopes; internal reports; no public counts).
+Web tests: `trust.test.tsx` (8) — 94 total green; lint/typecheck/build
+OK. API gates: 197 unit / 98 integration / 3 e2e.
 
 - Endpoints for block/unblock, report (notice-and-action), list own
   reports? (no public metrics; only own status); block/report available on

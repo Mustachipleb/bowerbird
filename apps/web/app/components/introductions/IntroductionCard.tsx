@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { IntroductionCandidate, WhyBullet } from "@bowerbird/contracts";
 
 import { Button } from "~/components/ui/Button";
+import { SafetyMenu } from "~/components/SafetyMenu";
 
 import { CandidateFacts } from "~/components/introductions/CandidateFacts";
 import { WhyBullets } from "~/components/introductions/WhyBullets";
@@ -13,7 +14,9 @@ import { WhyBullets } from "~/components/introductions/WhyBullets";
  *
  * No swipe, no deck, no pass, no counts or streaks — the card is a quiet
  * row, and the only action it offers is the bilateral opt-in "yes" (there is
- * deliberately no "no" to send: interest is only ever yes).
+ * deliberately no "no" to send: interest is only ever yes). The safety
+ * controls (M5) live behind a quiet disclosure — block and report are
+ * always reachable, never pushed.
  */
 export function IntroductionCard({
   candidate,
@@ -24,6 +27,7 @@ export function IntroductionCard({
   sending,
   matched,
   onYes,
+  onBlocked,
 }: {
   candidate: IntroductionCandidate;
   why: WhyBullet[];
@@ -37,6 +41,8 @@ export function IntroductionCard({
   /** You matched with this candidate (both said yes). */
   matched: boolean;
   onYes: (userId: string) => void;
+  /** A block on this candidate went through (refetch today's set). */
+  onBlocked?: () => void;
 }) {
   const { t } = useTranslation();
   const cardLabel = t("introductions.card", { number, total });
@@ -59,6 +65,7 @@ export function IntroductionCard({
           {sending ? t("introductions.yesSending") : t("introductions.yes")}
         </Button>
       )}
+      <SafetyMenu userId={candidate.userId} onBlocked={onBlocked} />
     </article>
   );
 }

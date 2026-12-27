@@ -402,5 +402,51 @@
     "saving": "Saving…",
     "saved": "Saved.",
     "error": "Saving failed. Try again later."
+  },
+  "safety": {
+    "menu": "Safety & reporting",
+    "block": "Block this member",
+    "blocking": "Blocking…",
+    "blockConfirm": "Block this member? You will never be introduced to each other again, and a conversation between you ends for both sides. Nothing is revealed — they are never told they were blocked.",
+    "blockConfirmYes": "Yes, block",
+    "blockConfirmNo": "Back",
+    "blockDone": "You blocked this member. You will no longer see each other, and any conversation between you has ended.",
+    "blockError": "Blocking failed. Try again later.",
+    "reportCategoryLabel": "What is this report about?",
+    "reportDetailsLabel": "More details (optional)",
+    "reportSubmit": "Send report",
+    "reportSending": "Sending…",
+    "reportSent": "Your report was sent. A moderator will review it. The member is never told who reported them.",
+    "reportError": "Reporting failed. Try again later.",
+    "reportRateLimited": "You have sent several reports recently. Please try again later.",
+    "category": {
+      "harassment": "Harassment",
+      "hate_speech": "Hate speech",
+      "sexual_content": "Sexual content",
+      "spam_or_scam": "Spam or scam",
+      "impersonation": "Impersonation",
+      "minor_safety": "Minor safety",
+      "other": "Something else"
+    },
+    "title": "Safety & reports",
+    "reportsIntro": "Here you see your own reports and their status. Reports are internal: the member you reported never sees them, and no report counts are ever public.",
+    "reportsLoading": "Loading your reports…",
+    "reportsEmpty": "You haven't sent any reports.",
+    "reportsError": "Loading your reports failed.",
+    "statementLabel": "Statement of reason",
+    "status": {
+      "pending": "Received — waiting for review",
+      "reviewing": "Under review",
+      "resolved": "Reviewed",
+      "dismissed": "Dismissed"
+    },
+    "resolution": {
+      "dismiss": "No action taken",
+      "warning": "The member was warned",
+      "suspension": "The member was suspended",
+      "ban": "The member was banned",
+      "pauseInvites": "The member's invites were paused",
+      "resumeInvites": "The member's invites were resumed"
+    }
   }
 }

@@ -132,6 +132,13 @@ function IntroductionsContent({ locale }: { locale: Locale }) {
                 }
                 matched={matchedIds.has(introduction.candidate.userId)}
                 onYes={(userId) => interestMutation.mutate(userId)}
+                onBlocked={() => {
+                  // A block hides the candidate in both directions —
+                  // refetch today's set (the read-time filter drops the
+                  // card) and the match list.
+                  void queryClient.invalidateQueries({ queryKey: ["introductions/today"] });
+                  void queryClient.invalidateQueries({ queryKey: ["matches"] });
+                }}
               />
             ))
           )}

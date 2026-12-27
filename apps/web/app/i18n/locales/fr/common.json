@@ -402,5 +402,51 @@
     "saving": "Enregistrement…",
     "saved": "Enregistré.",
     "error": "L'enregistrement a échoué. Réessayez plus tard."
+  },
+  "safety": {
+    "menu": "Sécurité et signalement",
+    "block": "Bloquer ce membre",
+    "blocking": "Blocage…",
+    "blockConfirm": "Bloquer ce membre ? Vous ne serez jamais présentés l'un à l'autre à nouveau, et une conversation entre vous se termine des deux côtés. Rien n'est révélé — ce membre n'est jamais informé qu'il a été bloqué.",
+    "blockConfirmYes": "Oui, bloquer",
+    "blockConfirmNo": "Retour",
+    "blockDone": "Vous avez bloqué ce membre. Vous ne vous verrez plus et toute conversation entre vous est terminée.",
+    "blockError": "Le blocage a échoué. Réessayez plus tard.",
+    "reportCategoryLabel": "Quel est l'objet de ce signalement ?",
+    "reportDetailsLabel": "Plus de détails (facultatif)",
+    "reportSubmit": "Envoyer le signalement",
+    "reportSending": "Envoi…",
+    "reportSent": "Votre signalement a été envoyé. Un modérateur l'examinera. Le membre visé n'est jamais informé de qui l'a signalé.",
+    "reportError": "Le signalement a échoué. Réessayez plus tard.",
+    "reportRateLimited": "Vous avez envoyé plusieurs signalements récemment. Veuillez réessayer plus tard.",
+    "category": {
+      "harassment": "Harcèlement",
+      "hate_speech": "Discours de haine",
+      "sexual_content": "Contenu sexuel",
+      "spam_or_scam": "Spam ou arnaque",
+      "impersonation": "Usurpation d'identité",
+      "minor_safety": "Sécurité des mineurs",
+      "other": "Autre chose"
+    },
+    "title": "Sécurité et signalements",
+    "reportsIntro": "Vous voyez ici vos propres signalements et leur statut. Les signalements sont internes : le membre signalé ne les voit jamais, et aucun nombre de signalements n'est public.",
+    "reportsLoading": "Chargement de vos signalements…",
+    "reportsEmpty": "Vous n'avez envoyé aucun signalement.",
+    "reportsError": "Le chargement de vos signalements a échoué.",
+    "statementLabel": "Motivation",
+    "status": {
+      "pending": "Reçu — en attente d'examen",
+      "reviewing": "En cours d'examen",
+      "resolved": "Examiné",
+      "dismissed": "Classé sans suite"
+    },
+    "resolution": {
+      "dismiss": "Aucune mesure prise",
+      "warning": "Le membre a été averti",
+      "suspension": "Le membre a été suspendu",
+      "ban": "Le membre a été banni",
+      "pauseInvites": "Les invitations du membre ont été suspendues",
+      "resumeInvites": "Les invitations du membre ont repris"
+    }
   }
 }
