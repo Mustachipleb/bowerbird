@@ -222,6 +222,40 @@ Bowerbird is an installable PWA (add to home screen on mobile/desktop):
   manifest cannot be localised and every user-facing string must exist in
   nl/fr/en (decision recorded in architecture §0 M6).
 
+### Web push (M6 — opt-in, neutral payloads)
+
+Notification preferences (M4) gained a second delivery channel: web push.
+The rules are the same as email — and stricter where a lock screen is
+involved:
+
+- **Opt-in only, default off.** The push row appears in notification
+  settings *only* when the browser supports push **and** the server has
+  VAPID configured. No browser support, no key → no toggle, no nagging.
+- **Neutral payloads.** A push carries `{title, body, url}` — a localised
+  hint ("You have a new message") with **no message content and no names**.
+  Lock screens are shared surfaces; the service worker renders the payload
+  verbatim and stores nothing.
+- **Visible-only.** Every subscription is created with
+  `userVisibleOnly: true`; silent/background pushes do not exist in this
+  product.
+- **iOS 16.4+**: Web Push only works in an *installed* PWA — Safari in a
+  normal tab cannot receive it. The client fails quietly (no error loop);
+  email remains the channel of record.
+- **Fail-safe VAPID.** Without all three env values (`VAPID_SUBJECT`,
+  `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`) the API reports
+  `publicKey: null` and push simply does not exist. The dev stack ships no
+  keys on purpose; production keys are operator-generated once on the
+  server (never committed):
+
+  ```sh
+  npx web-push generate-vapid-keys
+  ```
+
+  …then set them in `deploy/.env` (see `deploy/.env.example`).
+- Subscriptions are per-device metadata only: the data export lists
+  endpoints (never the keys), and account erasure deletes them. Push
+  delivery never gates a feature — it is a courtesy channel, like email.
+
 ## Quality gates
 
 ```sh

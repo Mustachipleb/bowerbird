@@ -54,7 +54,8 @@ later call with the same session is a plain 401:
 1. **Revoke** — session rows and passkey rows are deleted; session
    validation also refuses erased members, so revocation holds regardless.
 2. **Remove** — photo artifacts (storage first; see above) + rows, the
-   profile row, notification preferences, outstanding magic links, the
+   profile row, notification preferences, push subscriptions (device
+   credentials), outstanding magic links, the
    member's outgoing interests and their introduction history.
 3. **Anonymise** — the email becomes `erased:<userId>@erased.invalid`, which
    **releases the original address**: re-registration with it works (the
@@ -74,7 +75,13 @@ erased member** — every cross-member read drops them (the ghost rule,
 Everything the product holds about the member, as downloadable JSON:
 account metadata, the full bower (declarations, questionnaire,
 dealbreakers), photo metadata **and the stored bytes** (base64 — the
-re-encoded, EXIF-stripped output), passkey metadata without secrets, own
+re-encoded, EXIF-stripped output), passkey metadata without secrets, push
+subscription metadata without keys, own
 invites, own conversations with the shared threads (counterparts behind the
 same privacy floor as introductions), own reports, notification
 preferences. Rate-limited (3/hour per member).
+
+Web push subscriptions (M6) hold no content and expire on their own: the
+push service's 404/410 answers delete them on sight, unsubscribing deletes
+them, and account erasure removes every row. Nothing about push payloads
+is ever stored server-side.

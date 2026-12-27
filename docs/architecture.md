@@ -441,8 +441,8 @@ schedule in `docs/retention.md`; this section records the architecture.
 
 Launch readiness (TODO P4). Decisions recorded as they land.
 
-1. **Installable PWA (TODO P4-1)** — `vite-plugin-pwa` (Workbox
-   `generateSW`) in `apps/web/vite.config.ts`:
+1. **Installable PWA (TODO P4-1)** — `vite-plugin-pwa` (Workbox) in
+   `apps/web/vite.config.ts`:
    - **Precache = build artefacts only** (hashed JS/CSS, the SPA shell, the
      committed brand icons). There is deliberately **no `runtimeCaching`**,
      so every `/api/*` response — sessions, profiles, introductions,
@@ -474,6 +474,40 @@ Launch readiness (TODO P4). Decisions recorded as they land.
    - Offline behaviour: the shell loads from the precache; every API call is
      network-only, so an offline session shows the app's normal error
      states — **no stale data is ever presented** (the deliberate posture).
+
+2. **Web push (TODO P4-2)** — NestJS `PushModule` + `web-push`, a second
+   channel for the M4 notification preferences (same two opt-in events,
+   default off):
+   - **Payloads are neutral by construction** (`push-templates.ts`):
+     `{title, body, url}` — a localised hint with no message content and no
+     names, because lock screens are shared surfaces. The worker
+     (`app/sw.js`) renders them verbatim and stores nothing.
+   - **Visible-only**: every subscription is created client-side with
+     `userVisibleOnly: true`; silent pushes do not exist in this product.
+   - **Fail-safe VAPID**: without all three env values
+     (`VAPID_SUBJECT`/`VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY`) the service is
+     inert and `/api/push/public-key` reports `null` — the client then shows
+     no push toggle at all (no key, no nagging). The dev stack ships no keys
+     on purpose; production keys are operator-generated (README).
+   - **Transport seam** (`push-transport.ts`): a `PUSH_TRANSPORT` token +
+     injectable `PushTransport` (default wraps `web-push`) — integration
+     tests override the provider with a fake; no network in tests. (Note:
+     `web-push` v4 is pure ESM with named exports only; a default import
+     would have been a latent production bug — caught by the seam.)
+   - **Subscriptions are per-device metadata**: endpoint + keys +
+     createdAt; the data export lists endpoints (never keys — same posture
+     as passkeys); erasure deletes them; a dead endpoint (404/410) is
+     deleted on the next failed send; capped at 40 subscriptions per member.
+   - **Build note (found while wiring P4-2)**: React Router writes
+     `index.html` only *after* every plugin's `closeBundle` (its `buildApp`
+     prerender hook), so a build-dir glob can never see the SPA shell — and
+     `createHandlerBoundToURL` throws for URLs outside the precache
+     manifest, which silently dropped the navigation route (true for the
+     original generateSW build too). Fix: `injectManifest
+     .additionalManifestEntries` pins `/index.html` with a per-build
+     revision; the SW source moved to `app/sw.js` (injectManifest, plain JS,
+     `rollupFormat: "iife"` for classic registration). The browser suite
+     asserts the shell is precached.
 
 ---
 
@@ -542,7 +576,7 @@ bowerbird/
 
 - **React Router v8 framework mode**, Vite, TypeScript strict (§0.1).
 - **SPA mode** (`ssr: false`) for the authenticated app: no Node server needed in production, the web image (nginx-unprivileged, §0.7) serves the built assets behind Caddy. Framework features (routes config, loaders/actions, code splitting) remain; public pages (landing, guidelines, Funding & Promises) can be prerendered. SSR can be enabled later if ever needed. Note: in SPA mode only the root route may carry a loader — locale handling is client-side for now.
-- **PWA:** `vite-plugin-pwa` + Workbox; installable, mobile-first layout; Web Push via VAPID (note: iOS requires installation to receive push). Planned for M6.
+- **PWA:** `vite-plugin-pwa` + Workbox (injectManifest, `app/sw.js`); installable, mobile-first layout; Web Push via VAPID — opt-in, neutral payloads, fail-safe when keys are unset (iOS 16.4+ requires an installed PWA). Delivered in M6 (§0 M6.1/M6.2).
 - **i18n:** `/nl` `/fr` `/en` URL prefixes, language negotiation, translated emails server-side too. **react-i18next** with bundled catalogues in-repo (`app/i18n/locales/{nl,fr,en}/common.json`); CI checks key parity across the three languages (`pnpm i18n:check`, §0.5).
 - **Styling:** Tailwind CSS v4 via `@tailwindcss/vite` (§0.6); accessible headless components; target WCAG 2.2 AA. Component-library pick at M1.
 - **API client:** a hand-written, fully typed `fetch` layer (`app/lib/api.ts`) over the `packages/contracts` Zod schemas — the same schemas the API validates requests with (ZodPipe) and the web parses responses with, so wire types have one source of truth and there is no codegen step. The OpenAPI 3 document is still generated from NestJS and served (`/api/docs`, `/api/docs-json`) for operators and external inspection. Decision recorded in §9.7.
@@ -633,7 +667,8 @@ Hetzner Object Storage: photos (S3-compatible, EU)
   follow-up, the questionnaire cap, fr/en surfaces) → daily introductions
   (the account CTA, the settled daily set, no raw keys, no percentage) →
   PWA (built manifest + SW, live registration in Firefox, and the Cache-API
-  proof that no `/api` response is ever stored) — 31 checks, CI job
+  proof that no `/api` response is ever stored, and the push public-key
+  fail-safe endpoint) — 32 checks, CI job
   `browser-e2e`. Not Playwright: the development machines
   are NixOS, where Playwright's downloaded browsers cannot run (stub loader
   refuses generic ELF binaries) while nix-built Firefox + geckodriver work;

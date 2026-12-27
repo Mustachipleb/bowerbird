@@ -549,16 +549,26 @@ describe("PWA (M6 — installable, privacy-safe app shell)", () => {
     const swPath = join(CLIENT_DIR, "sw.js");
     assert.ok(existsSync(swPath), "sw.js is built");
     const sw = readFileSync(swPath, "utf8");
-    // Precache manifest = build artefacts; extract every precached URL.
-    // NB: match real API *paths* (pathname), not substrings — the web
-    // client's own bundle is literally named `assets/api-*.js`.
-    const urls = [...sw.matchAll(/\{url:"([^"]+)"/g)].map((m) => m[1]);
+    // The injected precache manifest (injectManifest mode): entries have
+    // the shape {"revision":…,"url":"…"}. Match that exact shape so the
+    // Workbox internals (which use `url:` identifiers, never this literal)
+    // cannot false-positive. NB: match real API *paths* (pathname), not
+    // substrings — the web client's own bundle is literally named
+    // `assets/api-*.js`.
+    const urls = [...sw.matchAll(/\{"revision":(?:null|"[^"]*"),"url":"([^"]+)"\}/g)].map(
+      (m) => m[1],
+    );
     assert.ok(urls.length > 10, `precache manifest has entries (got ${urls.length})`);
     const apiLike = urls.filter((url) => {
       const path = url.startsWith("http") ? new URL(url).pathname : url;
       return path === "/api" || path.startsWith("/api/");
     });
     assert.deepEqual(apiLike, [], "no /api URL is ever precached");
+    // The SPA shell is precached with a per-build revision: the navigation
+    // fallback binds to it (createHandlerBoundToURL throws for URLs outside
+    // the manifest — a build without this entry silently loses the
+    // fallback route).
+    assert.ok(urls.includes("/index.html"), "the SPA shell is precached");
     // Navigations to /api must never fall back to the SPA shell…
     assert.match(sw, /denylist:\[[^\]]*api/, "navigate fallback denylists /api");
     // …and there is no runtime caching of anything (privacy: API/photo
@@ -566,6 +576,24 @@ describe("PWA (M6 — installable, privacy-safe app shell)", () => {
     assert.ok(!/runtimeCaching/.test(sw), "no runtimeCaching configuration");
     // Respectful updates: the worker accepts SKIP_WAITING from the UI only.
     assert.match(sw, /SKIP_WAITING/);
+    // Web push (M6, TODO P4-2): the worker shows the neutral payload
+    // verbatim and handles the click — no content derivation, no silent
+    // pushes (userVisibleOnly is enforced client-side at subscribe).
+    assert.match(sw, /showNotification/);
+    assert.match(sw, /notificationclick/);
+  });
+
+  it("serves the push public-key endpoint (null = VAPID unconfigured, dev default)", async () => {
+    // Fail-safe posture: without VAPID keys the API answers publicKey null
+    // and the client offers no push toggle at all. The dev stack ships no
+    // keys on purpose — production keys are operator-generated (README).
+    const response = await fetch(`${BASE_URL}/api/push/public-key`);
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.ok(
+      body.publicKey === null || typeof body.publicKey === "string",
+      "publicKey is null or a string",
+    );
   });
 
   it(
