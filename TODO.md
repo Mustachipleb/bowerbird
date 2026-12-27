@@ -1116,7 +1116,36 @@ keeps its own footer and is linked from all of them):
 - Acceptance: routes render nl/fr/en with tests/axe; content matches spec;
   no fake metrics/legal claims.
 
-### [ ] P4-4 — DPIA inputs, Article 30 record, legal/ ops docs
+### [x] P4-4 — DPIA inputs, Article 30 record, legal/ ops docs (2026-12-27)
+
+Done — three docs, grounded in the implemented data model
+(`apps/api/src/db/schema.ts` + `docs/retention.md` + `docs/safety.md`),
+linked from the README + architecture §0 M6.4/§2:
+
+- **`docs/dpia.md`** — DPIA **inputs** for legal review: processing
+  activities, data categories (special category = gender identity, sexual
+  orientation, religion/belief, political opinion — verified in
+  `profiles`/`dealbreakers`/`intake`), lawful bases (contract / consent /
+  Art. 9(2)(a) explicit consent), minimisation (declared-only, birth year,
+  coarse city, EXIF-strip, hashed tokens, privacy-floor shapes), retention,
+  EU-only hosting, processors (email/storage/hosting/push-service — no
+  analytics/trackers/age vendors), risks & mitigations table, security.
+  **No DPIA conclusion or compliance sign-off asserted** — the DPO Art. 37
+  question + sign-off + transfer re-check are **[HUMAN]**.
+- **`docs/records-of-processing.md`** — the GDPR **Art. 30** ROPA: nine
+  processing activities (identity, bower, photos, introductions/matches,
+  conversations, trust & safety, notifications, intake, export/erasure),
+  each with purpose/data/special-category/subjects/lawful basis/recipients/
+  retention/transfers, plus special-category summary, recipients,
+  sub-processors, security. Controller/contact + review sign-off **[HUMAN]**.
+- **`docs/launch-checklist.md`** — operational + legal checklist: statutes/
+  governance, DPO/DPIA/Art. 30, breach/72h + DSR runbooks, DSA (single point
+  of contact, notice-and-action, statements of reason, transparency, DSC/VRM
+  confirmation), consumer-law review before dues, operations/credentials,
+  pre-launch sign-off gate. **[HUMAN]** sign-offs marked; **no compliance
+  claim made**.
+- Acceptance met: docs complete enough for legal review; linked from README.
+  No code changed (docs-only), so no test gates apply; README prettier-clean.
 
 - Create `docs/dpia.md` (processing activities, special-category data,
   lawful bases contract/consent, minimisation, retention, EU hosting,

@@ -17,6 +17,9 @@ M3 matching, M2 bower, M1 identity and the M0 monorepo skeleton.
 - [`docs/architecture.md`](./docs/architecture.md) — stack, repo layout, deployment, milestones; source of truth for _how_.
 - [`docs/safety.md`](./docs/safety.md) — the trust & safety model: why blocking never reveals who blocked whom and reporting never reveals the reporter, structurally.
 - [`docs/retention.md`](./docs/retention.md) — the published retention schedule and the member-driven export/erasure.
+- [`docs/dpia.md`](./docs/dpia.md) — DPIA inputs (processing, special-category data, lawful bases, risks) for legal review; no compliance sign-off asserted.
+- [`docs/records-of-processing.md`](./docs/records-of-processing.md) — the GDPR Art. 30 record of processing activities.
+- [`docs/launch-checklist.md`](./docs/launch-checklist.md) — the operational + legal launch checklist; **[HUMAN]** sign-offs marked.
 - [`HANDOFF.md`](./HANDOFF.md) — build hand-off: binding constraints, decided items, working agreements.
 
 Rule of precedence: if code or a task conflicts with the spec, the spec wins.

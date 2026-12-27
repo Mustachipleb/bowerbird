@@ -536,6 +536,23 @@ Launch readiness (TODO P4). Decisions recorded as they land.
      (`test/public-pages.test.tsx`) assert nl/fr/en rendering, no raw
      keys, the honest placeholders, and axe-clean markup.
 
+4. **DPIA inputs, Art. 30 record, launch checklist (TODO P4-4)** — three
+   docs, grounded in the implemented data model, linked from the README:
+   - `docs/dpia.md` — DPIA **inputs** for legal review (processing
+     activities, special-category data — gender/orientation/faith/politics —
+     lawful bases, minimisation, retention, EU hosting, processors, risks &
+     mitigations). **No DPIA conclusion or compliance sign-off asserted**;
+     the DPO Art. 37 question and the sign-off are **[HUMAN]**.
+   - `docs/records-of-processing.md` — the GDPR **Art. 30** record of
+     processing activities (per-activity purpose/data/basis/retention/
+     recipients/transfers), grounded in `db/schema.ts` + retention.md.
+   - `docs/launch-checklist.md` — the operational + legal launch checklist
+     (statutes/governance, DPO/DPIA, DSA DSC/VRM, consumer-law review before
+     dues, retention, breach/72h + DSR runbooks, single point of contact);
+     **[HUMAN]** sign-offs marked, nothing fabricated.
+   All three are inputs/reviews for counsel — they deliberately do **not**
+   claim legal compliance.
+
 ---
 
 ## 1. Decisions at a glance
@@ -588,7 +605,10 @@ bowerbird/
 ├── docs/
 │   ├── architecture.md   # this document
 │   ├── safety.md         # the trust & safety model (M5)
-│   └── retention.md      # the published retention schedule (M5)
+│   ├── retention.md      # the published retention schedule (M5)
+│   ├── dpia.md           # DPIA inputs for legal review (M6)
+│   ├── records-of-processing.md  # GDPR Art. 30 record (M6)
+│   └── launch-checklist.md       # operational + legal launch checklist (M6)
 ├── .github/workflows/        # ci.yml, release.yml, deploy.yml
 ├── bowerbird-spec.md
 ├── HANDOFF.md
