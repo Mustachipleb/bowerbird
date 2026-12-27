@@ -40,7 +40,7 @@ export function ConversationPrompt({ prompt }: { prompt: SharedPrompt | null }) 
   }
 
   return (
-    <p className="rounded-md border border-emerald-800 bg-emerald-50 p-3 text-sm text-emerald-900">
+    <p className="rounded-card border border-olive/30 bg-olive-soft p-3 text-small text-ink">
       <span className="font-medium">{t("conversations.thread.promptHeader")}: </span>
       {text}
     </p>

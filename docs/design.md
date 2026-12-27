@@ -276,6 +276,17 @@ Resolutions of §4 ambiguities:
   right), mobile single column with sticky composer. Own/match bubbles in
   paper/clay-soft and olive-soft tints; quiet timestamps. Neutral close under a
   secondary "End conversation" disclosure with a confirmation `Dialog`.
+
+  **Implementation notes (Phase 5, 2026-12-27):** list rows keep the
+  privacy-floor `CandidateFacts` (no names/snapshots exist in the contract —
+  the "name, snippet" sketch predates the privacy floor); the lifecycle
+  label is a neutral panel chip. The thread is two columns at `lg` (sticky
+  match-context card left; messages + composer right), the composer sticks
+  above the mobile bottom nav; own bubbles are clay-soft, match bubbles
+  surface, timestamps `text-xs text-ink-muted`. The close confirmation is
+  the focus-trapped `Dialog` (secondary trigger, explicit confirm button —
+  the e2e/unit flows click through it unchanged); empty lists are
+  `EmptyState`s.
 - **Public pages** — `Prose` layout with desktop TOC sidebar, stat cards (as
   funding sketches today), anti-pattern list as an olive checklist mark
   instead of `×`, responsive horizontally scrollable transparency tables.
@@ -296,6 +307,15 @@ Resolutions of §4 ambiguities:
   (design.md §6; nothing weakened). New key `publicPage.onThisPage` ×3.
 - **Auth flows** — letter card, minimal copy, one action, quiet footer note.
 - **Admin** — dense table layout, filter bar, detail panel/drawer; same tokens.
+
+  **Implementation notes (Phase 5, 2026-12-27):** the queue keeps its
+  per-report list rows (the moderation-ui tests anchor on `closest("li")`
+  and the action form lives inside each row), restyled as a dense utility
+  surface: hairline `rule` cards, `text-small`, mono member ids, panel
+  tint for report details, tokened selects/textareas, wider `max-w-3xl`
+  column. The filter bar / detail drawer from the sketch are deferred —
+  the queue is small and every action stays visible; recorded here so the
+  deviation is deliberate, not drift.
 
 ## 6. Constraints to design against
 
