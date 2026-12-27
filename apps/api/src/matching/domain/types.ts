@@ -57,9 +57,9 @@ export interface CandidateExposure {
 }
 
 /**
- * Safety gate (TODO P1-2): M3 ships a no-op — blocks/matches arrive with
- * M5. The eligibility filter receives the resolved sets instead, keeping
- * the domain pure; the API layer wires the real gate later.
+ * Safety gate (TODO P1-2): a pure-domain hook that ships as a no-op — the
+ * resolved sets (blocks/matches, M5 via `SafetyService`) arrive through
+ * `EligibilityContext` instead, keeping the domain pure with no DB.
  */
 export interface SafetyGate {
   /** True when the viewer has blocked the candidate (or vice versa). */
@@ -68,7 +68,7 @@ export interface SafetyGate {
   isMatched(viewerId: string, candidateId: string): boolean;
 }
 
-/** M3's no-op gate; M5 replaces it with blocks/matches-backed logic. */
+/** The no-op gate; the API layer passes the resolved blocked/matched sets. */
 export const NOOP_SAFETY_GATE: SafetyGate = {
   isBlocked: () => false,
   isMatched: () => false,

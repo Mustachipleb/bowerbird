@@ -15,6 +15,7 @@ import {
 import type { Env } from "../config/env.js";
 import { DB, type Database } from "../db/db.module.js";
 import { MemberDirectoryService } from "../members/member-directory.service.js";
+import { SafetyService } from "../trust/safety.service.js";
 import { dailyIntroductions, interests, matches } from "../db/schema.js";
 
 import {
@@ -58,6 +59,7 @@ export class DailySetsService {
     @Inject(DB) private readonly db: Database,
     private readonly config: ConfigService<Env, true>,
     private readonly members: MemberDirectoryService,
+    private readonly safety: SafetyService,
   ) {}
 
   /** The configured set size, clamped to the 3..5 product clamp. */
@@ -107,8 +109,8 @@ export class DailySetsService {
       .groupBy(dailyIntroductions.candidateUserId);
     const exposure = new Map(exposureRows.map((r) => [r.candidateUserId, r]));
 
-    // Already matched — never re-introduced (M3: the gate is a no-op for
-    // blocks until M5; matches exist from M3 onward).
+    // Already matched — never re-introduced (matches exist from M3 onward;
+    // blocks are resolved below, M5).
     const matchedRows = await this.db
       .select({ low: matches.userLowId, high: matches.userHighId })
       .from(matches)
@@ -133,6 +135,16 @@ export class DailySetsService {
       addToSet(expressedInterest, row.fromUserId, row.toUserId);
     }
 
+    // Blocks (M5): bilateral hiding — the symmetric set per viewer, so a
+    // blocked pair is never introduced in either direction (the domain's
+    // `blocked` gate; the absence is never explained).
+    const blockPairs = await this.safety.loadAllBlockPairs();
+    const blocked = new Map<string, Set<string>>();
+    for (const row of blockPairs) {
+      addToSet(blocked, row.blockerId, row.blockedId);
+      addToSet(blocked, row.blockedId, row.blockerId);
+    }
+
     let viewers = 0;
     let rows = 0;
     for (const viewer of members) {
@@ -148,6 +160,7 @@ export class DailySetsService {
               candidate,
               {
                 viewerId: viewer.userId,
+                blocked: blocked.get(viewer.userId),
                 matched: matched.get(viewer.userId),
                 expressedInterestIn: expressedInterest.get(viewer.userId),
               },
@@ -219,7 +232,15 @@ export class DailySetsService {
     const views =
       candidateIds.length > 0 ? await this.members.loadCandidateViews(candidateIds) : new Map();
 
+    // M5: a block after generation hides gracefully — the blocked candidate
+    // drops from the set (the absence is never explained; the rest of the
+    // set stays, exactly like the ghost rule for erased members).
+    const viewerBlocked = await this.safety.blockedSetForViewer(userId);
+
     const introductions = rows.flatMap((row) => {
+      if (viewerBlocked.has(row.candidateUserId)) {
+        return [];
+      }
       const candidate = views.get(row.candidateUserId);
       if (candidate === undefined) {
         // The candidate was erased or deleted between generation and read:

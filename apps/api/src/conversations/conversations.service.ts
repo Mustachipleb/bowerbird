@@ -1,6 +1,6 @@
 import { ConflictException, Inject, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { and, asc, desc, eq, isNull, lt, or } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, lt, or } from "drizzle-orm";
 import {
   CONVERSATION_ARCHIVE_AFTER_DAYS,
   CONVERSATION_RETENTION_DAYS,
@@ -26,7 +26,14 @@ import { MailService } from "../auth/mail.service.js";
 import { redactError } from "../common/redact.js";
 import type { Env } from "../config/env.js";
 import { DB, type Database } from "../db/db.module.js";
-import { conversations, matches, messages, notificationPreferences, users } from "../db/schema.js";
+import {
+  blocks,
+  conversations,
+  matches,
+  messages,
+  notificationPreferences,
+  users,
+} from "../db/schema.js";
 import { MemberDirectoryService } from "../members/member-directory.service.js";
 
 import { chooseSharedPrompt } from "./domain/prompt.js";
@@ -234,6 +241,26 @@ export class ConversationsService {
         message: "This conversation is not active",
       });
     }
+    // M5 safety net: a block between the pair ends the conversation — the
+    // same 409 envelope (the block itself is never revealed). The block
+    // flow closes the conversation too; this check covers the race window.
+    const otherId = this.counterpartId(row, userId);
+    const [blocked] = await this.db
+      .select({ id: blocks.id })
+      .from(blocks)
+      .where(
+        or(
+          and(eq(blocks.blockerId, userId), eq(blocks.blockedId, otherId)),
+          and(eq(blocks.blockerId, otherId), eq(blocks.blockedId, userId)),
+        ),
+      )
+      .limit(1);
+    if (blocked !== undefined) {
+      throw new ConflictException({
+        code: ErrorCodes.CONFLICT,
+        message: "This conversation is not active",
+      });
+    }
     const message = await this.db.transaction(async (tx) => {
       const [inserted] = await tx
         .insert(messages)
@@ -303,6 +330,36 @@ export class ConversationsService {
       .set({ status: "active", archivedAt: null, lastActivityAt: new Date() })
       .where(eq(conversations.id, conversationId));
     return this.get(userId, conversationId);
+  }
+
+  /**
+   * Close the conversation between two members neutrally (M5: a block ends
+   * the pair's conversation). Identical to a member-tapped graceful close —
+   * the same fixed template, no "who closed", no reason: a block must never
+   * surface as a blame or an explanation (the blocked member sees the same
+   * neutral ending as any close). No-op when the pair has no conversation
+   * or it is not active.
+   */
+  async closeForPair(aId: string, bId: string): Promise<void> {
+    const pairMatchIds = this.db
+      .select({ id: matches.id })
+      .from(matches)
+      .where(
+        or(
+          and(eq(matches.userLowId, aId), eq(matches.userHighId, bId)),
+          and(eq(matches.userLowId, bId), eq(matches.userHighId, aId)),
+        ),
+      );
+    await this.db
+      .update(conversations)
+      .set({
+        status: "closed",
+        closedAt: new Date(),
+        // The fixed neutral template — the same one a member taps; a block
+        // never gets its own (visible) template.
+        closeTemplateKey: "graceful",
+      })
+      .where(and(eq(conversations.status, "active"), inArray(conversations.matchId, pairMatchIds)));
   }
 
   // --- retention (jobs call these; ids are logged, never content) ----------------

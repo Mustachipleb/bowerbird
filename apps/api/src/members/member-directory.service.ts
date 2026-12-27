@@ -43,15 +43,16 @@ export class MemberDirectoryService {
    * left-joined with the profile. A member without a profile row is fully
    * undeclared — `languages` falls back to the account locale inside the
    * domain (product decision 2026-12-26).
+   *
+   * "Active" means: not soft-deleted (erasure), not suspended, not banned
+   * (M5 moderation markers). Suspended/banned members never appear as
+   * candidates — and, through the shared ghost rule, their rows drop from
+   * match lists and conversation counterparts exactly like erased members
+   * (a ban never surfaces as a leak or a badge).
    */
   async loadDeclarations(userIds?: string[]): Promise<MemberView[]> {
-    // Soft-deleted members never appear as candidates — not in generation
-    // (the member loop) and not on a card that outlived their erasure
-    // (the candidate view drops the row; see getTodaySet).
-    const where =
-      userIds === undefined
-        ? isNull(users.deletedAt)
-        : and(isNull(users.deletedAt), inArray(users.id, userIds));
+    const active = and(isNull(users.deletedAt), isNull(users.suspendedAt), isNull(users.bannedAt));
+    const where = userIds === undefined ? active : and(active, inArray(users.id, userIds));
     const rows = await this.db
       .select({
         userId: users.id,

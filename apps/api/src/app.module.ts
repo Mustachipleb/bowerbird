@@ -26,7 +26,9 @@ import { UsersModule } from "./users/users.module.js";
  * intake, housekeeping. M2 adds the bower (profiles + photos). M3 adds
  * matching (daily introduction sets + interest rounds, with the pg-boss
  * job runner). M4 adds conversations (per-match threads, graceful close,
- * dormancy archiving, opt-in notifications). Global defenses: throttling
+ * dormancy archiving, opt-in notifications). M5 adds trust (blocks wired
+ * into eligibility/interests/messaging; the report/moderation machinery
+ * lands with the admin surface). Global defenses: throttling
  * (in-memory; fine for the single-instance beta) and the Origin
  * allow-list for cookie-authenticated state changes (CSRF defense-in-depth
  * on top of SameSite=Lax).

@@ -43,9 +43,9 @@ export interface EligibilityResult {
 }
 
 /**
- * The resolved sets the filter needs. M3 passes empty sets (the safety gate
- * is a no-op until M5); the API layer resolves blocks/matches/interests
- * from the DB and hands them over, keeping this module pure.
+ * The resolved sets the filter needs. The API layer resolves
+ * blocks/matches/interests from the DB (M5: blocks arrive through
+ * `SafetyService`) and hands them over, keeping this module pure.
  */
 export interface EligibilityContext {
   viewerId: string;

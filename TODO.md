@@ -822,7 +822,24 @@ _Done 2026-12-27 (local commit)._
 
 ## P3 — M5: Trust
 
-### [ ] P3-1 — Report/block schema + contracts
+### [x] P3-1 — Report/block schema + contracts (2026-12-27)
+
+Done: migration `0004_parched_colleen_wing.sql` (blocks/reports/appeals +
+`users.suspended_at`/`banned_at`); contracts `trust.ts` (report/block/
+moderation/appeal/complaint/transparency/export shapes, 12 new tests —
+101 total); `SafetyService` + `TrustModule` (trust → conversations →
+members, no DI cycle); wired blocks into M3 generation (blocked-set gate)
++ read-time card drop, interest block gate + suspended/banned recipient
+exclusion, M4 send-path check + `closeForPair` neutral close (same
+graceful template — no "blocked" variant to leak), member-directory
+eligibility excludes suspended/banned (ghost rule applies);
+`trust.integration-spec.ts` (9 tests: baseline eligibility, bilateral
+hiding, no-leak envelopes, no-match-when-blocked, mid-round block refusal,
+match→block→neutral close→409 sends, suspension exclusion, unblock
+restores eligibility, service validation/idempotency/symmetry).
+Decisions: bilateral hiding; blocked-close uses the SAME graceful template;
+closed conversation stays closed after unblock; failure envelopes generic.
+API gates green: 197 unit / 92 integration / 3 API e2e / lint / tsc.
 
 - Tables: `blocks` (blockerId, blockedId, createdAt; unique pair),
   `reports` (reporterId, targetUserId/targetType/targetId, reason enum/

@@ -24,6 +24,7 @@ import type { Env } from "../config/env.js";
 import { DB, type Database } from "../db/db.module.js";
 import { MemberDirectoryService } from "../members/member-directory.service.js";
 import { ConversationsService } from "../conversations/conversations.service.js";
+import { SafetyService } from "../trust/safety.service.js";
 import { dailyIntroductions, interests, matches, users } from "../db/schema.js";
 
 import { brusselsDay } from "./brussels-day.js";
@@ -58,6 +59,7 @@ export class InterestsService {
     @Inject(DailySetsService) private readonly dailySets: DailySetsService,
     @Inject(MemberDirectoryService) private readonly members: MemberDirectoryService,
     @Inject(ConversationsService) private readonly conversations: ConversationsService,
+    @Inject(SafetyService) private readonly safety: SafetyService,
   ) {}
 
   /** The configured pending-interest lifetime (product decision: 7 days). */
@@ -105,13 +107,31 @@ export class InterestsService {
       await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${pairKey}))`);
 
       // 1. Recipient exists and is active — one generic envelope for
-      //    "unknown", "erased" and "not in your set": no enumeration.
+      //    "unknown", "erased", "suspended/banned" (M5) and "not in your
+      //    set": no enumeration.
       const [recipient] = await tx
         .select({ id: users.id })
         .from(users)
-        .where(and(eq(users.id, toUserId), isNull(users.deletedAt)))
+        .where(
+          and(
+            eq(users.id, toUserId),
+            isNull(users.deletedAt),
+            isNull(users.suspendedAt),
+            isNull(users.bannedAt),
+          ),
+        )
         .limit(1);
       if (recipient === undefined) {
+        throw new NotFoundException({
+          code: ErrorCodes.NOT_FOUND,
+          message: "This member is not in your introductions today",
+        });
+      }
+
+      // 1b. M5: blocked in either direction? The graceful absence — the
+      //     same 404 envelope as "not in your set" (the block is never
+      //     revealed, and a blocked pair can never form a match).
+      if (await this.safety.isBlockedBetween(fromUserId, toUserId)) {
         throw new NotFoundException({
           code: ErrorCodes.NOT_FOUND,
           message: "This member is not in your introductions today",

@@ -8,10 +8,13 @@ import { z } from "zod";
 import { Pool } from "pg";
 
 import { loadEnv, type Env } from "../config/env.js";
+import { MailService } from "../auth/mail.service.js";
 import * as schema from "../db/schema.js";
+import { ConversationsService } from "../conversations/conversations.service.js";
 import { MemberDirectoryService } from "../members/member-directory.service.js";
 import { brusselsDay } from "../matching/brussels-day.js";
 import { DailySetsService } from "../matching/daily-sets.service.js";
+import { SafetyService } from "../trust/safety.service.js";
 
 /**
  * Operator script (TODO P1-3): generate daily introduction sets for one
@@ -57,8 +60,17 @@ export async function generateDailySets(
   const pool = new Pool({ connectionString: env.DATABASE_URL });
   try {
     const db = drizzle(pool, { schema });
+    const config = new ConfigService<Env, true>(env);
     const members = new MemberDirectoryService(db);
-    const service = new DailySetsService(db, new ConfigService<Env, true>(env), members);
+    // The block gate (M5): generation reads the block pairs through
+    // SafetyService; its conversation dependency is constructed the same
+    // way the app module does (the script only reads blocks — generation
+    // never closes conversations).
+    const safety = new SafetyService(
+      db,
+      new ConversationsService(db, members, new MailService(config), config),
+    );
+    const service = new DailySetsService(db, config, members, safety);
     const result = await service.generateForDay(resolvedDay);
     console.log(
       `[generate-daily-sets] ${resolvedDay}: generated ${result.rows} introduction row(s) for ${result.viewers} member(s)`,

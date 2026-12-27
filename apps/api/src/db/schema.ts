@@ -27,7 +27,8 @@ import type {
  * Schema baseline — M1 identity (users, sessions, magic links, invites,
  * WebAuthn, intake, audit log) + M2 bower declarations (profiles, photos)
  * + M3 matching (daily introductions, interests, matches) + M4
- * conversation (conversations, messages, notification preferences).
+ * conversation (conversations, messages, notification preferences) + M5
+ * trust (blocks, reports, appeals; user moderation markers).
  * See docs/architecture.md §8.
  *
  * Privacy posture baked in from the first schema (HANDOFF §8, spec §6.1):
@@ -52,6 +53,12 @@ export const users = pgTable(
     /** Trust & safety: paused invite budget (spec §3.1 — e.g. invitee banned
      *  for serious abuse). Toggled by admins only (M5 moderation tooling). */
     invitePaused: boolean("invite_paused").notNull().default(false),
+    /** Trust & safety (M5): moderation markers. A ban/suspension is a
+     *  timestamp (the record keeps WHEN); session validation refuses
+     *  suspended/banned members. Revoking clears the marker — never a
+     *  public badge or count (spec §2.2). */
+    suspendedAt: timestamp("suspended_at", { withTimezone: true }),
+    bannedAt: timestamp("banned_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     /** Soft erasure marker (GDPR); hard delete + export jobs arrive in M5. */
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
@@ -447,6 +454,111 @@ export const auditLog = pgTable("audit_log", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+/**
+ * Blocks (M5, spec §3): one member blocks another. The pair is unique and
+ * self-blocking is rejected by the check. A block is **bilateral-hiding**:
+ * neither member appears in the other's introductions, interests or
+ * messages — and the block itself is never revealed to the blocked member
+ * (the graceful absence IS the behavior; there is no "blocked you" state
+ * anywhere in the protocol, so there is nothing to leak). Blocking also
+ * closes any existing conversation between the pair, neutrally (the same
+ * graceful template — a block never surfaces as a blame or a reason).
+ */
+export const blocks = pgTable(
+  "blocks",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    blockerId: uuid("blocker_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    blockedId: uuid("blocked_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("blocks_pair_key").on(table.blockerId, table.blockedId),
+    check("blocks_not_self_check", sql`${table.blockerId} <> ${table.blockedId}`),
+    // "Who did I block?" and "who blocked me?" lookups (symmetric hiding).
+    index("blocks_blocker_id_idx").on(table.blockerId),
+    index("blocks_blocked_id_idx").on(table.blockedId),
+  ],
+);
+
+/**
+ * Reports (M5 — notice-and-action, DSA Art. 16): a member reports another
+ * member. The row is internal: the reported member never sees the report,
+ * the reporter's identity never crosses to them, and there are **no public
+ * counts** anywhere (spec §2.2). `resolution`/`statementOfReason` are the
+ * DSA Art. 17 record — every action that affects a member carries a
+ * statement of reason, stored here and shown to the affected member.
+ * `appealStatus` is the fast path on the report; the `appeals` table
+ * carries the full record (appeals AND Art. 20 complaints, one flow).
+ */
+export const reports = pgTable(
+  "reports",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    reporterId: uuid("reporter_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** "user" in the beta — explicit so message/conversation targets can
+     *  be added without a migration. */
+    targetType: text("target_type").notNull().default("user"),
+    targetUserId: uuid("target_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    category: text("category").notNull(),
+    details: text("details"),
+    status: text("status").notNull().default("pending"),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    reviewedById: uuid("reviewed_by_id").references(() => users.id, { onDelete: "set null" }),
+    /** The moderation action taken (contracts MODERATION_ACTIONS), or null. */
+    resolution: text("resolution"),
+    /** DSA Art. 17 — the statement of reason shown to the affected member. */
+    statementOfReason: text("statement_of_reason"),
+    appealStatus: text("appeal_status").notNull().default("none"),
+    appealedAt: timestamp("appealed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    // The admin queue scans by status; "my reports" scans by reporter.
+    index("reports_status_idx").on(table.status),
+    index("reports_reporter_id_idx").on(table.reporterId),
+    index("reports_target_user_id_idx").on(table.targetUserId),
+  ],
+);
+
+/**
+ * Appeals & complaints (M5 — DSA Art. 20 internal complaint handling). One
+ * table, two kinds: `appeal` (against a moderation decision, tied to a
+ * report) and `complaint` (about the service itself, no report needed).
+ * Every record gets a resolution and a statement of reason (Art. 17).
+ */
+export const appeals = pgTable(
+  "appeals",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** Null for complaints — only appeals are tied to a report. */
+    reportId: uuid("report_id").references(() => reports.id, { onDelete: "set null" }),
+    kind: text("kind").notNull(),
+    details: text("details").notNull(),
+    status: text("status").notNull().default("submitted"),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    reviewedById: uuid("reviewed_by_id").references(() => users.id, { onDelete: "set null" }),
+    resolution: text("resolution"),
+    statementOfReason: text("statement_of_reason"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("appeals_status_idx").on(table.status),
+    index("appeals_user_id_idx").on(table.userId),
+  ],
+);
+
 // Type helpers for the M1 tables.
 export type User = typeof users.$inferSelect;
 export type Session = typeof sessions.$inferSelect;
@@ -469,3 +581,8 @@ export type DailyIntroduction = typeof dailyIntroductions.$inferSelect;
 export type Conversation = typeof conversations.$inferSelect;
 export type Message = typeof messages.$inferSelect;
 export type NotificationPreferences = typeof notificationPreferences.$inferSelect;
+
+// Type helpers for the M5 tables.
+export type Block = typeof blocks.$inferSelect;
+export type Report = typeof reports.$inferSelect;
+export type Appeal = typeof appeals.$inferSelect;
