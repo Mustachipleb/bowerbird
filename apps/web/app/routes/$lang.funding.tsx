@@ -4,8 +4,8 @@ import { Link, useParams } from "react-router";
 import type { Locale } from "@bowerbird/contracts";
 
 import { isSupportedLocale } from "~/i18n/locales";
-import { PublicFooter } from "~/components/PublicFooter";
-import { PublicShell } from "~/components/shell/PublicShell";
+import { PublicPage } from "~/components/public/PublicPage";
+import { CheckMark } from "~/components/ui/CheckMark";
 
 /**
  * The Funding & Promises page (spec §8 / §8.1 / §8.2, TODO P4-3) — public,
@@ -30,39 +30,39 @@ export default function FundingPage() {
   const { t } = useTranslation();
 
   return (
-    <PublicShell locale={locale}>
-      <main id="main" className="mx-auto flex min-h-dvh max-w-prose flex-col gap-6 p-6">
-      <header className="flex flex-col gap-2 pt-8">
-        <Link
-          to={`/${locale}`}
-          className="text-sm font-medium tracking-wide text-emerald-800 uppercase"
-        >
-          Bowerbird
-        </Link>
-        <h1 className="text-3xl font-semibold text-balance">{t("funding.title")}</h1>
-        <p className="text-stone-600">{t("funding.intro")}</p>
-      </header>
-
+    <PublicPage
+      locale={locale}
+      title={t("funding.title")}
+      lede={t("funding.intro")}
+      sections={[
+        { id: "funding-structure", label: t("funding.structureTitle") },
+        { id: "funding-current", label: t("funding.currentTitle") },
+        { id: "funding-financials", label: t("funding.financialsTitle") },
+        { id: "funding-dues", label: t("funding.duesTitle") },
+        { id: "funding-guarantees", label: t("funding.guaranteesTitle") },
+        { id: "funding-donations", label: t("funding.donationsTitle") },
+      ]}
+    >
       <section aria-labelledby="funding-structure" className="flex flex-col gap-2">
-        <h2 id="funding-structure" className="text-xl font-semibold">
+        <h2 id="funding-structure" className="font-serif text-h2 text-ink">
           {t("funding.structureTitle")}
         </h2>
-        <p className="leading-relaxed text-stone-600">{t("funding.structureBody")}</p>
+        <p className="leading-relaxed text-ink-muted">{t("funding.structureBody")}</p>
       </section>
 
       <section aria-labelledby="funding-current" className="flex flex-col gap-3">
-        <h2 id="funding-current" className="text-xl font-semibold">
+        <h2 id="funding-current" className="font-serif text-h2 text-ink">
           {t("funding.currentTitle")}
         </h2>
-        <p className="leading-relaxed text-stone-600">{t("funding.currentBody")}</p>
-        <ul className="flex flex-col gap-2 text-sm text-stone-600">
+        <p className="leading-relaxed text-ink-muted">{t("funding.currentBody")}</p>
+        {/* The §7 anti-patterns as promises — an olive checklist, not a
+            list of crossed-out red flags (docs/design.md §5). */}
+        <ul className="flex flex-col gap-2 text-body text-ink">
           {(
             ["noAds", "noDataSales", "noPayToWin", "noPremiumTier", "noPurchasableInvites"] as const
           ).map((key) => (
-            <li key={key} className="flex gap-2">
-              <span aria-hidden="true" className="text-emerald-800">
-                ✕
-              </span>
+            <li key={key} className="flex items-start gap-2">
+              <CheckMark className="mt-1 h-4 w-4 shrink-0 text-olive" />
               <span>{t(`funding.not.${key}`)}</span>
             </li>
           ))}
@@ -70,11 +70,13 @@ export default function FundingPage() {
       </section>
 
       <section aria-labelledby="funding-financials" className="flex flex-col gap-3">
-        <h2 id="funding-financials" className="text-xl font-semibold">
+        <h2 id="funding-financials" className="font-serif text-h2 text-ink">
           {t("funding.financialsTitle")}
         </h2>
-        <p className="leading-relaxed text-stone-600">{t("funding.financialsBody")}</p>
-        <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
+        <p className="leading-relaxed text-ink-muted">{t("funding.financialsBody")}</p>
+        {/* Honest placeholders — each metric is "to be published", never a
+            fabricated figure (spec §8.1). */}
+        <dl className="grid grid-cols-1 gap-3 text-small sm:grid-cols-3">
           {(
             [
               ["costs", t("funding.financials.costs")],
@@ -82,23 +84,21 @@ export default function FundingPage() {
               ["runway", t("funding.financials.runway")],
             ] as const
           ).map(([key, label]) => (
-            <div key={key} className="rounded-md border border-stone-200 p-3">
-              <dt className="text-stone-600">{label}</dt>
-              <dd className="mt-1 font-semibold text-stone-500">
-                {t("funding.financials.pending")}
-              </dd>
+            <div key={key} className="rounded-card border border-rule bg-surface p-4">
+              <dt className="text-ink-muted">{label}</dt>
+              <dd className="mt-1 font-medium text-ink">{t("funding.financials.pending")}</dd>
             </div>
           ))}
         </dl>
-        <p className="text-sm text-stone-500">{t("funding.financials.note")}</p>
+        <p className="text-small text-ink-muted">{t("funding.financials.note")}</p>
       </section>
 
       <section aria-labelledby="funding-dues" className="flex flex-col gap-3">
-        <h2 id="funding-dues" className="text-xl font-semibold">
+        <h2 id="funding-dues" className="font-serif text-h2 text-ink">
           {t("funding.duesTitle")}
         </h2>
-        <p className="leading-relaxed text-stone-600">{t("funding.duesIntro")}</p>
-        <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm text-stone-600">
+        <p className="leading-relaxed text-ink-muted">{t("funding.duesIntro")}</p>
+        <ol className="flex list-decimal flex-col gap-2 pl-5 text-body text-ink marker:text-ink-muted">
           {(
             [
               "publicFinancials",
@@ -114,15 +114,13 @@ export default function FundingPage() {
       </section>
 
       <section aria-labelledby="funding-guarantees" className="flex flex-col gap-3">
-        <h2 id="funding-guarantees" className="text-xl font-semibold">
+        <h2 id="funding-guarantees" className="font-serif text-h2 text-ink">
           {t("funding.guaranteesTitle")}
         </h2>
-        <ul className="flex flex-col gap-2 text-sm text-stone-600">
+        <ul className="flex flex-col gap-2 text-body text-ink">
           {(["noGating", "noDuesBeforeVote", "donationsOptional"] as const).map((key) => (
-            <li key={key} className="flex gap-2">
-              <span aria-hidden="true" className="text-emerald-800">
-                ✓
-              </span>
+            <li key={key} className="flex items-start gap-2">
+              <CheckMark className="mt-1 h-4 w-4 shrink-0 text-olive" />
               <span>{t(`funding.guarantees.${key}`)}</span>
             </li>
           ))}
@@ -130,35 +128,32 @@ export default function FundingPage() {
       </section>
 
       <section aria-labelledby="funding-donations" className="flex flex-col gap-2">
-        <h2 id="funding-donations" className="text-xl font-semibold">
+        <h2 id="funding-donations" className="font-serif text-h2 text-ink">
           {t("funding.donationsTitle")}
         </h2>
-        <p className="leading-relaxed text-stone-600">{t("funding.donationsBody")}</p>
+        <p className="leading-relaxed text-ink-muted">{t("funding.donationsBody")}</p>
       </section>
 
       <section aria-labelledby="funding-more" className="flex flex-col gap-2">
         <h2 id="funding-more" className="sr-only">
           {t("funding.moreTitle")}
         </h2>
-        <p className="text-sm text-stone-600">
+        <p className="text-small text-ink-muted">
           <Link
             to={`/${locale}/transparency`}
-            className="text-emerald-900 underline underline-offset-4"
+            className="text-clay underline underline-offset-4 hover:text-clay-hover"
           >
             {t("funding.moreTransparency")}
           </Link>
           {" · "}
           <Link
             to={`/${locale}/guidelines`}
-            className="text-emerald-900 underline underline-offset-4"
+            className="text-clay underline underline-offset-4 hover:text-clay-hover"
           >
             {t("funding.moreGuidelines")}
           </Link>
         </p>
       </section>
-
-      <PublicFooter locale={locale} />
-      </main>
-    </PublicShell>
+    </PublicPage>
   );
 }

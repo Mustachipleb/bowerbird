@@ -251,6 +251,21 @@ Resolutions of §4 ambiguities:
 - **Public pages** — `Prose` layout with desktop TOC sidebar, stat cards (as
   funding sketches today), anti-pattern list as an olive checklist mark
   instead of `×`, responsive horizontally scrollable transparency tables.
+
+  **Implementation notes (Phase 3, 2026-12-27):** the shared layout is
+  `app/components/public/PublicPage.tsx` (Prose-width article + sticky
+  "On this page" TOC sidebar at `lg`, default `PublicFooter`), and the
+  checklist mark is `app/components/ui/CheckMark.tsx` (olive SVG,
+  aria-hidden). Funding/safety/guidelines/transparency all render through
+  it; every section id and copy key is preserved. The funding anti-pattern
+  list marks with the olive CheckMark instead of `✕`/`✓` glyphs. The
+  transparency actions/gender breakdowns are real two-column tables
+  (`scope="row"` labels) inside focusable (`tabIndex=0`, `role=region`,
+  named after their heading) `overflow-x-auto` wrappers; volume figures
+  stay stat cards. Two unit assertions ("Enkel contactpunt",
+  "Point de contact unique") were deliberately tightened to
+  heading-scoped queries — the new TOC carries the section titles too
+  (design.md §6; nothing weakened). New key `publicPage.onThisPage` ×3.
 - **Auth flows** — letter card, minimal copy, one action, quiet footer note.
 - **Admin** — dense table layout, filter bar, detail panel/drawer; same tokens.
 

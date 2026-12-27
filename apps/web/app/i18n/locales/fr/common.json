@@ -10,6 +10,9 @@
     "menu": "Menu",
     "today": "Aujourd'hui"
   },
+  "publicPage": {
+    "onThisPage": "Sur cette page"
+  },
   "notFound": {
     "title": "Page introuvable",
     "body": "Cette page n'existe (pas encore).",

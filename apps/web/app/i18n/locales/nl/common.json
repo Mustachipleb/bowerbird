@@ -10,6 +10,9 @@
     "menu": "Menu",
     "today": "Vandaag"
   },
+  "publicPage": {
+    "onThisPage": "Op deze pagina"
+  },
   "notFound": {
     "title": "Pagina niet gevonden",
     "body": "Deze pagina bestaat (nog) niet.",

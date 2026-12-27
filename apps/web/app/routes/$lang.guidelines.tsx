@@ -4,8 +4,7 @@ import { Link, useParams } from "react-router";
 import type { Locale } from "@bowerbird/contracts";
 
 import { isSupportedLocale } from "~/i18n/locales";
-import { PublicFooter } from "~/components/PublicFooter";
-import { PublicShell } from "~/components/shell/PublicShell";
+import { PublicPage } from "~/components/public/PublicPage";
 
 /**
  * The community guidelines page (spec §6, TODO P4-3) — public, no session
@@ -25,36 +24,33 @@ export default function GuidelinesPage() {
   const { t } = useTranslation();
 
   return (
-    <PublicShell locale={locale}>
-    <main id="main" className="mx-auto flex min-h-dvh max-w-prose flex-col gap-6 p-6">
-      <header className="flex flex-col gap-2 pt-8">
-        <Link
-          to={`/${locale}`}
-          className="text-sm font-medium tracking-wide text-emerald-800 uppercase"
-        >
-          Bowerbird
-        </Link>
-        <h1 className="text-3xl font-semibold text-balance">{t("guidelines.title")}</h1>
-        <p className="text-stone-600">{t("guidelines.intro")}</p>
-      </header>
-
+    <PublicPage
+      locale={locale}
+      title={t("guidelines.title")}
+      lede={t("guidelines.intro")}
+      sections={[
+        { id: "guidelines-cocreation", label: t("guidelines.coCreationTitle") },
+        { id: "guidelines-principles", label: t("guidelines.principlesTitle") },
+        { id: "guidelines-enforcement", label: t("guidelines.enforcementTitle") },
+      ]}
+    >
+      {/* The honest co-creation status: a quiet tinted panel, stated
+          plainly — founding-team draft, co-creation still ahead. */}
       <section
         aria-labelledby="guidelines-cocreation"
-        className="rounded-md border border-stone-200 bg-stone-50 p-4"
+        className="rounded-card border border-rule bg-panel p-5"
       >
-        <h2 id="guidelines-cocreation" className="text-lg font-semibold">
+        <h2 id="guidelines-cocreation" className="font-serif text-h3 text-ink">
           {t("guidelines.coCreationTitle")}
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-stone-600">
-          {t("guidelines.coCreationBody")}
-        </p>
+        <p className="mt-2 leading-relaxed text-ink-muted">{t("guidelines.coCreationBody")}</p>
       </section>
 
-      <section aria-labelledby="guidelines-principles" className="flex flex-col gap-3">
-        <h2 id="guidelines-principles" className="text-xl font-semibold">
+      <section aria-labelledby="guidelines-principles" className="flex flex-col gap-4">
+        <h2 id="guidelines-principles" className="font-serif text-h2 text-ink">
           {t("guidelines.principlesTitle")}
         </h2>
-        <ul className="flex flex-col gap-3 text-sm text-stone-600">
+        <ul className="flex flex-col gap-4 text-body text-ink-muted">
           {(
             [
               "respect",
@@ -67,36 +63,36 @@ export default function GuidelinesPage() {
             ] as const
           ).map((key) => (
             <li key={key} className="flex flex-col gap-1">
-              <span className="font-medium text-stone-900">
+              <span className="font-medium text-ink">
                 {t(`guidelines.principles.${key}.title`)}
               </span>
-              <span>{t(`guidelines.principles.${key}.body`)}</span>
+              <span className="leading-relaxed">{t(`guidelines.principles.${key}.body`)}</span>
             </li>
           ))}
         </ul>
       </section>
 
-      <section aria-labelledby="guidelines-enforcement" className="flex flex-col gap-2">
-        <h2 id="guidelines-enforcement" className="text-xl font-semibold">
+      <section aria-labelledby="guidelines-enforcement" className="flex flex-col gap-3">
+        <h2 id="guidelines-enforcement" className="font-serif text-h2 text-ink">
           {t("guidelines.enforcementTitle")}
         </h2>
-        <p className="leading-relaxed text-stone-600">{t("guidelines.enforcementBody")}</p>
-        <p className="text-sm text-stone-600">
-          <Link to={`/${locale}/safety`} className="text-emerald-900 underline underline-offset-4">
+        <p className="leading-relaxed text-ink-muted">{t("guidelines.enforcementBody")}</p>
+        <p className="text-small text-ink-muted">
+          <Link
+            to={`/${locale}/safety`}
+            className="text-clay underline underline-offset-4 hover:text-clay-hover"
+          >
             {t("guidelines.moreSafety")}
           </Link>
           {" · "}
           <Link
             to={`/${locale}/transparency`}
-            className="text-emerald-900 underline underline-offset-4"
+            className="text-clay underline underline-offset-4 hover:text-clay-hover"
           >
             {t("guidelines.moreTransparency")}
           </Link>
         </p>
       </section>
-
-      <PublicFooter locale={locale} />
-    </main>
-    </PublicShell>
+    </PublicPage>
   );
 }

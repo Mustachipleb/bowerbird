@@ -246,8 +246,9 @@ describe("TransparencyPage (public aggregates)", () => {
     expect(screen.getByText("Vrouwen")).toBeDefined();
     // Median response renders as days.
     expect(screen.getByText("1.5")).toBeDefined();
-    // Single point of contact: the in-app complaint flow.
-    expect(screen.getByText("Enkel contactpunt")).toBeDefined();
+    // Single point of contact: the in-app complaint flow. Heading-scoped:
+    // the "On this page" TOC also carries the section title (design.md §5).
+    expect(screen.getByRole("heading", { name: "Enkel contactpunt" })).toBeDefined();
     expect(screen.getByText(/klachtenformulier in de app/)).toBeDefined();
   });
 
@@ -259,7 +260,8 @@ describe("TransparencyPage (public aggregates)", () => {
     expect(await screen.findByRole("heading", { name: "Transparence" })).toBeDefined();
     // Wait for the DATA (the heading renders while loading).
     expect(await screen.findByText("Signalements reçus")).toBeDefined();
-    expect(screen.getByText("Point de contact unique")).toBeDefined();
+    // Heading-scoped: the "On this page" TOC also carries the title.
+    expect(screen.getByRole("heading", { name: "Point de contact unique" })).toBeDefined();
   });
 });
 
