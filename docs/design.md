@@ -1,0 +1,227 @@
+# Bowerbird — Visual & Interaction Design Plan
+
+> Status: proposed design direction, ready to implement in phases. Source of
+> truth for product constraints remains [`bowerbird-spec.md`](../bowerbird-spec.md);
+> stack/layout decisions remain in [`architecture.md`](./architecture.md).
+
+## 0. Problem
+
+The product is functionally complete through M6, but the interface is still at
+a functional bootstrap level: every page is a single `max-w-prose` column on
+`stone-50`, actions are `emerald-800`, form controls are browser defaults, there
+is no shared header/navigation shell, and desktop-width layouts do not use the
+available space. It reads like an internal tool rather than a calm, crafted,
+trustworthy place for something personal.
+
+The redesign makes the product's ethos — slow, deliberate, crafted, local,
+non-commercial — visible in the interface **without** introducing any pattern
+the spec forbids.
+
+## 1. Direction — "the naturalist's field notebook, in warm ink"
+
+A tactile, printed-ephemera language: warm paper, dark ink, terracotta and
+olive, editorial serif headings, hairline rules, generous whitespace and a
+small family of hand-drawn botanical/bower motifs (inline SVG, `aria-hidden`,
+`currentColor`).
+
+Why it fits:
+
+- **Anti-gamification by material** — paper, ink and letters do not naturally
+  host counters, streaks, badges or swipe decks.
+- **Warmth without dating-app clichés** — no neon pink/red, no glossy gradients,
+  no urgency. Terracotta + olive + cream reads as human and grown-up.
+- **Non-profit credibility** — considered and institutional, not cold.
+- **The bowerbird metaphor** — craft, patience, a few collected objects placed
+  with care.
+
+## 2. Decisions (settled)
+
+| Topic | Decision |
+| --- | --- |
+| Heading webfont | **Self-host Newsreader Variable** (latin + latin-ext woff2, `font-src 'self'` already allows it). See §3.2. |
+| Body/UI font | System sans stack (`ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif`) — zero extra weight, strong Dutch/French coverage. |
+| Palette | **Warm paper + ink + terracotta primary**, olive secondary/success, oxblood destructive. No bower-blue. |
+| Motifs | Hand-authored inline SVG components in-repo, `aria-hidden`, `currentColor`, decorative only. |
+| Dark mode | **Not shipped.** Tokens are structured so Dark Reader works cleanly; no dark-theme stylesheet. |
+
+## 3. Design system
+
+### 3.1 Colour tokens
+
+Defined as hex custom properties in `app/app.css` via Tailwind v4 `@theme`
+(plain hex rather than `oklch` so Dark Reader and older tooling parse them
+reliably). Every use goes through a semantic token, never raw palette values.
+
+| Token | Value | Role |
+| --- | --- | --- |
+| `--color-paper` | `#FAF5EE` | Page background |
+| `--color-surface` | `#FFFDF9` | Cards, inputs, raised surfaces |
+| `--color-panel` | `#F1E8DC` | Tinted sections, why-panels, empty states |
+| `--color-rule` | `#E0D4C3` | Hairline borders/dividers |
+| `--color-ink` | `#2A211B` | Primary text (14.5:1 on paper) |
+| `--color-ink-muted` | `#6E6157` | Secondary text, helper copy (5.5:1 on paper, 4.9:1 on panel) |
+| `--color-clay` | `#9C4221` | Primary action, emphasis (6.0:1 on paper; 6.5:1 with white text) |
+| `--color-clay-hover` | `#84351A` | Primary hover/active (8.4:1 with white) |
+| `--color-clay-soft` | `#F5E4D9` | Clay-tinted notice/selection background (pair with ink or clay text, not white) |
+| `--color-olive` | `#4C6440` | Secondary accent, positive/saved/selected states, checklist marks (6.0:1 on paper) |
+| `--color-olive-soft` | `#E7EDE1` | Olive-tinted selected/success background |
+| `--color-oxblood` | `#8A2C2C` | Destructive actions only (erasure, close/confirm); always with an explicit text label |
+| `--color-focus` | `#9C4221` | Focus ring (same as clay; 3:1+ against paper/surface) |
+
+Selection/focus/status never relies on colour alone: add an icon, checkmark,
+border weight or text.
+
+### 3.2 Typography
+
+**Candidate evaluation** (variable, OFL, latin-ext, readable at heading sizes,
+warm not trendy, reasonable subset size):
+
+- **Newsreader (chosen)** — Production Type, variable `opsz` + `wght`,
+  editorial warmth, excellent italics, strong latin-ext (French/Dutch
+  diacritics), reads as considered journalism rather than startup. One woff2
+  for 400–700 covers all headings.
+- Literata — very good e-reader face, slightly more bookish/heavy.
+- Source Serif 4 — sturdy and neutral, a little corporate.
+- Fraunces — charming but playful/trendy; `SOFT`/`WONK` axes risk feeling
+  gimmicky and the file is larger.
+- Crimson Pro / EB Garamond — elegant but too delicate at small sizes.
+
+**Implementation:** add `@fontsource-variable/newsreader` (pin version) or
+commit the latin + latin-ext woff2 files under `apps/web/public/fonts/` with a
+`@font-face` declaration (`font-display: swap`, `unicode-range`). Prefer the
+committed-subset route if the package pulls unnecessary subsets; verify the
+built CSS only references `self` URLs and the font is precached as a build
+asset (no runtime caching). `font-src 'self'` is already in the CSP
+(`apps/web/scripts/csp.mjs`).
+
+**Scale** (fluid via `clamp()` for display/h1 only):
+
+| Token | Size / line-height | Use |
+| --- | --- | --- |
+| display | 40–48 / 1.1 | Landing hero (serif) |
+| h1 | 30–36 / 1.15 | Page titles (serif) |
+| h2 | 22–24 / 1.25 | Section titles (serif) |
+| h3 | 18 / 1.35 | Card titles (serif or sans-semibold) |
+| body | 16 / 1.6 | Body copy (sans) |
+| small | 14 / 1.5 | Helpers, metadata, captions |
+| eyebrow | 12–13 / 1.2, tracking 0.08em, uppercase | Wordmark labels, section kickers |
+
+Body measure capped at ~65ch (`max-w-prose`); editor columns and cards may be
+wider. Headings use `text-wrap: balance`; paragraphs `text-wrap: pretty`.
+
+### 3.3 Shape, elevation, spacing, motion
+
+- Radius: 2px inputs/buttons (printed feel), 6px cards, 999px chips only for
+  removable/selectable filters.
+- Elevation: 1px `rule` border on most cards; one soft warm shadow
+  (`0 1px 2px rgb(42 33 27 / 0.06)`) for floating/dialog surfaces only.
+- Spacing: 4px grid; section rhythm 32px mobile / 48–64px desktop.
+- Motion: 150–200ms colour/opacity transitions only; no entrance animations,
+  no skeleton shimmer, no progress bars. All motion disabled under
+  `prefers-reduced-motion: reduce`.
+
+### 3.4 Primitives (`apps/web/app/components/ui/`)
+
+Extend/replace existing `Button` and `Field`, add:
+
+- `Button` variants: `primary` (clay), `secondary` (bordered clay text on
+  surface), `quiet` (underline/text), `destructive` (oxblood, explicit label,
+  confirmation dialog required); sizes sm/md/lg; min 44px touch target.
+- `Card`, `CardHeader`, `Notice` (info with clay, success/saved with olive,
+  warning with ochre tint — each carries an icon), `Chip` (selected state uses
+  olive-soft + checkmark, not colour alone), `PageHeader` (eyebrow + serif h1 +
+  lede + optional back link), `Prose` (public-page rich text), `EmptyState`
+  (motif + short copy + optional action), `Dialog` (focus-trapped confirm),
+  `Field`/`Input`/`Select`/`Textarea` with consistent error text, `SkipLink`.
+- `SectionCard` restyled on the new tokens while preserving its accessible
+  names/labels so existing tests keep meaning.
+- Motif set: `Sprig`, `BowerArc`, `CollectedDots` — inline SVG, `aria-hidden`,
+  `focusable="false"`, `currentColor`, max ~8–12KB combined.
+
+## 4. Shells & navigation
+
+Route files and URL structure do not change; shells wrap existing routes.
+
+- **Public shell** — slim header: serif wordmark left; Funding, Safety,
+  Guidelines, Transparency + language switcher right; collapses to a simple
+  disclosure menu under `md`. Footer = existing `PublicFooter` restyled. Used
+  by landing, join, invite, check-email, magic-link-error, public pages.
+- **Member shell** (signed in) — header: wordmark → *Today* (introductions),
+  *Conversations*, *Your bower*; overflow/secondary *Account* and *Safety &
+  support*. Mobile: compact top bar + bottom nav with the three primary items.
+  No notification bell, no counters, no avatar presence dots. Skip link first.
+- **Auth shell** — centred "letter" card (surface + rule, wordmark, one clear
+  action) used by invite/join/check-email/magic-link-error.
+- **Admin shell** — dense header/breadcrumb, same tokens, utility typography.
+
+## 5. Page plans
+
+- **Landing** (`/:lang`) — desktop two-column hero: copy + two door cards left,
+  botanical/bower motif composition right; single column mobile. Doors become
+  distinct cards with one-line expectations ("I have an invite code" / "I'm
+  already a member"). Interest form sits below a rule as a quieter path, the
+  "no queue number" promise as a small notice. Signed-in state becomes a quiet
+  welcome card linking to Today.
+- **Account** — calm dashboard: identity line (member status as plain text, no
+  pill), 2×2 grid of action cards (*Your bower*, *Today's introductions*,
+  *Conversations*, *Your data*), then secondary carded sections for Passkeys,
+  Invites, Notifications, Trust & safety, Data export/erasure.
+- **Bower** — signature editor. Desktop: sticky section index (Identity,
+  Looking for, Story, Photos, Dealbreakers, Values & pace) left, active section
+  card in an editor column right; mobile: stacked cards. Inline "Saved" state
+  (olive check, fades) — no toasts. Photo grid with 3:4 thumbnails and the
+  EXIF-stripping caption. Chips selected with olive-soft + checkmark. No
+  completion metric, ever.
+- **Introductions** — cards with 4:5 portrait, name/city/birth year/pronouns,
+  story excerpt, *why* bullets in a panel with a small motif, one primary
+  "Yes" action, Safety & report as a quiet disclosure. Composed empty state
+  for an empty day. No hiding/dimming beyond the one-yes rule.
+- **Conversations** — list items with name, snippet, neutral state label.
+  Thread: desktop two-column (match context card left; messages + composer
+  right), mobile single column with sticky composer. Own/match bubbles in
+  paper/clay-soft and olive-soft tints; quiet timestamps. Neutral close under a
+  secondary "End conversation" disclosure with a confirmation `Dialog`.
+- **Public pages** — `Prose` layout with desktop TOC sidebar, stat cards (as
+  funding sketches today), anti-pattern list as an olive checklist mark
+  instead of `×`, responsive horizontally scrollable transparency tables.
+- **Auth flows** — letter card, minimal copy, one action, quiet footer note.
+- **Admin** — dense table layout, filter bar, detail panel/drawer; same tokens.
+
+## 6. Constraints to design against
+
+- **Spec §2 / §7**: no progress bars, streaks, counters, badges, ranking,
+  urgency timers, "who viewed you", carousels, infinite scroll, read receipts
+  or online status. Empty/quiet states feel intentional, not broken.
+- **i18n**: nl/fr/en expand ~30%; no fixed heights on buttons/labels; test the
+  longest French and Dutch strings; never bake text into SVG; all new copy
+  added to all three locale files (`pnpm i18n:check`).
+- **Accessibility (WCAG 2.2 AA / axe gate)**: visible focus ring on every
+  interactive element, 4.5:1 text contrast (values in §3.1 verified), 44px
+  touch targets, semantic landmarks (`header/nav/main/footer`), skip link,
+  correct heading order, focus-trapped dialogs, colour never the sole signal.
+- **CSP / PWA**: no inline styles, no external requests (no Google Fonts), no
+  runtime caching; fonts and SVGs are build assets precached by the service
+  worker. Existing CSP proof test must still pass.
+- **Dark Reader friendliness** (no dark mode shipped): semantic hex tokens;
+  no pure `#fff`/`#000`; `<meta name="color-scheme" content="light">`; SVG
+  motifs use `currentColor` (no hard-coded fills); no text inside images;
+  avoid heavy `opacity` hacks on text; no large background-image text panels.
+  Manual check with Dark Reader in Firefox before sign-off.
+- **Tests**: route paths, copy keys and accessible roles/names referenced by
+  the browser e2e/axe suites are preserved or updated deliberately; the 25
+  screenshot-tour PNGs and `docs/screenshots/manifest.json` are regenerated.
+
+## 7. Implementation phases
+
+1. **Foundations** — tokens, Newsreader self-hosting, SVG motifs, primitives,
+   skip link/focus styles, `PageHeader`/`Prose`.
+2. **Shells** — public/member/auth/admin shells wired into routes.
+3. **Public surface** — landing, auth pages, funding/safety/guidelines/
+   transparency.
+4. **Core member flow** — account dashboard, bower editor with section nav,
+   introductions cards.
+5. **Conversations + admin** — list/thread layout, neutral-close dialog,
+   moderation table.
+6. **Polish & proof** — empty states, nl/fr/en overflow pass, reduced motion,
+   Dark Reader check, `pnpm lint/typecheck/test/i18n:check`, browser e2e + axe,
+   regenerate screenshot tour and update README screenshots.

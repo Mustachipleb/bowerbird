@@ -15,6 +15,7 @@ M3 matching, M2 bower, M1 identity and the M0 monorepo skeleton.
 
 - [`bowerbird-spec.md`](./bowerbird-spec.md) — product spec; source of truth for _what_ we build.
 - [`docs/architecture.md`](./docs/architecture.md) — stack, repo layout, deployment, milestones; source of truth for _how_.
+- [`docs/design.md`](./docs/design.md) — visual language, design tokens, shells and page-level design plan.
 - [`docs/safety.md`](./docs/safety.md) — the trust & safety model: why blocking never reveals who blocked whom and reporting never reveals the reporter, structurally.
 - [`docs/retention.md`](./docs/retention.md) — the published retention schedule and the member-driven export/erasure.
 - [`docs/dpia.md`](./docs/dpia.md) — DPIA inputs (processing, special-category data, lawful bases, risks) for legal review; no compliance sign-off asserted.
