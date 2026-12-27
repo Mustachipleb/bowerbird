@@ -10,4 +10,5 @@ export * from "./locales.js";
 export * from "./matching.js";
 export * from "./photo.js";
 export * from "./profile.js";
+export * from "./push.js";
 export * from "./trust.js";

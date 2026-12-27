@@ -88,6 +88,15 @@ export const envSchema = z
       .default("true")
       .transform((value) => value === "true"),
 
+    // --- Web push (M6, TODO P4-2) ------------------------------------------------
+    /** VAPID keys for Web Push. ALL THREE must be set or push is simply
+     *  off (fail-safe — no external service, nothing else degrades). The
+     *  operator generates a pair with `npx web-push generate-vapid-keys`
+     *  (README documents this); the private key is a secret. */
+    VAPID_SUBJECT: optionalText,
+    VAPID_PUBLIC_KEY: optionalText,
+    VAPID_PRIVATE_KEY: optionalText,
+
     // --- Logging (audit F8) ------------------------------------------------------
     /** Pino level override; per-NODE_ENV defaults apply when unset (test:
      *  silent, production: info, development: debug). */

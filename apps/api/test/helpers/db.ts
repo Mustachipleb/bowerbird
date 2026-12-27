@@ -29,7 +29,7 @@ export async function prepareDatabase(): Promise<void> {
       `TRUNCATE TABLE
          audit_log, intake_requests, webauthn_credentials, magic_links, sessions, invites,
          daily_introductions, interests, matches,
-         messages, conversations, notification_preferences,
+         messages, conversations, notification_preferences, push_subscriptions,
          appeals, reports, blocks,
          photos, profiles, users
        RESTART IDENTITY CASCADE`,

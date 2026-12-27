@@ -36,6 +36,13 @@
       "when": 1798346286109,
       "tag": "0004_parched_colleen_wing",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798365431867,
+      "tag": "0005_overconfident_sinister_six",
+      "breakpoints": true
     }
   ]
 }

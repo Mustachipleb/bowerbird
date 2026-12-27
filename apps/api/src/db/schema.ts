@@ -440,6 +440,35 @@ export const notificationPreferences = pgTable("notification_preferences", {
 });
 
 /**
+ * Web push subscriptions (M6, TODO P4-2): one row per browser
+ * PushSubscription a member has opted into. `p256dh`/`auth` are the
+ * subscription keys the push service needs to encrypt payloads — stored
+ * server-side and never returned by any endpoint (the contracts' view is
+ * endpoint + createdAt only). Push follows the same per-event opt-in as
+ * email; endpoints are removed on 404/410 (expired), on unsubscribe and
+ * on account erasure. No payload content is stored anywhere here.
+ */
+export const pushSubscriptions = pgTable(
+  "push_subscriptions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** The push service endpoint URL — unique: re-subscribing the same
+     *  endpoint refreshes the keys instead of duplicating the row. */
+    endpoint: text("endpoint").notNull(),
+    p256dh: text("p256dh").notNull(),
+    auth: text("auth").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("push_subscriptions_endpoint_key").on(table.endpoint),
+    index("push_subscriptions_user_id_idx").on(table.userId),
+  ],
+);
+
+/**
  * Append-only audit log (architecture §4): admin/moderation actions. No
  * update/delete path exists in the application layer; M5 moderation writes
  * here as well.
@@ -581,6 +610,9 @@ export type DailyIntroduction = typeof dailyIntroductions.$inferSelect;
 export type Conversation = typeof conversations.$inferSelect;
 export type Message = typeof messages.$inferSelect;
 export type NotificationPreferences = typeof notificationPreferences.$inferSelect;
+
+// Type helpers for the M6 tables.
+export type PushSubscription = typeof pushSubscriptions.$inferSelect;
 
 // Type helpers for the M5 tables.
 export type Block = typeof blocks.$inferSelect;

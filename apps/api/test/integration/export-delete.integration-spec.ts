@@ -28,9 +28,10 @@ import { prepareDatabase, testPool } from "../helpers/db.js";
  * stack; local photo storage under STORAGE_LOCAL_DIR).
  *
  * Covers: export COMPLETENESS (every section present and contract-shaped,
- * photo bytes round-trip, passkeys WITHOUT secrets, the counterpart behind
- * the privacy floor, ghost-rule drop), the 401 for anonymous callers, the
- * erasure cleanup (sessions/passkeys revoked, photo artifacts + rows gone,
+ * photo bytes round-trip, passkeys + push subscriptions WITHOUT secrets,
+ * the counterpart behind the privacy floor, ghost-rule drop), the 401 for
+ * anonymous callers, the erasure cleanup (sessions/passkeys/push
+ * subscriptions revoked, photo artifacts + rows gone,
  * profile cleared, magic links purged, invite references nulled), the
  * anonymised email releasing the address for re-registration, retained
  * safety records (reports + audit), the storage-outage abort (nothing
@@ -189,6 +190,13 @@ describe("Data rights: export + erasure (integration)", () => {
        VALUES ($1, true, false)`,
       [alice.userId],
     );
+    // A web push subscription (M6) — the export carries its METADATA only.
+    const pushEndpoint = `https://push.example.org/send/export-${randomUUID()}`;
+    await pool.query(
+      `INSERT INTO push_subscriptions (user_id, endpoint, p256dh, auth)
+       VALUES ($1, $2, $3, $4)`,
+      [alice.userId, pushEndpoint, "p256dh-secret", "auth-secret"],
+    );
 
     const res = await withSession(alice.cookie).get("/api/me/export").expect(200);
     // Contract conformance is the assertion — everything below is content.
@@ -210,6 +218,12 @@ describe("Data rights: export + erasure (integration)", () => {
     expect(parsed.passkeys).toHaveLength(1);
     const exportedPasskey = parsed.passkeys[0] as (typeof parsed.passkeys)[number];
     expect(Object.keys(exportedPasskey).sort()).toEqual(["createdAt", "id", "lastUsedAt"]);
+
+    // Push subscriptions: metadata only — no p256dh, no auth secret.
+    expect(parsed.pushSubscriptions).toHaveLength(1);
+    const exportedPush = parsed.pushSubscriptions[0] as (typeof parsed.pushSubscriptions)[number];
+    expect(Object.keys(exportedPush).sort()).toEqual(["createdAt", "endpoint"]);
+    expect(exportedPush.endpoint).toBe(pushEndpoint);
 
     // Own invites only.
     expect(parsed.invites.map((invite) => invite.code)).toEqual([inviteCode]);
@@ -303,6 +317,12 @@ describe("Data rights: export + erasure (integration)", () => {
       [alice.userId, bob.userId],
     );
     await pool.query(`INSERT INTO notification_preferences (user_id) VALUES ($1)`, [alice.userId]);
+    // Device credentials go with the account (M6 push subscriptions).
+    await pool.query(
+      `INSERT INTO push_subscriptions (user_id, endpoint, p256dh, auth)
+       VALUES ($1, $2, $3, $4)`,
+      [alice.userId, `https://push.example.org/send/erase-${randomUUID()}`, "pk", "auth"],
+    );
 
     await withSession(alice.cookie).del("/api/me").expect(204);
 
@@ -314,6 +334,7 @@ describe("Data rights: export + erasure (integration)", () => {
     expect(await count("webauthn_credentials", "user_id", alice.userId)).toBe(0);
     expect(await count("magic_links", "email", originalEmail)).toBe(0);
     expect(await count("notification_preferences", "user_id", alice.userId)).toBe(0);
+    expect(await count("push_subscriptions", "user_id", alice.userId)).toBe(0);
     expect(await count("profiles", "user_id", alice.userId)).toBe(0);
     expect(await count("photos", "user_id", alice.userId)).toBe(0);
     expect(await count("interests", "from_user_id", alice.userId)).toBe(0);

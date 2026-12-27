@@ -35,6 +35,7 @@ import {
   users,
 } from "../db/schema.js";
 import { MemberDirectoryService } from "../members/member-directory.service.js";
+import { PushService } from "../push/push.service.js";
 
 import { chooseSharedPrompt } from "./domain/prompt.js";
 
@@ -87,6 +88,7 @@ export class ConversationsService {
     @Inject(DB) private readonly db: Database,
     private readonly members: MemberDirectoryService,
     private readonly mail: MailService,
+    private readonly push: PushService,
     private readonly config: ConfigService<Env, true>,
   ) {}
 
@@ -439,9 +441,11 @@ export class ConversationsService {
 
   /**
    * "New match" — called by the interest round after the match commits.
-   * Both members are considered; each gets an email only if their own
-   * `newMatch` preference is on (default off). Never throws: a match
-   * never fails on email.
+   * Both members are considered; each gets an email AND (M6) a web push
+   * only if their own `newMatch` preference is on (default off). Push
+   * payloads are neutral (no content, no names). Channels are independent:
+   * an email failure never suppresses the push, and vice versa. Never
+   * throws: a match never fails on notification.
    */
   async notifyMatchFormed(lowId: string, highId: string): Promise<void> {
     for (const userId of [lowId, highId]) {
@@ -451,12 +455,17 @@ export class ConversationsService {
         const user = await this.loadNotifyTarget(userId);
         if (user === null) continue;
         const url = `${this.config.get("WEB_APP_URL", { infer: true })}/${user.locale}/conversations`;
-        await this.mail.sendNotification({
-          to: user.email,
-          locale: user.locale,
-          url,
-          kind: "newMatch",
-        });
+        await this.mail
+          .sendNotification({
+            to: user.email,
+            locale: user.locale,
+            url,
+            kind: "newMatch",
+          })
+          .catch((err: unknown) => {
+            this.logger.error(redactError(err));
+          });
+        await this.push.notify({ userId, kind: "newMatch", url, locale: user.locale });
       } catch (err) {
         this.logger.error(redactError(err));
       }
@@ -466,8 +475,9 @@ export class ConversationsService {
   /**
    * "New message" — called after a send commits; only the counterpart is
    * considered, and only if their `newMessage` preference is on (default
-   * off). The email links to the conversation; it never quotes the body.
-   * Never throws: a send never fails on email.
+   * off). Neither the email nor the push ever quotes the body or a name —
+   * they link to the conversation (privacy floor). Channels are
+   * independent. Never throws: a send never fails on notification.
    */
   private async notifyNewMessage(
     senderId: string,
@@ -480,11 +490,21 @@ export class ConversationsService {
       const user = await this.loadNotifyTarget(recipientId);
       if (user === null) return;
       const url = `${this.config.get("WEB_APP_URL", { infer: true })}/${user.locale}/conversations/${conversationId}`;
-      await this.mail.sendNotification({
-        to: user.email,
-        locale: user.locale,
-        url,
+      await this.mail
+        .sendNotification({
+          to: user.email,
+          locale: user.locale,
+          url,
+          kind: "newMessage",
+        })
+        .catch((err: unknown) => {
+          this.logger.error(redactError(err));
+        });
+      await this.push.notify({
+        userId: recipientId,
         kind: "newMessage",
+        url,
+        locale: user.locale,
       });
     } catch (err) {
       this.logger.error(redactError(err));

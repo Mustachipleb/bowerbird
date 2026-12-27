@@ -5,7 +5,6 @@ import {
   APPEAL_KINDS,
   MEMBER_AFFECTING_ACTIONS,
   MODERATION_ACTIONS,
-  REPORT_CATEGORIES,
   REPORT_MAX_DETAILS_LENGTH,
   STATEMENT_MAX_LENGTH,
   appealResolutionRequestSchema,
@@ -279,6 +278,7 @@ describe("export schema (GDPR Art. 15/20 — product decision 2026-12-26)", () =
         },
       ],
       passkeys: [{ id: "bbbbbbbb-2222-4222-8222-222222222222", createdAt: WHEN, lastUsedAt: null }],
+      pushSubscriptions: [{ endpoint: "https://push.example.org/send/mp0_abc", createdAt: WHEN }],
       invites: [{ code: "ABCDEFGH23456789", createdAt: WHEN, expiresAt: WHEN, redeemedAt: null }],
       conversations: [
         {

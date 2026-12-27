@@ -35,3 +35,13 @@ process.env.STORAGE_LOCAL_DIR = join(tmpdir(), `bowerbird-photos-test-${randomUU
 // assert idempotency themselves. Forced, like MAIL_MODE, so a surrounding
 // shell export cannot re-enable background jobs mid-suite.
 process.env.JOBS_ENABLED = "false";
+
+// VAPID (M6 web push): a FIXED, test-only P-256 keypair so the integration
+// suites exercise the configured path (PushService sends through a spied
+// webpush.sendNotification — no network, ever). These keys are throwaway
+// fixtures committed for determinism; production keys come from the operator
+// (`npx web-push generate-vapid-keys`) and are never in this repo.
+process.env.VAPID_SUBJECT = "mailto:test@bowerbird.test";
+process.env.VAPID_PUBLIC_KEY =
+  "BJ48oYXO6HCVYKaGZCarZhGMnSOcytw7D1OIlGKaXjcXbAPu7_s-Tc0p5psCpVopw3TcB9n566VI5Vo6KiwNFNc";
+process.env.VAPID_PRIVATE_KEY = "tGRfMdGoDOhtz5gx6O1N-3Heus0WTYJpbXQ55Tljnuo";

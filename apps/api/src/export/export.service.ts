@@ -22,6 +22,7 @@ import {
   notificationPreferences,
   photos,
   profiles,
+  pushSubscriptions,
   reports,
   sessions,
   users,
@@ -39,7 +40,8 @@ import { STORAGE_DRIVER, type StorageDriver } from "../photos/storage.js";
  * - everything the product holds about the member: account metadata, the
  *   full bower (declarations, questionnaire, dealbreakers), photo metadata
  *   + the stored bytes (base64 — the re-encoded, EXIF-stripped output),
- *   passkey metadata WITHOUT secrets, own invites, own conversations with
+ *   passkey metadata WITHOUT secrets, push subscription metadata WITHOUT
+ *   keys, own invites, own conversations with
  *   the shared threads, own reports, notification preferences.
  * - the counterpart in a conversation appears behind the SAME privacy
  *   floor as introductions (`introductionCandidateSchema`) — never their
@@ -52,7 +54,8 @@ import { STORAGE_DRIVER, type StorageDriver } from "../photos/storage.js";
  * - remove: photo ARTIFACTS (storage first — nothing commits until storage
  *   cleanup succeeds, so a storage outage aborts the erase retry-safely
  *   instead of orphaning bytes) + rows, the profile (every declaration,
- *   special-category included), notification preferences, the member's own
+ *   special-category included), notification preferences, push
+ *   subscriptions (device credentials), the member's own
  *   outgoing interests and introduction history, all outstanding magic
  *   links (they carry the member's address).
  * - anonymise: the email becomes `erased:<userId>@erased.invalid` — the
@@ -217,6 +220,16 @@ export class ExportService {
       .from(notificationPreferences)
       .where(eq(notificationPreferences.userId, userId))
       .limit(1);
+    // Push subscription METADATA (endpoint + createdAt) — the subscription
+    // keys are secrets-adjacent and stay server-side (the passkey posture).
+    const pushRows = await this.db
+      .select({
+        endpoint: pushSubscriptions.endpoint,
+        createdAt: pushSubscriptions.createdAt,
+      })
+      .from(pushSubscriptions)
+      .where(eq(pushSubscriptions.userId, userId))
+      .orderBy(pushSubscriptions.createdAt);
 
     return exportSchema.parse({
       exportedAt: new Date().toISOString(),
@@ -235,6 +248,11 @@ export class ExportService {
         id: row.id,
         createdAt: row.createdAt.toISOString(),
         lastUsedAt: row.lastUsedAt?.toISOString() ?? null,
+      })),
+      // Push subscription metadata WITHOUT the keys (same posture).
+      pushSubscriptions: pushRows.map((row) => ({
+        endpoint: row.endpoint,
+        createdAt: row.createdAt.toISOString(),
       })),
       invites: inviteRows.map((row) => ({
         code: row.code,
@@ -300,12 +318,15 @@ export class ExportService {
     }
 
     await this.db.transaction(async (tx) => {
-      // Revoke: sessions + passkeys (secrets are gone; the cookie is dead).
+      // Revoke: sessions + passkeys + push subscriptions (device
+      // credentials are gone; the cookie is dead).
       await tx.delete(sessions).where(eq(sessions.userId, userId));
       await tx.delete(webauthnCredentials).where(eq(webauthnCredentials.userId, userId));
       // Magic links carry the member's ADDRESS — purge every outstanding one.
       await tx.delete(magicLinks).where(eq(magicLinks.email, user.email));
       await tx.delete(notificationPreferences).where(eq(notificationPreferences.userId, userId));
+      // Push subscriptions are device credentials — gone with the account.
+      await tx.delete(pushSubscriptions).where(eq(pushSubscriptions.userId, userId));
       // The member's own interaction history: outgoing interests + the
       // introduction sets they were shown. (Rows where they are only the
       // CANDIDATE belong to the counterpart's ledger — kept.)

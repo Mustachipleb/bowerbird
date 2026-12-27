@@ -311,6 +311,16 @@ export const exportPasskeySchema = z.object({
 });
 export type ExportPasskey = z.infer<typeof exportPasskeySchema>;
 
+/**
+ * Web push subscription metadata (M6) — endpoint + createdAt, WITHOUT the
+ * subscription keys (same posture as passkeys: metadata, never secrets).
+ */
+export const exportPushSubscriptionSchema = z.object({
+  endpoint: z.string(),
+  createdAt: z.iso.datetime(),
+});
+export type ExportPushSubscription = z.infer<typeof exportPushSubscriptionSchema>;
+
 export const exportInviteSchema = z.object({
   code: z.string(),
   createdAt: z.iso.datetime(),
@@ -349,6 +359,7 @@ export const exportSchema = z.object({
   profile: profileSchema.nullable(),
   photos: z.array(exportPhotoSchema),
   passkeys: z.array(exportPasskeySchema),
+  pushSubscriptions: z.array(exportPushSubscriptionSchema),
   invites: z.array(exportInviteSchema),
   conversations: z.array(exportConversationSchema),
   reports: z.array(reportSchema),

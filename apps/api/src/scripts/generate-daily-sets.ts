@@ -12,6 +12,7 @@ import { MailService } from "../auth/mail.service.js";
 import * as schema from "../db/schema.js";
 import { ConversationsService } from "../conversations/conversations.service.js";
 import { MemberDirectoryService } from "../members/member-directory.service.js";
+import { PushService } from "../push/push.service.js";
 import { brusselsDay } from "../matching/brussels-day.js";
 import { DailySetsService } from "../matching/daily-sets.service.js";
 import { SafetyService } from "../trust/safety.service.js";
@@ -68,7 +69,13 @@ export async function generateDailySets(
     // never closes conversations).
     const safety = new SafetyService(
       db,
-      new ConversationsService(db, members, new MailService(config), config),
+      new ConversationsService(
+        db,
+        members,
+        new MailService(config),
+        new PushService(db, config),
+        config,
+      ),
     );
     const service = new DailySetsService(db, config, members, safety);
     const result = await service.generateForDay(resolvedDay);

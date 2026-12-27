@@ -21,6 +21,7 @@ import { MatchingModule } from "./matching/matching.module.js";
 import { MembersModule } from "./members/members.module.js";
 import { PhotosModule } from "./photos/photos.module.js";
 import { ProfilesModule } from "./profiles/profiles.module.js";
+import { PushModule } from "./push/push.module.js";
 import { TrustModule } from "./trust/trust.module.js";
 import { UsersModule } from "./users/users.module.js";
 
@@ -32,7 +33,9 @@ import { UsersModule } from "./users/users.module.js";
  * dormancy archiving, opt-in notifications). M5 adds trust (blocks wired
  * into eligibility/interests/messaging; the report/moderation machinery
  * lands with the admin surface). M5 also adds data rights (GDPR export
- * + account erasure, TODO P3-4). Global defenses: throttling
+ * + account erasure, TODO P3-4). M6 adds the installable PWA and opt-in
+ * web push (PushModule — neutral payloads, VAPID fail-safe). Global
+ * defenses: throttling
  * (in-memory; fine for the single-instance beta) and the Origin
  * allow-list for cookie-authenticated state changes (CSRF defense-in-depth
  * on top of SameSite=Lax).
@@ -78,6 +81,7 @@ import { UsersModule } from "./users/users.module.js";
     ConversationsModule,
     MatchingModule,
     TrustModule,
+    PushModule,
     ExportModule,
     HousekeepingModule,
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
