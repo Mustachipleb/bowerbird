@@ -6,8 +6,11 @@ import { PgBossService } from "../jobs/pg-boss.service.js";
 import { brusselsDay } from "./brussels-day.js";
 import { DailySetsService } from "./daily-sets.service.js";
 
-/** The daily-set generation queue (pg-boss job name). */
-export const DAILY_SETS_JOB = "matching:daily-sets";
+/**
+ * The daily-set generation queue (pg-boss job name). pg-boss 12 validates
+ * queue names against `/^[\w.\-/]+$/` — colons are rejected, hence the dot.
+ */
+export const DAILY_SETS_JOB = "matching.daily-sets";
 
 /**
  * Daily at 04:00 Europe/Brussels (TODO P1-3) — after the Brussels day has
@@ -46,7 +49,14 @@ export class MatchingJobsService implements OnModuleInit {
     const boss = await this.pgBoss.ready();
     if (boss === null) return; // JOBS_ENABLED=false — tests drive generation directly.
 
-    await boss.schedule(DAILY_SETS_JOB, DAILY_SETS_CRON, {}, { tz: "Europe/Brussels" });
+    // pg-boss 12 queue lifecycle (both constraints cost real debugging and
+    // are pinned by matching-jobs.service.spec.ts — the test suites force
+    // JOBS_ENABLED=false, so only the browser e2e stack exercises this):
+    // 1. createQueue() is idempotent (INSERT … ON CONFLICT DO NOTHING) and
+    //    must run before schedule(): the schedule table's name is a foreign
+    //    key onto queue.name. work() does NOT create a queue.
+    // 2. Queue names must match /^[\w.\-/]+$/ — colons are rejected.
+    await boss.createQueue(DAILY_SETS_JOB);
     await boss.work<DailySetsJobData>(DAILY_SETS_JOB, async (jobs: Job<DailySetsJobData>[]) => {
       for (const job of jobs) {
         const day = job.data?.day ?? brusselsDay();
@@ -61,6 +71,7 @@ export class MatchingJobsService implements OnModuleInit {
         }
       }
     });
+    await boss.schedule(DAILY_SETS_JOB, DAILY_SETS_CRON, {}, { tz: "Europe/Brussels" });
     this.logger.log(`scheduled ${DAILY_SETS_JOB} (${DAILY_SETS_CRON} Europe/Brussels)`);
   }
 }

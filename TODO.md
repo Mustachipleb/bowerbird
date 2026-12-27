@@ -377,9 +377,10 @@ _Done 2026-12-27 (local commit)._
 - Acceptance: migrations apply cleanly from empty DB; contracts tests;
   existing integration suites pass.
 
-*Done 2026-12-27 (local commit).*
+_Done 2026-12-27 (local commit)._
+
 - **Contracts** (`packages/contracts/src/matching.ts`): `introduction
-  CandidateSchema` — the privacy floor (userId/gender/pronouns/birthYear/
+CandidateSchema` — the privacy floor (userId/gender/pronouns/birthYear/
   city/bio/languages/photoIds only; zod strips anything a buggy service
   might attach); `WHY_BULLET_KEYS` (sharedIntent/sharedValues/
   sharedLanguage/sameCity/elsewhereInBelgium) + `whyBulletSchema`
@@ -440,7 +441,8 @@ _Done 2026-12-27 (local commit)._
   randomisation not deterministic top-band-only; explanations truthful.
 - Acceptance: all pure tests pass with no DB.
 
-*Done 2026-12-27 (local commit).*
+_Done 2026-12-27 (local commit)._
+
 - **`eligibility.ts`**: the full mutual filter in deterministic first-fail
   order — self → blocked/matched/interest-expressed (context sets + the
   exported `SafetyGate` interface, no-op in M3) → attraction/gender
@@ -455,8 +457,8 @@ _Done 2026-12-27 (local commit)._
   exception) → language (≥1 shared; undeclared falls back to `users.locale`).
   Every check is mutual; every rule is the product decision, verbatim.
 - **`alignment.ts`**: the documented formula — `score = sharedValues +
-  sharedIntent(strict: equal declarations only) + sharedPaceCount
-  (equal or "depends"/"either" universals)`; bands high ≥4 / medium ≥2 /
+sharedIntent(strict: equal declarations only) + sharedPaceCount
+(equal or "depends"/"either" universals)`; bands high ≥4 / medium ≥2 /
   low. `explainAlignment` emits only truthful bullets (shared intent /
   values / first shared language / same-city vs elsewhere-in-Belgium, the
   latter only when both cities declared); never a score — the daily-set
@@ -509,16 +511,23 @@ _Done 2026-12-27 (local commit)._
 - Acceptance: integration tests green; job idempotent; no endpoint exposes
   email or private data; contracts validated client-side.
 
-*Done 2026-12-27 (local commit).*
+_Done 2026-12-27 (local commit)._
+
 - **pg-boss** (`src/jobs/`): `PgBossService` owns the lifecycle (lazy
   start, one instance per process, stopped on shutdown; `JOBS_ENABLED`
   env gate — integration/e2e suites force `false` so no background
   scheduler can race assertions). `MatchingJobsService` registers the
-  `matching:daily-sets` schedule at `0 4 * * *` with `tz:
-  Europe/Brussels` (product decision) and an idempotent work handler;
+  `matching.daily-sets` schedule at `0 4 * * *` with `tz:
+Europe/Brussels` (product decision) and an idempotent work handler
+  (pg-boss 12 rejects colons in queue names — `/^[\w.\-/]+$/` — hence the
+  dot; `work()` does not create a queue, so registration is
+  `createQueue()` (idempotent) → `work()` → `schedule()`, whose name is a
+  foreign key onto `queue.name` — both pinned by
+  `matching-jobs.service.spec.ts` after the browser e2e stack caught the
+  original ordering/name bugs);
   M4's archive job will reuse `JobsModule`. Operator script
   `src/scripts/generate-daily-sets.ts` (`node
-  dist/scripts/generate-daily-sets.js [--day YYYY-MM-DD]`) generates for
+dist/scripts/generate-daily-sets.js [--day YYYY-MM-DD]`) generates for
   any date — re-runs are always safe.
 - **`DailySetsService`**: generation loads declarations (active,
   non-deleted; missing profile = fully undeclared — never fake
@@ -544,7 +553,7 @@ _Done 2026-12-27 (local commit)._
   `POST /api/me/interests` (201 `{accepted:true}` — identical body
   whether or not the recipient reciprocated), `GET /api/me/matches`.
 - **Photos**: owner-only lifted safely — new `GET /api/photos/:id`
-  serves bytes to the owner (active account) or a member whose *today's*
+  serves bytes to the owner (active account) or a member whose _today's_
   set includes the owner or with whom they have an active match;
   "not allowed" and "no such photo" share one 404 envelope. Management
   routes stay owner-only.
@@ -557,8 +566,7 @@ _Done 2026-12-27 (local commit)._
   rules incl. erased owner + ghost-card drop; privacy-floor deep scan
   on every endpoint; session guards; generation idempotency) +
   brussels-day DST cases + script parseArgs.
-- Gates: API tsc + lint + 183 unit + 70 integration + 3 e2e; contracts
-  72.
+- Gates: API tsc + lint + 183 unit + 70 integration + 3 e2e; contracts 72.
 
 ### [ ] P1-4 — Introductions UI + i18n + accessibility
 
