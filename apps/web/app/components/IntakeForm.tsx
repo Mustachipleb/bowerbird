@@ -8,6 +8,7 @@ import type { IntakeGender, Locale } from "@bowerbird/contracts";
 
 import { Button } from "~/components/ui/Button";
 import { CheckboxField, Field, SelectInput, TextInput } from "~/components/ui/Field";
+import { Notice } from "~/components/ui/Notice";
 
 /**
  * Curated interest form (spec §3.1): people without an invite can say
@@ -44,10 +45,10 @@ export function IntakeForm({ locale }: { locale: Locale }) {
 
   if (mutation.isSuccess) {
     return (
-      <div className="rounded-md border border-emerald-800 bg-emerald-50 p-4">
-        <p className="font-medium text-emerald-900">{t("intake.successTitle")}</p>
-        <p className="mt-1 text-sm text-emerald-900">{t("intake.successBody")}</p>
-      </div>
+      <Notice variant="success" role="status">
+        <p className="font-medium text-ink">{t("intake.successTitle")}</p>
+        <p className="mt-1 text-small text-ink">{t("intake.successBody")}</p>
+      </Notice>
     );
   }
 
@@ -126,7 +127,7 @@ export function IntakeForm({ locale }: { locale: Locale }) {
       />
 
       {genericError !== undefined ? (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-small text-oxblood">
           {genericError}
         </p>
       ) : null}

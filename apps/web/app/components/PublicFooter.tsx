@@ -16,10 +16,11 @@ import { LanguageSwitcher } from "~/components/LanguageSwitcher";
 export function PublicFooter({ locale }: { locale: Locale }) {
   const { t } = useTranslation();
 
-  const linkClass = "text-sm text-emerald-900 underline underline-offset-4 hover:text-emerald-700";
+  const linkClass =
+    "text-small text-clay underline underline-offset-4 hover:text-clay-hover";
 
   return (
-    <footer className="flex flex-col gap-4 border-t border-stone-200 pt-6 pb-2">
+    <footer className="mt-auto flex flex-col gap-4 border-t border-rule pt-6 pb-2">
       <nav aria-label={t("footer.nav")} className="flex flex-wrap gap-x-5 gap-y-2">
         <Link to={`/${locale}/funding`} className={linkClass}>
           {t("footer.funding")}

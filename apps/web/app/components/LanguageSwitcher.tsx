@@ -24,8 +24,11 @@ export function LanguageSwitcher() {
             lang={locale}
             className={
               isActive
-                ? "rounded-md bg-emerald-800 px-3 py-1.5 text-sm font-medium text-white"
-                : "rounded-md border border-emerald-800 px-3 py-1.5 text-sm font-medium text-emerald-900 hover:bg-emerald-50"
+                ? // Selected locale: olive-soft + olive border — and the
+                  // label itself (NL/FR/EN) plus aria-current, never
+                  // colour alone (design.md §3.1).
+                  "rounded-field border border-olive bg-olive-soft px-3 py-1.5 text-small font-medium text-ink"
+                : "rounded-field border border-rule bg-surface px-3 py-1.5 text-small font-medium text-ink hover:border-olive"
             }
           >
             {locale.toUpperCase()}
