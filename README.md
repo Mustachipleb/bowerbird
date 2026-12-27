@@ -106,6 +106,42 @@ writable directory (the `/data/photos` default is root-owned and only exists
 inside the container). The `profiles` row is created empty on first read; the
 editor saves section-wise (an omitted field is untouched, `null` clears it).
 
+## Daily introductions (M3)
+
+Sign in, then open **today's introductions** from the account page
+(`/nl/introductions`). Each day you get up to five people whose declarations
+fit yours — every card carries the concrete _why_ ("you share …", "you're
+both in …"), never a score, rank or percentage. The only action is the day's
+single **"yes"** (bilateral opt-in: a match forms silently when both say yes;
+there is no "pass" and no rejection is ever revealed). A yes that doesn't
+reciprocate within 7 days closes neutrally — "no match this round" — with
+nothing revealed to either side. An empty day says so kindly; there is no
+deck, no swipe, no streak and no counter anywhere.
+
+How the daily sets work:
+
+- **Generation**: a pg-boss job (`matching.daily-sets`) runs at 04:00
+  `Europe/Brussels` and is idempotent per member per day — what was shown
+  stays shown. The first read of the day also generates on demand (a safe,
+  idempotent fallback), so nobody is ever stranded waiting for the job.
+  Operators can generate for any date with
+  `pnpm --filter @bowerbird/api build && node apps/api/dist/scripts/generate-daily-sets.js [--day YYYY-MM-DD]`.
+- **Matching is declared-only**: eligibility compares what members declared
+  (attraction, intent, relationship style, dealbreakers, age range,
+  languages); an undeclared preference is unconstrained. Languages fall back
+  to the account locale when undeclared. See the eligibility matrix and the
+  fairness properties in [`docs/architecture.md`](./docs/architecture.md)
+  §0 M3.
+- **Config** (all optional, documented defaults in `deploy/.env.example`):
+  `DAILY_SET_SIZE` (3–5, default 5; fewer eligible → show all, never pad),
+  `INTEREST_TTL_DAYS` (default 7) and `JOBS_ENABLED` (default `true`; set
+  `false` to run the API without the scheduler — e.g. local dev that only
+  wants on-demand generation).
+- **Photos** in introductions are served through the authenticated
+  `/api/photos/:id` route, which lifts the M2 owner-only rule safely: the
+  bytes go only to the owner (active account) or to a member whose current
+  introductions/matches include the owner — denied and missing share one 404.
+
 ## Quality gates
 
 ```sh
@@ -131,9 +167,9 @@ committed browser suite (`apps/e2e`): one journey through the real product in
 real Firefox — invite redemption → magic-link sign-in → the bower's six
 sections (save + reload + API verification), photo upload with the
 resize/EXIF-strip proof on the served bytes, the six-photo cap, the
-conditional smoking follow-up, the questionnaire cap, and the fr/en surfaces
-— followed by axe over ten key pages (zero serious/critical violations).
-CI runs it as the `browser-e2e` job.
+conditional smoking follow-up, the questionnaire cap, the fr/en surfaces,
+the daily introductions page — followed by axe over eleven key pages (zero
+serious/critical violations). CI runs it as the `browser-e2e` job.
 
 Prerequisites locally:
 
@@ -236,10 +272,11 @@ flake.nix       Nix dev shell (Node 24 + pnpm 12)
 
 ## Roadmap
 
-**M0 Foundations + M1 Identity + M2 Bower (done)** → M3 Matching
-(declared-only, fair exposure) → M4 Conversation → M5 Trust (moderation, DSA
-records, export/delete) → M6 Launch readiness. Details in
-[`docs/architecture.md`](./docs/architecture.md) §8; build decisions in §0.
+**M0 Foundations + M1 Identity + M2 Bower + M3 Matching (done)** → M4
+Conversation (shared-prompt openers, graceful close, opt-in notifications) →
+M5 Trust (moderation, DSA records, export/delete) → M6 Launch readiness.
+Details in [`docs/architecture.md`](./docs/architecture.md) §8; build
+decisions in §0.
 
 ## Privacy & principles (short version)
 

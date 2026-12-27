@@ -205,6 +205,115 @@ Decisions made while building M2 (the bower) that refine this document:
     pseudonymous uuids, never emails; operator tooling (`db:seed`,
     `db:migrate`) writes to the terminal by design.
 
+### M3 (2026-12-27)
+
+Decisions made while building M3 (matching). The binding product decisions
+live in `TODO.md` "Resolved questions & decisions" (do not re-ask); this
+section records how the implementation realises them.
+
+1. **Scope**: the full matching loop — daily introduction sets of 3–5 people
+   (target 5, **never padded**: fewer eligible → show all available), one
+   outgoing interest per member per Europe/Brussels calendar day ("yes" only —
+   there is deliberately no "pass"), a 7-day pending TTL, silent mutual
+   matches and neutral closures. No metrics, rankings, scores or bands on the
+   wire: introductions carry *why bullets* — concrete shared declarations the
+   member can verify (spec §2.2/§4.2 anti-gamification).
+2. **Pure domain modules** (`apps/api/src/matching/domain/`): eligibility
+   (mutual, declared-only conflicts — undeclared is unconstrained; the one
+   exception is a declared age range rejecting a *known* birth year outside
+   it; attraction mapping `woman→women`/`man→men`/`nonbinary→
+   nonbinary_people`; intent + relationship-style matrices; the four
+   dealbreakers; a shared language is required, undeclared languages fall
+   back to the account locale), alignment (the formula below), fairness
+   (the exposure scheduler) and interests (pending/expired/matched). All are
+   pure functions — no DB — with deterministic property-style tests; the API
+   layer resolves blocked/matched/interest sets and hands them over (the
+   safety gate is a documented no-op until M5).
+3. **Alignment formula** (exact and deterministic, `alignment.ts`):
+   `sharedValuesCount = |values(viewer) ∩ values(candidate)|` (0..5) +
+   `sharedIntent` (both declared AND equal — strict: `open_ended` vs
+   `relationship` is *compatible* but not *shared*) + `sharedPaceCount`
+   (pace dimensions both declared AND compatible — equal, or one side is the
+   dimension's universal `depends`/`either`) (0..3). Band: ≥4 high, ≥2
+   medium, else low. Bands bucket and randomise inside the scheduler — they
+   never rank by popularity/engagement (no such input exists) and never
+   cross the API boundary.
+4. **Fair-exposure properties** (`fairness.ts`; each asserted in tests):
+   under-shown first; new members (zero all-time introductions) prioritised;
+   a candidate shown within the recently-shown window
+   (`RECENTLY_SHOWN_WINDOW_DAYS` = 14, a contracts constant) is never
+   re-shown while unseen eligible candidates exist; ties are shuffled with a
+   deterministic PRNG (FNV-1a + mulberry32) seeded from day + viewer id;
+   exposures and interest outcomes never boost a member (the only inputs are
+   the introduction count, the last-shown day, the band and the seed); the
+   scheduler never pads.
+5. **Job runner** (`src/jobs/`): `PgBossService` — one boss per process,
+   lazy start/stop, `JOBS_ENABLED` env gate (integration/e2e suites force
+   `false` so no background scheduler can race assertions).
+   `MatchingJobsService` registers the `matching.daily-sets` schedule at
+   `0 4 * * *` with `tz: Europe/Brussels`. Two pg-boss 12 constraints cost
+   real debugging and are now pinned by `matching-jobs.service.spec.ts`:
+   **queue names** must match `/^[\w.\-/]+$/` (colons are rejected — hence
+   the dot), and the **queue row must exist before `schedule()`** (the
+   `schedule` table's name is a foreign key onto `queue.name`) — `work()`
+   does *not* create a queue, so registration is `createQueue()`
+   (idempotent: `ON CONFLICT DO NOTHING`) → `work()` → `schedule()`. The
+   test suites force `JOBS_ENABLED=false`, so only the browser e2e stack,
+   which runs with jobs on, exercises this path. Operator script:
+   `node dist/scripts/generate-daily-sets.js [--day YYYY-MM-DD]` —
+   re-runs are always safe.
+6. **Idempotent generation** (`DailySetsService`): a member that already has
+   a set for the day is never recomputed (what was shown stays shown); the
+   unique viewer+candidate+day index rejects concurrent duplicates; the
+   exposure ledger *is* the `daily_introductions` table (no separate counter
+   to drift). `GET today` generates on demand when the job has not run yet —
+   the resolved "safe idempotent fallback" decision. Reads drop ghost cards
+   (candidates erased after generation) and return only privacy-floor
+   candidate views.
+7. **Interest rounds** (`InterestsService`): one transaction — a pair
+   advisory xact lock (`pg_advisory_xact_lock(hashtext(…))`) makes concurrent
+   reciprocal "yes" exact; preconditions (recipient exists + active, in the
+   sender's current daily set, not matched, no earlier interest); the unique
+   from+day index is the hard one-per-day guarantee (23505 → 409); a
+   reciprocal pending yes forms the match (ordered pair, both rows linked).
+   Every envelope is generic: `201 {accepted:true}` is identical whether or
+   not the recipient reciprocated; "unknown member" and "not in your set"
+   share one 404 `not_found` (no account enumeration). Closure is derived
+   at read time from the newest interest row — pending while unexpired,
+   resolved (matched/closed) after — so **no expiry job ever mutates rows**.
+   Receiving an interest never boosts exposure or fairness ordering
+   (structurally: the scheduler's inputs are declarations + exposure + band
+   + seed only).
+8. **Photos — owner-only lifted safely**: candidate views reference photo
+   ids; bytes are served through `GET /api/photos/:id` to the owner (active
+   account), to a member whose *today's* set includes the owner, or to an
+   active match; "not allowed" and "no such photo" share one 404 envelope
+   (no existence leakage); management routes stay owner-only; responses keep
+   `Cache-Control: private, no-store` (the M2 posture).
+9. **Contracts** (`packages/contracts/src/matching.ts`):
+   `introductionCandidateSchema` (the privacy floor — the only shape the API
+   may send about another member: no email, no dealbreakers, no raw
+   questionnaire values, no counts), `whyBulletSchema` (stable keys +
+   primitive params — never a score or band), `dailySetSchema`,
+   `interestRequestSchema`/`interestAcceptedSchema`, `matchSchema` (with
+   `status` so M4/M5 can close a match without a migration) and
+   `historyEntrySchema`; shared constants `DAILY_SET_SIZE_MIN/MAX/DEFAULT`,
+   `INTEREST_TTL_DAYS`, `RECENTLY_SHOWN_WINDOW_DAYS`. The web parses every
+   response client-side with the same Zod schemas (hand-written typed fetch
+   layer — decision §9.7).
+10. **Web** (`/:lang/introductions`): one card per candidate — privacy-floor
+    facts (photo through the authenticated route; city / birth year /
+    languages / pronouns / bio; no gender display, redundant with pronouns)
+    + localized why bullets (`key` + `params` → nl/fr/en, reusing the bower
+    catalogues so a bullet always says exactly what the candidate declared)
+    + the day's single yes per card (positionally-named accessible label,
+    never a rank). States: loading / error / empty pool (kind copy, no FOMO)
+    / spent (neutral banner + disabled cards) / pending (expiry date) /
+    closure (matched or "no match this round" — neutral, never who declined)
+    / matched (match list until M4 conversations build on it). Account-page
+    CTA. Accessibility: axe-core in the web component tests (happy-dom) and
+    the committed browser suite's axe gate extended to the new route.
+
 ---
 
 ## 1. Decisions at a glance
@@ -358,20 +467,23 @@ Hetzner Object Storage: photos (S3-compatible, EU)
   W3C/WebDriver (geckodriver) — invite → magic link → account → bower
   (six sections with save/reload/API verification, photo resize + EXIF-strip
   proof on the served bytes, the six-photo cap, the conditional smoking
-  follow-up, the questionnaire cap, fr/en surfaces) — 24 checks, CI job
-  `browser-e2e`. Not Playwright: the development machines are NixOS, where
-  Playwright's downloaded browsers cannot run (stub loader refuses generic
-  ELF binaries) while nix-built Firefox + geckodriver work; CI uses the
-  runner's preinstalled Firefox + a pinned geckodriver download. The suite
-  brings up everything itself (migrations, genesis invite, SMTP sink, API,
-  built SPA with an /api proxy) and never truncates the database — a fresh
-  invite code and a timestamped member per run.
+  follow-up, the questionnaire cap, fr/en surfaces) → daily introductions
+  (the account CTA, the settled daily set, no raw keys, no percentage) —
+  26 checks, CI job `browser-e2e`. Not Playwright: the development machines
+  are NixOS, where Playwright's downloaded browsers cannot run (stub loader
+  refuses generic ELF binaries) while nix-built Firefox + geckodriver work;
+  CI uses the runner's preinstalled Firefox + a pinned geckodriver download.
+  The suite brings up everything itself (migrations, genesis invite, SMTP
+  sink, API, built SPA with an /api proxy) and never truncates the database
+  — a fresh invite code and a timestamped member per run.
 - **i18n:** CI fails on missing nl/fr/en keys.
-- **Accessibility:** axe-core in the browser suite over ten key pages
+- **Accessibility:** axe-core in the browser suite over eleven key pages
   (landing ×3 locales, join, invite, check-email, magic-link-error,
-  account, bower ×2 locales) — **zero serious/critical violations** is the
-  gate (WCAG 2.2 AA is an acceptance criterion; the one critical finding
-  found so far — an unlabeled photo upload — was fixed at P0-8).
+  account, bower ×2 locales, introductions) — **zero serious/critical
+  violations** is the gate (WCAG 2.2 AA is an acceptance criterion; the one
+  critical finding found so far — an unlabeled photo upload — was fixed at
+  P0-8). The web package runs axe-core in its component tests too
+  (happy-dom), so markup regressions surface without a browser.
 
 ---
 
@@ -382,7 +494,7 @@ Hetzner Object Storage: photos (S3-compatible, EU)
 | **M0 — Foundations** | Monorepo scaffold; CI; Dockerfiles; compose + Caddy; ghcr push + first deploy of a hello-world. |
 | **M1 — Identity** | Schema baseline; auth (magic link + passkey, sessions); invite flow (codes, vouchers, budgets, interest form); admin seed. |
 | **M2 — Bower** ✅ | Section-wise profile editor; identity/pronouns/attraction (no orientation labels); photos with EXIF stripping; dealbreakers + questionnaire (18 values, pace card); nl/fr/en i18n live. (§0 M2.) |
-| **M3 — Matching** | Eligibility filters; alignment bands; fair-exposure scheduler; daily sets (3–5); one outgoing interest per day; match/silence; "why you're seeing them". |
+| **M3 — Matching** ✅ | Eligibility filters; alignment bands; fair-exposure scheduler; daily sets (3–5); one outgoing interest per day; match/silence; "why you're seeing them". (§0 M3.) |
 | **M4 — Conversation** | Shared-prompt openers; graceful close; dormant archiving; notifications (opt-in). |
 | **M5 — Trust** | Report/block; moderation queue + audit log; DSA records; export/delete flows; retention jobs. |
 | **M6 — Launch readiness** | PWA polish (install, web push); Funding & Promises / transparency pages; safety resources; backups + restore drill; DPIA inputs. |

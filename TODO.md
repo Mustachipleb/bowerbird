@@ -624,12 +624,35 @@ dist/scripts/generate-daily-sets.js [--day YYYY-MM-DD]`) generates for
 - Gates: web tsc/lint/vitest (68)/build + i18n:check; API tsc/lint/187
   unit/70 integration/3 e2e; browser suite 26/26.
 
-### [ ] P1-5 — M3 docs/decision sync
+### [x] P1-5 — M3 docs/decision sync
 
 - Record M3 decisions in `docs/architecture.md` §0 and update README
   (job setup, new routes, scripts). Document eligibility matrix and
   fairness properties. Keep OpenAPI/Zod decision accurate.
 - Acceptance: docs match implementation; no overclaims.
+
+*Done 2026-12-27 (local commit).*
+- **architecture.md §0 M3** (10 notes): scope; the pure domain modules;
+  the exact alignment formula; the fair-exposure properties; the job runner
+  including both pg-boss 12 constraints (queue-name charset;
+  `createQueue()` → `work()` → `schedule()` order — found by the browser
+  e2e stack); idempotent generation; interest rounds (advisory lock,
+  generic envelopes, read-time closure — no expiry job); the safe photo
+  lift; contracts/privacy floor; the web page + accessibility. §7 updated
+  (26 browser checks; axe over 11 pages + the web component axe) and §8
+  marks M3 ✅.
+- **README**: new "Daily introductions (M3)" section (the product, how
+  sets are generated — 04:00 Europe/Brussels job, on-demand fallback,
+  operator script — config and the photo access rule); the browser-e2e
+  section updated; roadmap now M0–M3 done.
+- **deploy/.env.example**: M3 block (`DAILY_SET_SIZE`, `INTEREST_TTL_DAYS`,
+  `JOBS_ENABLED` — documented defaults, all optional).
+- **Eligibility matrix + fairness properties**: summarised in architecture
+  §0 M3.2–M3.4; the full matrix and every property live in the pure domain
+  modules with property-style tests (single source of truth).
+- **OpenAPI/Zod decision (§9.7)**: unchanged and accurate — the new web
+  client methods follow the hand-written typed fetch layer over the shared
+  contracts; the OpenAPI document still serves operators.
 
 ---
 
