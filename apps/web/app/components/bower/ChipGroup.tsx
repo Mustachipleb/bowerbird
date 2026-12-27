@@ -1,10 +1,14 @@
 import { useId } from "react";
 
+import { Chip } from "~/components/ui/Chip";
+
 /**
  * Chip group for multi-select declarations (M2): attraction and questionnaire
- * values. Chips are buttons with `aria-pressed` (a toggle, not a link); when
- * `max` is reached the unselected chips disable — the selected ones stay
- * clickable so a pick can always be undone (spec §4.2: no dead ends).
+ * values. Chips are the shared `ui/Chip` primitive — selected state is
+ * olive-soft + olive border **plus a checkmark icon** and `aria-pressed`,
+ * never colour alone (docs/design.md §3.4). When `max` is reached the
+ * unselected chips disable — the selected ones stay clickable so a pick can
+ * always be undone (spec §4.2: no dead ends).
  *
  * No ranking UI exists on purpose: picks are a set, order never matters.
  */
@@ -48,28 +52,20 @@ export function ChipGroup<T extends string>({
           const isSelected = selected.includes(option.value);
           const disabled = !isSelected && atCap;
           return (
-            <button
+            <Chip
               key={option.value}
-              type="button"
-              aria-pressed={isSelected}
+              selected={isSelected}
               disabled={disabled}
               onClick={() => onToggle(option.value)}
-              className={
-                "rounded-full border px-3 py-1.5 text-sm transition-colors " +
-                "focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:ring-offset-1 " +
-                (isSelected
-                  ? "border-emerald-800 bg-emerald-800 text-white"
-                  : "border-stone-300 bg-white text-stone-700 hover:border-emerald-800 hover:text-emerald-900") +
-                (disabled ? " cursor-not-allowed opacity-40" : "")
-              }
+              className={disabled ? "cursor-not-allowed opacity-40" : undefined}
             >
               {option.label}
-            </button>
+            </Chip>
           );
         })}
       </div>
       {error !== undefined ? (
-        <p id={errorId} role="alert" className="text-sm text-red-700">
+        <p id={errorId} role="alert" className="text-small text-oxblood">
           {error}
         </p>
       ) : null}

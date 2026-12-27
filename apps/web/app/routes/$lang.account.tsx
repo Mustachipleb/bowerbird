@@ -1,12 +1,16 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+
+import type { SessionResponse } from "@bowerbird/contracts";
 
 import { isSupportedLocale } from "~/i18n/locales";
 import { clearUserScopedQueries, RequireSession } from "~/lib/session";
 import { api } from "~/lib/api";
 
 import { Button } from "~/components/ui/Button";
+import { PageHeader } from "~/components/ui/PageHeader";
 import { DataSection } from "~/components/DataSection";
 import { InviteSection } from "~/components/InviteSection";
 import { NotificationSettings } from "~/components/NotificationSettings";
@@ -15,9 +19,15 @@ import { TrustSection } from "~/components/TrustSection";
 import { MemberShell } from "~/components/shell/MemberShell";
 
 /**
- * The signed-in area (M1 identity + M2 entry point): who you are, the bower
- * editor, sign out, passkeys, and the invite budget. Everything here is
- * account plumbing — matching arrives in M3.
+ * The signed-in area (M1 identity + M2 entry point): who you are, the four
+ * doors of the product (bower, today's introductions, conversations, your
+ * data), and the account plumbing — passkeys, invites, notifications, trust
+ * & safety, data rights.
+ *
+ * Layout (docs/design.md §5): a calm dashboard — the identity line is plain
+ * text (member status as a label, never a pill or badge), the four doors are
+ * a 2×2 grid of quiet action cards, everything else is a carded secondary
+ * section. No counters, no progress, nothing that measures you.
  */
 export default function AccountPage() {
   const { t } = useTranslation();
@@ -61,57 +71,55 @@ export default function AccountPage() {
 
   return (
     <RequireSession redirectTo={`/${locale}/join`}>
-      {(session) => (
+      {(session: SessionResponse) => (
         <MemberShell locale={locale}>
-        <main id="main" className="mx-auto flex w-full max-w-prose flex-1 flex-col gap-6 p-6">
-          <header className="flex flex-col gap-3 pt-8">
-            <p className="text-sm font-medium tracking-wide text-emerald-800 uppercase">
-              Bowerbird
-            </p>
-            <h1 className="text-3xl font-semibold text-balance">{t("account.title")}</h1>
-            <div className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="rounded-full bg-emerald-800 px-2.5 py-0.5 font-medium text-white">
-                {session.role === "admin" ? t("account.roleAdmin") : t("account.roleMember")}
+        <main id="main" className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 p-6">
+          <PageHeader
+            title={t("account.title")}
+            className="pt-4"
+            lede={
+              <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                {/* Identity line — plain text, never a pill/badge (§5). */}
+                <span className="text-small font-medium text-clay">
+                  {session.role === "admin" ? t("account.roleAdmin") : t("account.roleMember")}
+                </span>
+                <span aria-hidden="true" className="text-ink-muted">
+                  ·
+                </span>
+                <span className="text-small text-ink">{session.email}</span>
+                <span aria-hidden="true" className="text-ink-muted">
+                  ·
+                </span>
+                <span className="text-small text-ink-muted">{t(`locale.${session.locale}`)}</span>
               </span>
-              <span className="text-stone-600">{session.email}</span>
-              <span className="text-stone-400" aria-hidden>
-                ·
-              </span>
-              <span className="text-stone-600">{t(`locale.${session.locale}`)}</span>
-            </div>
-          </header>
+            }
+          />
 
-          <div className="rounded-lg border border-emerald-800 bg-emerald-50 p-4">
-            <p className="font-medium text-emerald-900">{t("bower.title")}</p>
-            <p className="mt-1 text-sm text-emerald-900">{t("bower.accountCta")}</p>
-            <Link
-              to={`/${locale}/bower`}
-              className="mt-2 inline-block text-sm font-medium text-emerald-900 underline underline-offset-4"
-            >
-              {t("bower.openBower")}
-            </Link>
-          </div>
-
-          <div className="rounded-lg border border-stone-200 p-4">
-            <p className="font-medium">{t("introductions.title")}</p>
-            <p className="mt-1 text-sm text-stone-600">{t("introductions.accountCta")}</p>
-            <Link
-              to={`/${locale}/introductions`}
-              className="mt-2 inline-block text-sm font-medium text-emerald-900 underline underline-offset-4"
-            >
-              {t("introductions.openIntroductions")}
-            </Link>
-          </div>
-
-          <div className="rounded-lg border border-stone-200 p-4">
-            <p className="font-medium">{t("conversations.title")}</p>
-            <p className="mt-1 text-sm text-stone-600">{t("conversations.accountCta")}</p>
-            <Link
-              to={`/${locale}/conversations`}
-              className="mt-2 inline-block text-sm font-medium text-emerald-900 underline underline-offset-4"
-            >
-              {t("conversations.openConversations")}
-            </Link>
+          {/* The four doors — a calm 2×2 on desktop, stacked on mobile. */}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <ActionCard
+              title={t("bower.title")}
+              body={t("bower.accountCta")}
+              link={{ to: `/${locale}/bower`, label: t("bower.openBower") }}
+            />
+            <ActionCard
+              title={t("introductions.title")}
+              body={t("introductions.accountCta")}
+              link={{ to: `/${locale}/introductions`, label: t("introductions.openIntroductions") }}
+            />
+            <ActionCard
+              title={t("conversations.title")}
+              body={t("conversations.accountCta")}
+              link={{
+                to: `/${locale}/conversations`,
+                label: t("conversations.openConversations"),
+              }}
+            />
+            <ActionCard
+              title={t("data.title")}
+              body={t("data.intro")}
+              link={{ href: "#data-heading", label: t("account.dataCta") }}
+            />
           </div>
 
           <PasskeySection />
@@ -125,30 +133,20 @@ export default function AccountPage() {
           />
 
           {session.role === "admin" && (
-            <div className="rounded-lg border border-stone-200 p-4">
-              <p className="font-medium">{t("admin.title")}</p>
-              <p className="mt-1 text-sm text-stone-600">{t("admin.intro")}</p>
-              <Link
-                to={`/${locale}/admin`}
-                className="mt-2 inline-block text-sm font-medium text-emerald-900 underline underline-offset-4"
-              >
-                {t("admin.queueTitle")}
-              </Link>
-            </div>
+            <ActionCard
+              title={t("admin.title")}
+              body={t("admin.intro")}
+              link={{ to: `/${locale}/admin`, label: t("admin.queueTitle") }}
+            />
           )}
 
-          <div className="rounded-lg border border-stone-200 p-4">
-            <p className="font-medium">{t("transparency.title")}</p>
-            <p className="mt-1 text-sm text-stone-600">{t("transparency.intro")}</p>
-            <Link
-              to={`/${locale}/transparency`}
-              className="mt-2 inline-block text-sm font-medium text-emerald-900 underline underline-offset-4"
-            >
-              {t("transparency.open")}
-            </Link>
-          </div>
+          <ActionCard
+            title={t("transparency.title")}
+            body={t("transparency.intro")}
+            link={{ to: `/${locale}/transparency`, label: t("transparency.open") }}
+          />
 
-          <div className="flex flex-col gap-3 border-t border-stone-200 pt-6">
+          <div className="flex flex-col gap-3 border-t border-rule pt-6">
             <div>
               <Button
                 variant="secondary"
@@ -158,8 +156,11 @@ export default function AccountPage() {
                 {logoutMutation.isPending ? t("account.signingOut") : t("account.signOut")}
               </Button>
             </div>
-            <p className="text-sm text-stone-500">
-              <Link to={`/${locale}`} className="underline underline-offset-4">
+            <p className="text-small text-ink-muted">
+              <Link
+                to={`/${locale}`}
+                className="text-clay underline underline-offset-4 hover:text-clay-hover"
+              >
                 {t("account.backHome")}
               </Link>
             </p>
@@ -168,5 +169,36 @@ export default function AccountPage() {
         </MemberShell>
       )}
     </RequireSession>
+  );
+}
+
+/** One quiet door on the dashboard: title, one line, one link. */
+function ActionCard({
+  title,
+  body,
+  link,
+}: {
+  title: ReactNode;
+  body: ReactNode;
+  link: { to: string; label: ReactNode } | { href: string; label: ReactNode };
+}) {
+  const linkClass =
+    "text-small font-medium text-clay underline underline-offset-4 hover:text-clay-hover";
+  return (
+    <section className="flex flex-col gap-2 rounded-card border border-rule bg-surface p-5">
+      <h2 className="font-serif text-h3 text-ink">{title}</h2>
+      <p className="text-small text-ink-muted">{body}</p>
+      <p className="mt-auto pt-1">
+        {"to" in link ? (
+          <Link to={link.to} className={linkClass}>
+            {link.label}
+          </Link>
+        ) : (
+          <a href={link.href} className={linkClass}>
+            {link.label}
+          </a>
+        )}
+      </p>
+    </section>
   );
 }

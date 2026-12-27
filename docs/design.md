@@ -233,16 +233,44 @@ Resolutions of §4 ambiguities:
   pill), 2×2 grid of action cards (*Your bower*, *Today's introductions*,
   *Conversations*, *Your data*), then secondary carded sections for Passkeys,
   Invites, Notifications, Trust & safety, Data export/erasure.
+
+  **Implementation notes (Phase 4, 2026-12-27):** the four doors are quiet
+  `ActionCard`s (title + one line + one link) in a `sm:grid-cols-2` grid; the
+  data door anchors to `#data-heading` (new key `account.dataCta` ×3). The
+  identity line is plain text (role in clay, email, locale) — never a pill.
+  All five account section components restyled onto the tokens (emerald
+  invite panel → clay-soft; destructive variant for the erase confirm).
 - **Bower** — signature editor. Desktop: sticky section index (Identity,
   Looking for, Story, Photos, Dealbreakers, Values & pace) left, active section
   card in an editor column right; mobile: stacked cards. Inline "Saved" state
   (olive check, fades) — no toasts. Photo grid with 3:4 thumbnails and the
   EXIF-stripping caption. Chips selected with olive-soft + checkmark. No
   completion metric, ever.
+
+  **Implementation notes (Phase 4, 2026-12-27):** cards carry anchor ids
+  (`bower-identity` … `bower-questionnaire`) linked from a sticky
+  `lg`-only section index (new key `bower.sectionIndex` ×3); `SectionCard`
+  takes an `id` prop. The Saved state is an olive `CheckMark` + text inside
+  the card footer (`role="status"`, no toast). ChipGroup now renders the
+  shared `ui/Chip` (olive-soft + checkmark + `aria-pressed`, ≥44px targets);
+  the cap still disables unselected chips. Photo thumbs are `aspect-3/4`.
+  All `#bower-*` control ids, chip texts and the section-save mechanics the
+  e2e driver relies on (exact-text buttons inside `closest('section')`) are
+  preserved.
 - **Introductions** — cards with 4:5 portrait, name/city/birth year/pronouns,
   story excerpt, *why* bullets in a panel with a small motif, one primary
   "Yes" action, Safety & report as a quiet disclosure. Composed empty state
   for an empty day. No hiding/dimming beyond the one-yes rule.
+
+  **Implementation notes (Phase 4, 2026-12-27):** the portrait is a 4:5
+  thumb (`aspect-4/5`, privacy-floor CandidateFacts unchanged in content);
+  the why bullets sit in a `bg-panel` card with a sprig motif and an
+  eyebrow (new key `introductions.whyTitle` ×3 — the panel only renders
+  when there are bullets). Statuses are `Notice`s (matched → success,
+  closed/pending/interest-used → info); the empty day is an `EmptyState`;
+  matched entries are olive-soft panels. SafetyMenu is a quiet tinted
+  disclosure; the block confirm uses the destructive variant. "No %" and
+  the settled-UI e2e checks still hold.
 - **Conversations** — list items with name, snippet, neutral state label.
   Thread: desktop two-column (match context card left; messages + composer
   right), mobile single column with sticky composer. Own/match bubbles in

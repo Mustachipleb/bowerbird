@@ -24,7 +24,9 @@ import { Button } from "~/components/ui/Button";
  *
  * Confirmations are inline (a stray tap can't block someone) and every
  * error message is neutral — the 429 from the report rate limit gets its
- * own calm copy, never a count or a threat.
+ * own calm copy, never a count or a threat. Visually it stays a quiet
+ * disclosure (design.md §5): a tinted panel that says only "Safety &
+ * rapport" until opened.
  */
 export function SafetyMenu({ userId, onBlocked }: { userId: string; onBlocked?: () => void }) {
   const { t } = useTranslation();
@@ -44,22 +46,25 @@ export function SafetyMenu({ userId, onBlocked }: { userId: string; onBlocked?: 
       api.reportMember(userId, category, details.trim() === "" ? undefined : details.trim()),
   });
 
+  const controlClass =
+    "w-full rounded-field border border-rule bg-surface p-2 text-small text-ink focus:border-clay";
+
   return (
-    <details className="rounded-md border border-stone-200 bg-stone-50 p-3">
-      <summary className="cursor-pointer text-sm font-medium text-stone-700">
+    <details className="rounded-card border border-rule bg-panel p-3">
+      <summary className="cursor-pointer text-small font-medium text-ink-muted">
         {t("safety.menu")}
       </summary>
       <div className="mt-3 flex flex-col gap-4">
         {/* --- block --------------------------------------------------------- */}
         {blockMutation.isSuccess ? (
-          <p role="status" className="text-sm text-stone-700">
+          <p role="status" className="text-small text-ink">
             {t("safety.blockDone")}
           </p>
         ) : confirmingBlock ? (
           <div className="flex flex-col gap-3">
-            <p className="text-sm text-stone-700">{t("safety.blockConfirm")}</p>
+            <p className="text-small text-ink">{t("safety.blockConfirm")}</p>
             <div className="flex flex-wrap gap-3">
-              <Button disabled={blockMutation.isPending} onClick={() => blockMutation.mutate()}>
+              <Button variant="destructive" disabled={blockMutation.isPending} onClick={() => blockMutation.mutate()}>
                 {blockMutation.isPending ? t("safety.blocking") : t("safety.blockConfirmYes")}
               </Button>
               <Button variant="secondary" onClick={() => setConfirmingBlock(false)}>
@@ -67,7 +72,7 @@ export function SafetyMenu({ userId, onBlocked }: { userId: string; onBlocked?: 
               </Button>
             </div>
             {blockMutation.isError && (
-              <p role="alert" className="text-sm text-red-700">
+              <p role="alert" className="text-small text-oxblood">
                 {t("safety.blockError")}
               </p>
             )}
@@ -80,25 +85,25 @@ export function SafetyMenu({ userId, onBlocked }: { userId: string; onBlocked?: 
 
         {/* --- report (notice-and-action, DSA Art. 16) ------------------------ */}
         {reportMutation.isSuccess ? (
-          <p role="status" className="text-sm text-stone-700">
+          <p role="status" className="text-small text-ink">
             {t("safety.reportSent")}
           </p>
         ) : (
           <form
-            className="flex flex-col gap-3 border-t border-stone-200 pt-3"
+            className="flex flex-col gap-3 border-t border-rule pt-3"
             onSubmit={(event) => {
               event.preventDefault();
               reportMutation.mutate();
             }}
           >
-            <label htmlFor={`${id}-category`} className="text-sm font-medium">
+            <label htmlFor={`${id}-category`} className="text-small font-medium text-ink">
               {t("safety.reportCategoryLabel")}
             </label>
             <select
               id={`${id}-category`}
               value={category}
               onChange={(event) => setCategory(event.target.value as ReportCategory)}
-              className="w-full rounded-md border border-stone-300 bg-white p-2 text-sm"
+              className={controlClass}
             >
               {REPORT_CATEGORIES.map((value) => (
                 <option key={value} value={value}>
@@ -106,7 +111,7 @@ export function SafetyMenu({ userId, onBlocked }: { userId: string; onBlocked?: 
                 </option>
               ))}
             </select>
-            <label htmlFor={`${id}-details`} className="text-sm font-medium">
+            <label htmlFor={`${id}-details`} className="text-small font-medium text-ink">
               {t("safety.reportDetailsLabel")}
             </label>
             <textarea
@@ -115,7 +120,7 @@ export function SafetyMenu({ userId, onBlocked }: { userId: string; onBlocked?: 
               onChange={(event) => setDetails(event.target.value)}
               rows={2}
               maxLength={2000}
-              className="w-full rounded-md border border-stone-300 bg-white p-2 text-sm"
+              className={controlClass}
             />
             <div>
               <Button type="submit" variant="secondary" disabled={reportMutation.isPending}>
@@ -123,7 +128,7 @@ export function SafetyMenu({ userId, onBlocked }: { userId: string; onBlocked?: 
               </Button>
             </div>
             {reportMutation.isError && (
-              <p role="alert" className="text-sm text-red-700">
+              <p role="alert" className="text-small text-oxblood">
                 {reportMutation.error instanceof ApiError && reportMutation.error.status === 429
                   ? t("safety.reportRateLimited")
                   : t("safety.reportError")}
@@ -135,3 +140,5 @@ export function SafetyMenu({ userId, onBlocked }: { userId: string; onBlocked?: 
     </details>
   );
 }
+
+export default SafetyMenu;

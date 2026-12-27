@@ -96,6 +96,7 @@
     "loading": "Loading…",
     "sessionError": "Couldn't check the session state.",
     "sessionRetry": "Try again",
+    "dataCta": "To your data",
     "roleMember": "Member",
     "roleAdmin": "Admin",
     "signOut": "Sign out",
@@ -181,6 +182,7 @@
     "saved": "Saved",
     "saveError": "Saving didn't work. Try again.",
     "backToAccount": "Back to your account",
+    "sectionIndex": "Sections",
     "accountCta": "Your profile, photos and declarations — built up in sections, over weeks.",
     "openBower": "Open your bower",
     "identity": {
@@ -336,6 +338,7 @@
   "introductions": {
     "title": "Today's introductions",
     "intro": "Up to five people a day who fit your declarations — with the concrete reason you're seeing them. One yes per day; nothing to complete and no score to keep.",
+    "whyTitle": "Why you see them",
     "loading": "Loading…",
     "empty": "Nobody new today. Your bower keeps working — come back tomorrow.",
     "backToAccount": "Back to your account",

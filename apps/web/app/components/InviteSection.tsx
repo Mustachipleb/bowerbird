@@ -50,49 +50,49 @@ export function InviteSection() {
 
   return (
     <section
-      className="flex flex-col gap-4 border-t border-stone-200 pt-6"
+      className="flex flex-col gap-4 border-t border-rule pt-6"
       aria-labelledby="invites-heading"
     >
       <div>
-        <h2 id="invites-heading" className="text-xl font-semibold">
+        <h2 id="invites-heading" className="font-serif text-h2 text-ink">
           {t("account.invitesTitle")}
         </h2>
-        <p className="mt-1 text-sm text-stone-600">{t("account.invitesBody")}</p>
+        <p className="mt-1 text-small text-ink-muted">{t("account.invitesBody")}</p>
       </div>
 
       {balanceQuery.isPending ? (
-        <p className="text-sm text-stone-500">{t("account.loading")}</p>
+        <p className="text-small text-ink-muted">{t("account.loading")}</p>
       ) : balance !== undefined ? (
-        <div className="rounded-md border border-stone-200 bg-white p-4">
+        <div className="rounded-card border border-rule bg-surface p-4">
           {balance.paused ? (
-            <p className="text-sm text-stone-700">{t("account.invitesPaused")}</p>
+            <p className="text-small text-ink">{t("account.invitesPaused")}</p>
           ) : (
-            <p className="text-stone-700">
+            <p className="text-ink">
               {t("account.invitesAvailable", {
                 available: balance.available,
                 cap: balance.cap,
               })}
             </p>
           )}
-          <p className="mt-1 text-xs text-stone-500">
+          <p className="mt-1 text-small text-ink-muted">
             {t("account.invitesReplenish", { perMonth: balance.perMonth })}
           </p>
         </div>
       ) : null}
 
       {createMutation.isError ? (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-small text-oxblood">
           {t("errors.generic")}
         </p>
       ) : null}
 
       {created !== undefined ? (
-        <div className="rounded-md border border-emerald-800 bg-emerald-50 p-4">
-          <p className="font-medium text-emerald-900">{t("account.inviteCreated")}</p>
-          <p className="mt-2 font-mono text-lg tracking-widest text-emerald-950 select-all">
+        <div className="rounded-card border border-clay/30 bg-clay-soft p-4">
+          <p className="font-medium text-ink">{t("account.inviteCreated")}</p>
+          <p className="mt-2 font-mono text-h3 tracking-widest text-clay select-all">
             {formatCode(created.code)}
           </p>
-          <p className="mt-1 text-sm text-emerald-900">
+          <p className="mt-1 text-small text-ink">
             {t("account.inviteExpires", {
               date: new Date(created.expiresAt).toLocaleDateString(i18n.language),
             })}

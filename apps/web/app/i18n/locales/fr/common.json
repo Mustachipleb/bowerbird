@@ -96,6 +96,7 @@
     "loading": "Chargement…",
     "sessionError": "Impossible de vérifier l'état de la session.",
     "sessionRetry": "Réessayer",
+    "dataCta": "Vers tes données",
     "roleMember": "Membre",
     "roleAdmin": "Administrateur",
     "signOut": "Se déconnecter",
@@ -181,6 +182,7 @@
     "saved": "Enregistré",
     "saveError": "L'enregistrement a échoué. Réessayez.",
     "backToAccount": "Retour à votre compte",
+    "sectionIndex": "Sections",
     "accountCta": "Votre profil, vos photos et vos déclarations — construit par sections, sur des semaines.",
     "openBower": "Ouvrir votre bower",
     "identity": {
@@ -336,6 +338,7 @@
   "introductions": {
     "title": "Les présentations du jour",
     "intro": "Jusqu'à cinq personnes par jour qui correspondent à vos déclarations — avec la raison concrète pour laquelle vous les voyez. Un seul « oui » par jour ; rien à compléter et aucun score à suivre.",
+    "whyTitle": "Pourquoi tu les vois",
     "loading": "Chargement…",
     "empty": "Aucune nouvelle présentation aujourd'hui. Votre bower continue de fonctionner — revenez demain.",
     "backToAccount": "Retour à votre compte",

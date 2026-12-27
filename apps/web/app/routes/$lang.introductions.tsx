@@ -11,14 +11,17 @@ import { api } from "~/lib/api";
 import { CandidateFacts } from "~/components/introductions/CandidateFacts";
 import { IntroductionCard } from "~/components/introductions/IntroductionCard";
 import { MemberShell } from "~/components/shell/MemberShell";
+import { EmptyState } from "~/components/ui/EmptyState";
+import { Notice } from "~/components/ui/Notice";
+import { PageHeader } from "~/components/ui/PageHeader";
 
 /**
  * The daily introductions (M3, spec §4.2/§4.3): up to five candidates a day,
  * each with the concrete declarations behind the introduction (why bullets —
  * never a score), and the day's single bilateral "yes". No deck, no swipe,
  * no pass, no counts, no streaks; an empty pool says so kindly and nothing
- * more. Matched pairs surface here (and in the match list) until M4
- * conversations build on them.
+ * more (docs/design.md §5). Matched pairs surface here (and in the match
+ * list) until M4 conversations build on them.
  *
  * Guarded like the rest of the signed-in area: while the session resolves,
  * the matching queries stay disabled, so a signed-out visitor never fetches
@@ -77,56 +80,47 @@ function IntroductionsContent({ locale }: { locale: Locale }) {
 
   return (
     <main id="main" className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-6">
-      <header className="flex flex-col gap-2 pt-8">
-        <p className="text-sm font-medium tracking-wide text-emerald-800 uppercase">Bowerbird</p>
-        <h1 className="text-3xl font-semibold text-balance">{t("introductions.title")}</h1>
-        <p className="text-stone-600">{t("introductions.intro")}</p>
-      </header>
+      <PageHeader title={t("introductions.title")} lede={t("introductions.intro")} className="pt-4" />
 
       {setQuery.isLoading ? (
-        <p className="text-stone-500">{t("introductions.loading")}</p>
+        <p className="text-body text-ink-muted">{t("introductions.loading")}</p>
       ) : setQuery.isError ? (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-small text-oxblood">
           {t("errors.generic")}
         </p>
       ) : set !== undefined ? (
         <div className="flex flex-col gap-4">
           {set.closure !== null && (
-            <p
+            <Notice
               role="status"
-              className="rounded-md border border-emerald-800 bg-emerald-50 p-3 text-sm text-emerald-900"
+              variant={set.closure.outcome === "matched" ? "success" : "info"}
             >
               {set.closure.outcome === "matched"
                 ? t("introductions.closure.matched")
                 : t("introductions.closure.closed")}
-            </p>
+            </Notice>
           )}
           {set.pendingInterest !== null && (
-            <p
-              role="status"
-              className="rounded-md border border-stone-200 bg-stone-50 p-3 text-sm text-stone-700"
-            >
+            <Notice role="status" variant="info">
               {t("introductions.pending", {
                 date: new Date(set.pendingInterest.expiresAt).toLocaleDateString(i18n.language),
               })}
-            </p>
+            </Notice>
           )}
           {set.outgoingInterestUsed && (
-            <p
-              role="status"
-              className="rounded-md border border-stone-200 bg-stone-50 p-3 text-sm text-stone-700"
-            >
+            <Notice role="status" variant="info">
               {t("introductions.interestUsed")}
-            </p>
+            </Notice>
           )}
           {interestMutation.isError && (
-            <p role="alert" className="text-sm text-red-700">
+            <p role="alert" className="text-small text-oxblood">
               {t("introductions.interestError")}
             </p>
           )}
 
           {set.introductions.length === 0 ? (
-            <p className="text-stone-600">{t("introductions.empty")}</p>
+            // A composed empty day — intentional, not broken (§6).
+            <EmptyState title={t("introductions.empty")} />
           ) : (
             set.introductions.map((introduction, index) => (
               <IntroductionCard
@@ -155,10 +149,10 @@ function IntroductionsContent({ locale }: { locale: Locale }) {
 
           {matches.length > 0 && (
             <section
-              className="flex flex-col gap-4 border-t border-stone-200 pt-6"
+              className="flex flex-col gap-4 border-t border-rule pt-6"
               aria-labelledby="matches-heading"
             >
-              <h2 id="matches-heading" className="text-xl font-semibold">
+              <h2 id="matches-heading" className="font-serif text-h2 text-ink">
                 {t("introductions.matches.title")}
               </h2>
               {matches.map((match) => {
@@ -169,13 +163,13 @@ function IntroductionsContent({ locale }: { locale: Locale }) {
                   <article
                     key={match.id}
                     aria-label={t("introductions.matches.entry")}
-                    className="rounded-lg border border-emerald-800 bg-emerald-50 p-4"
+                    className="rounded-card border border-olive/30 bg-olive-soft p-4"
                   >
                     <CandidateFacts candidate={match.withUser} />
                     {conversation !== undefined && (
                       <Link
                         to={`/${locale}/conversations/${conversation.id}`}
-                        className="mt-2 inline-block text-sm font-medium text-emerald-900 underline underline-offset-4"
+                        className="mt-2 inline-block text-small font-medium text-clay underline underline-offset-4 hover:text-clay-hover"
                       >
                         {t("introductions.matches.openConversation")}
                       </Link>
@@ -188,10 +182,10 @@ function IntroductionsContent({ locale }: { locale: Locale }) {
         </div>
       ) : null}
 
-      <footer className="border-t border-stone-200 pt-6">
+      <footer className="border-t border-rule pt-6">
         <Link
           to={`/${locale}/account`}
-          className="text-sm text-emerald-900 underline underline-offset-4"
+          className="text-small text-clay underline underline-offset-4 hover:text-clay-hover"
         >
           {t("introductions.backToAccount")}
         </Link>

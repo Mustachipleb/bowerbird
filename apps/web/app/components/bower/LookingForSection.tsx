@@ -102,6 +102,7 @@ export function LookingForSection({ profile }: { profile: Profile }) {
 
   return (
     <SectionCard
+      id="bower-looking-for"
       title={t("bower.lookingFor.title")}
       intro={t("bower.lookingFor.intro")}
       mutation={mutation}
@@ -195,7 +196,7 @@ export function LookingForSection({ profile }: { profile: Profile }) {
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <p className="text-sm font-medium text-stone-700">{t("bower.lookingFor.ageRange")}</p>
+        <p className="text-small font-medium text-ink">{t("bower.lookingFor.ageRange")}</p>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field
             label={t("bower.lookingFor.ageRangeMin")}

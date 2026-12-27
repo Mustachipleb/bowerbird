@@ -96,6 +96,7 @@
     "loading": "Laden…",
     "sessionError": "Kon de sessiestatus niet controleren.",
     "sessionRetry": "Opnieuw proberen",
+    "dataCta": "Naar je gegevens",
     "roleMember": "Lid",
     "roleAdmin": "Beheerder",
     "signOut": "Uitloggen",
@@ -181,6 +182,7 @@
     "saved": "Opgeslagen",
     "saveError": "Opslaan lukte niet. Probeer het opnieuw.",
     "backToAccount": "Terug naar je account",
+    "sectionIndex": "Delen",
     "accountCta": "Je profiel, foto's en verklaringen — opgebouwd in delen, over weken.",
     "openBower": "Open je bower",
     "identity": {
@@ -336,6 +338,7 @@
   "introductions": {
     "title": "Voorstellingen van vandaag",
     "intro": "Tot vijf mensen per dag die bij je verklaringen passen — met de concrete reden waarom je ze ziet. Eén ja per dag; er is niets af te maken en geen score bij te houden.",
+    "whyTitle": "Waarom je ze ziet",
     "loading": "Laden…",
     "empty": "Vandaag is er niemand nieuws. Je bower blijft werken — kom morgen terug.",
     "backToAccount": "Terug naar je account",

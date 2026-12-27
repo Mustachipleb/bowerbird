@@ -6,11 +6,16 @@ import { validationFieldError } from "~/lib/field-errors";
 import type { Profile, ProfileUpdate } from "@bowerbird/contracts";
 
 import { Button } from "~/components/ui/Button";
+import { CheckMark } from "~/components/ui/CheckMark";
 
 /**
  * One card per bower section (spec §4.1: built up in sections over weeks).
- * Owns the shared save button + Saved/error feedback; sections own their
- * controls and build the section-wise patch themselves.
+ * Owns the shared save button + inline Saved/error feedback — the Saved
+ * state is an olive check that simply appears with the mutation (design.md
+ * §5: "no toasts"); sections own their controls and build the section-wise
+ * patch themselves.
+ *
+ * `id` anchors the card from the desktop section index (docs/design.md §5).
  */
 export interface SectionCardProps {
   title: string;
@@ -18,10 +23,12 @@ export interface SectionCardProps {
   mutation: UseMutationResult<Profile, ApiError, ProfileUpdate>;
   onSave: () => void;
   disabled?: boolean;
+  /** Anchor id for the section index / deep links. */
+  id?: string;
   children: ReactNode;
 }
 
-export function SectionCard({ title, intro, mutation, onSave, disabled, children }: SectionCardProps) {
+export function SectionCard({ title, intro, mutation, onSave, disabled, id, children }: SectionCardProps) {
   const { t } = useTranslation();
   const error = mutation.error;
   // Field-level validation errors render under their controls; anything else
@@ -29,23 +36,24 @@ export function SectionCard({ title, intro, mutation, onSave, disabled, children
   const showGenericError = error instanceof ApiError && !error.isValidation;
 
   return (
-    <section className="flex flex-col gap-4 rounded-lg border border-stone-200 bg-white p-5">
+    <section id={id} className="flex flex-col gap-4 rounded-card border border-rule bg-surface p-5">
       <header>
-        <h2 className="text-xl font-semibold text-stone-900">{title}</h2>
-        {intro !== undefined ? <p className="mt-1 text-sm text-stone-500">{intro}</p> : null}
+        <h2 className="font-serif text-h2 text-ink">{title}</h2>
+        {intro !== undefined ? <p className="mt-1 text-small text-ink-muted">{intro}</p> : null}
       </header>
       {children}
-      <footer className="flex flex-wrap items-center gap-3 border-t border-stone-100 pt-4">
+      <footer className="flex flex-wrap items-center gap-3 border-t border-rule pt-4">
         <Button type="button" onClick={onSave} disabled={mutation.isPending || disabled === true}>
           {mutation.isPending ? t("bower.saving") : t("bower.save")}
         </Button>
         {mutation.isSuccess && !mutation.isPending ? (
-          <span role="status" className="text-sm font-medium text-emerald-800">
+          <span role="status" className="inline-flex items-center gap-1.5 text-small font-medium text-olive">
+            <CheckMark className="h-4 w-4 shrink-0 text-olive" />
             {t("bower.saved")}
           </span>
         ) : null}
         {showGenericError ? (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-small text-oxblood">
             {t("bower.saveError")}
           </p>
         ) : null}

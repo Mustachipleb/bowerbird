@@ -58,20 +58,20 @@ export function TrustSection() {
 
   return (
     <section aria-labelledby="trust-heading" className="flex flex-col gap-4">
-      <h2 id="trust-heading" className="text-xl font-semibold">
+      <h2 id="trust-heading" className="font-serif text-h2 text-ink">
         {t("safety.title")}
       </h2>
-      <p className="text-sm text-stone-600">{t("safety.reportsIntro")}</p>
+      <p className="text-small text-ink-muted">{t("safety.reportsIntro")}</p>
 
       {/* --- reports you filed ------------------------------------------------ */}
       {reportsQuery.isLoading ? (
-        <p className="text-sm text-stone-500">{t("safety.reportsLoading")}</p>
+        <p className="text-small text-ink-muted">{t("safety.reportsLoading")}</p>
       ) : reportsQuery.isError ? (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-small text-oxblood">
           {t("errors.generic")}
         </p>
       ) : reports.length === 0 ? (
-        <p className="text-sm text-stone-600">{t("safety.reportsEmpty")}</p>
+        <p className="text-small text-ink-muted">{t("safety.reportsEmpty")}</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {reports.map((report) => (
@@ -92,19 +92,19 @@ export function TrustSection() {
 
       {/* --- decisions affecting you (DSA Art. 17) ---------------------------- */}
       {notices.length > 0 && (
-        <div className="flex flex-col gap-3 border-t border-stone-200 pt-4">
+        <div className="flex flex-col gap-3 border-t border-rule pt-4">
           <h3 className="font-medium">{t("safety.noticesTitle")}</h3>
           <ul className="flex flex-col gap-3">
             {notices.map((notice) => (
-              <li key={notice.id} className="rounded-md border border-stone-200 p-3 text-sm">
-                <p className="text-stone-600">
+              <li key={notice.id} className="rounded-card border border-rule bg-surface p-3 text-small">
+                <p className="text-ink-muted">
                   {t(`safety.status.${notice.status}`)}
                   {notice.resolution !== null && (
                     <> · {t(`safety.resolution.${notice.resolution}`)}</>
                   )}
                 </p>
                 {notice.statementOfReason !== null && (
-                  <p className="mt-2 rounded-md bg-stone-50 p-2 text-stone-700">
+                  <p className="mt-2 rounded-field bg-panel p-2 text-ink">
                     {t("safety.statementLabel")}: {notice.statementOfReason}
                   </p>
                 )}
@@ -115,24 +115,24 @@ export function TrustSection() {
       )}
 
       {/* --- your appeals & complaints (DSA Art. 20) -------------------------- */}
-      <div className="flex flex-col gap-3 border-t border-stone-200 pt-4">
+      <div className="flex flex-col gap-3 border-t border-rule pt-4">
         <h3 className="font-medium">{t("safety.appealsTitle")}</h3>
         {appealsQuery.isLoading ? (
-          <p className="text-sm text-stone-500">{t("safety.appealsLoading")}</p>
+          <p className="text-small text-ink-muted">{t("safety.appealsLoading")}</p>
         ) : appeals.length === 0 ? (
-          <p className="text-sm text-stone-600">{t("safety.appealsEmpty")}</p>
+          <p className="text-small text-ink-muted">{t("safety.appealsEmpty")}</p>
         ) : (
           <ul className="flex flex-col gap-3">
             {appeals.map((appeal) => (
-              <li key={appeal.id} className="rounded-md border border-stone-200 p-3 text-sm">
+              <li key={appeal.id} className="rounded-card border border-rule bg-surface p-3 text-small">
                 <p className="font-medium">
                   {appeal.kind === "appeal" ? t("safety.appealKind") : t("safety.complaintKind")} ·{" "}
                   {new Date(appeal.createdAt).toLocaleDateString(i18n.language)} ·{" "}
                   {t(`safety.appealStatus.${appeal.status}`)}
                 </p>
-                <p className="mt-1 whitespace-pre-wrap text-stone-600">{appeal.details}</p>
+                <p className="mt-1 whitespace-pre-wrap text-ink-muted">{appeal.details}</p>
                 {appeal.statementOfReason !== null && (
-                  <p className="mt-2 rounded-md bg-stone-50 p-2 text-stone-700">
+                  <p className="mt-2 rounded-field bg-panel p-2 text-ink">
                     {t("safety.statementLabel")}: {appeal.statementOfReason}
                   </p>
                 )}
@@ -173,12 +173,12 @@ function ReportItem({
     report.appealStatus === "none";
 
   return (
-    <li className="rounded-md border border-stone-200 p-3 text-sm">
+    <li className="rounded-card border border-rule bg-surface p-3 text-small">
       <p className="font-medium">
         {t(`safety.category.${report.category}`)} ·{" "}
         {new Date(report.createdAt).toLocaleDateString(i18n.language)}
       </p>
-      <p className="mt-1 text-stone-600">
+      <p className="mt-1 text-ink-muted">
         {t(`safety.status.${report.status}`)}
         {report.resolution !== null && <> · {t(`safety.resolution.${report.resolution}`)}</>}
         {report.appealStatus !== "none" && (
@@ -186,14 +186,14 @@ function ReportItem({
         )}
       </p>
       {report.statementOfReason !== null && (
-        <p className="mt-2 rounded-md bg-stone-50 p-2 text-stone-700">
+        <p className="mt-2 rounded-field bg-panel p-2 text-ink">
           {t("safety.statementLabel")}: {report.statementOfReason}
         </p>
       )}
       {appealable &&
         (appealing ? (
           <form
-            className="mt-3 flex flex-col gap-2 border-t border-stone-200 pt-3"
+            className="mt-3 flex flex-col gap-2 border-t border-rule pt-3"
             onSubmit={(event) => {
               event.preventDefault();
               if (details.trim() === "") return;
@@ -210,7 +210,7 @@ function ReportItem({
               onChange={(event) => setDetails(event.target.value)}
               rows={2}
               maxLength={2000}
-              className="w-full rounded-md border border-stone-300 bg-white p-2 text-sm"
+              className="w-full rounded-field border border-rule bg-surface p-2 text-small text-ink focus:border-clay"
             />
             <div>
               <Button type="submit" variant="secondary" disabled={appealPending}>
@@ -218,7 +218,7 @@ function ReportItem({
               </Button>
             </div>
             {appealError && (
-              <p role="alert" className="text-sm text-red-700">
+              <p role="alert" className="text-small text-oxblood">
                 {t("safety.appealError")}
               </p>
             )}
@@ -264,7 +264,7 @@ function ComplaintForm({
         onChange={(event) => setDetails(event.target.value)}
         rows={2}
         maxLength={2000}
-        className="w-full rounded-md border border-stone-300 bg-white p-2 text-sm"
+        className="w-full rounded-field border border-rule bg-surface p-2 text-small text-ink focus:border-clay"
       />
       <div>
         <Button type="submit" variant="secondary" disabled={pending || details.trim() === ""}>
@@ -272,7 +272,7 @@ function ComplaintForm({
         </Button>
       </div>
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-small text-oxblood">
           {t("safety.complaintError")}
         </p>
       )}

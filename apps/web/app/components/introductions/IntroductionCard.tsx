@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { IntroductionCandidate, WhyBullet } from "@bowerbird/contracts";
 
 import { Button } from "~/components/ui/Button";
+import { Sprig } from "~/components/ui/motifs";
 import { SafetyMenu } from "~/components/SafetyMenu";
 
 import { CandidateFacts } from "~/components/introductions/CandidateFacts";
@@ -10,7 +11,8 @@ import { WhyBullets } from "~/components/introductions/WhyBullets";
 
 /**
  * One candidate card of the daily set (spec §4.3): the privacy-floor
- * profile, the why bullets and the day's single "yes" action.
+ * profile, the why bullets in a quiet panel with a small motif, and the
+ * day's single "yes" action (docs/design.md §5).
  *
  * No swipe, no deck, no pass, no counts or streaks — the card is a quiet
  * row, and the only action it offers is the bilateral opt-in "yes" (there is
@@ -50,12 +52,27 @@ export function IntroductionCard({
   return (
     <article
       aria-label={cardLabel}
-      className="flex flex-col gap-3 rounded-lg border border-stone-200 bg-white p-4"
+      className="flex flex-col gap-4 rounded-card border border-rule bg-surface p-5"
     >
       <CandidateFacts candidate={candidate} />
-      <WhyBullets bullets={why} />
+
+      {/* The why panel: the concrete declarations behind the introduction —
+          never a score (spec §4.3), presented as a quiet tinted panel with
+          the sprig motif. */}
+      {why.length > 0 ? (
+        <div className="flex flex-col gap-2 rounded-card border border-rule bg-panel p-4">
+          <p className="flex items-center gap-2 text-eyebrow font-medium text-ink-muted uppercase">
+            <Sprig className="h-4 w-4 shrink-0 text-olive" />
+            {t("introductions.whyTitle")}
+          </p>
+          <WhyBullets bullets={why} />
+        </div>
+      ) : null}
+
       {matched ? (
-        <p className="text-sm font-medium text-emerald-900">{t("introductions.matched")}</p>
+        <p className="rounded-card border border-olive/30 bg-olive-soft p-3 text-small font-medium text-ink">
+          {t("introductions.matched")}
+        </p>
       ) : (
         <Button
           disabled={disabled || sending}
@@ -65,7 +82,10 @@ export function IntroductionCard({
           {sending ? t("introductions.yesSending") : t("introductions.yes")}
         </Button>
       )}
+
       <SafetyMenu userId={candidate.userId} onBlocked={onBlocked} />
     </article>
   );
 }
+
+export default IntroductionCard;

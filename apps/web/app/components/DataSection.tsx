@@ -43,14 +43,14 @@ export function DataSection({
 
   return (
     <section aria-labelledby="data-heading" className="flex flex-col gap-4">
-      <h2 id="data-heading" className="text-xl font-semibold">
+      <h2 id="data-heading" className="font-serif text-h2 text-ink">
         {t("data.title")}
       </h2>
-      <p className="text-sm text-stone-600">{t("data.intro")}</p>
+      <p className="text-small text-ink-muted">{t("data.intro")}</p>
 
-      <div className="flex flex-col gap-2 rounded-lg border border-stone-200 p-4">
-        <p className="font-medium">{t("data.exportTitle")}</p>
-        <p className="text-sm text-stone-600">{t("data.exportNote")}</p>
+      <div className="flex flex-col gap-2 rounded-card border border-rule bg-surface p-4">
+        <p className="font-medium text-ink">{t("data.exportTitle")}</p>
+        <p className="text-small text-ink-muted">{t("data.exportNote")}</p>
         <div>
           <Button
             variant="secondary"
@@ -61,38 +61,38 @@ export function DataSection({
           </Button>
         </div>
         {exportMutation.isError && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-small text-oxblood">
             {t("data.exportError")}
           </p>
         )}
       </div>
 
-      <div className="flex flex-col gap-2 rounded-lg border border-stone-200 p-4">
-        <p className="font-medium">{t("data.deleteTitle")}</p>
-        <p className="text-sm text-stone-600">{t("data.deleteIntro")}</p>
+      <div className="flex flex-col gap-2 rounded-card border border-rule bg-surface p-4">
+        <p className="font-medium text-ink">{t("data.deleteTitle")}</p>
+        <p className="text-small text-ink-muted">{t("data.deleteIntro")}</p>
         {confirming ? (
           <div className="flex flex-col gap-2">
-            <p role="alert" className="text-sm text-red-700">
+            <p role="alert" className="text-small text-oxblood">
               {t("data.deleteConfirmWarning")}
             </p>
             <div className="flex flex-wrap gap-2">
-              <Button variant="secondary" disabled={erasing} onClick={() => onErase()}>
+              <Button variant="destructive" disabled={erasing} onClick={() => onErase()}>
                 {erasing ? t("data.deleting") : t("data.confirmButton")}
               </Button>
-              <Button variant="ghost" disabled={erasing} onClick={() => setConfirming(false)}>
+              <Button variant="quiet" disabled={erasing} onClick={() => setConfirming(false)}>
                 {t("data.cancelButton")}
               </Button>
             </div>
           </div>
         ) : (
           <div>
-            <Button variant="ghost" onClick={() => setConfirming(true)}>
+            <Button variant="quiet" onClick={() => setConfirming(true)}>
               {t("data.deleteButton")}
             </Button>
           </div>
         )}
         {eraseError && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-small text-oxblood">
             {t("data.deleteError")}
           </p>
         )}

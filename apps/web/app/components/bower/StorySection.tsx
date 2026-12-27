@@ -4,7 +4,7 @@ import type { Profile } from "@bowerbird/contracts";
 
 import { SectionCard, fieldError } from "~/components/bower/SectionCard";
 import { useSectionSave } from "~/components/bower/use-section-save";
-import { Field } from "~/components/ui/Field";
+import { Field, TextareaInput } from "~/components/ui/Field";
 
 /**
  * Story section: a bio in the member's own voice. Deliberately plain — no
@@ -21,6 +21,7 @@ export function StorySection({ profile }: { profile: Profile }) {
 
   return (
     <SectionCard
+      id="bower-story"
       title={t("bower.story.title")}
       intro={t("bower.story.intro")}
       mutation={mutation}
@@ -32,16 +33,13 @@ export function StorySection({ profile }: { profile: Profile }) {
         hint={t("bower.story.bioHint")}
         error={fieldError(mutation, "bio")}
       >
-        <textarea
+        <TextareaInput
           id="bower-bio"
           rows={6}
           maxLength={2000}
           value={bio}
           onChange={(event) => setBio(event.target.value)}
-          aria-invalid={fieldError(mutation, "bio") !== undefined}
-          aria-describedby={fieldError(mutation, "bio") !== undefined ? "bower-bio-error" : undefined}
           disabled={mutation.isPending}
-          className="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 placeholder:text-stone-400 focus:border-emerald-800 focus:outline-none focus:ring-1 focus:ring-emerald-800 disabled:cursor-not-allowed disabled:bg-stone-100"
         />
       </Field>
     </SectionCard>

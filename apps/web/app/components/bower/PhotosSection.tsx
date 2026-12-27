@@ -18,6 +18,8 @@ import { Field } from "~/components/ui/Field";
  *
  * The cap and the size display come from the shared contracts
  * (PHOTO_LIMITS), the same numbers the API enforces (audit F4/F6).
+ * Thumbnails are 3:4 portrait crops (docs/design.md §5) — the shape the
+ * introductions card shows.
  */
 
 const MAX_PHOTOS = PHOTO_LIMITS.maxPerMember;
@@ -62,20 +64,23 @@ export function PhotosSection() {
   const deleteError = deleteMutation.isError ? t("bower.photos.deleteError") : undefined;
 
   return (
-    <section className="flex flex-col gap-4 rounded-lg border border-stone-200 bg-white p-5">
+    <section
+      id="bower-photos"
+      className="flex flex-col gap-4 rounded-card border border-rule bg-surface p-5"
+    >
       <header>
-        <h2 className="text-xl font-semibold text-stone-900">{t("bower.photos.title")}</h2>
-        <p className="mt-1 text-sm text-stone-500">{t("bower.photos.intro")}</p>
+        <h2 className="font-serif text-h2 text-ink">{t("bower.photos.title")}</h2>
+        <p className="mt-1 text-small text-ink-muted">{t("bower.photos.intro")}</p>
       </header>
 
       {photosQuery.isError ? (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-small text-oxblood">
           {t("errors.generic")}
         </p>
       ) : null}
 
       {photos.length === 0 && !photosQuery.isError ? (
-        <p className="text-sm text-stone-500">{t("bower.photos.empty")}</p>
+        <p className="text-small text-ink-muted">{t("bower.photos.empty")}</p>
       ) : null}
 
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -84,13 +89,13 @@ export function PhotosSection() {
             <img
               src={`/api/me/photos/${photo.id}`}
               alt={t("bower.photos.photoAlt", { number: index + 1 })}
-              className="aspect-square w-full rounded-md border border-stone-200 object-cover"
+              className="aspect-3/4 w-full rounded-field border border-rule bg-panel object-cover"
             />
             <button
               type="button"
               onClick={() => deleteMutation.mutate(photo.id)}
               disabled={busy}
-              className="self-start text-sm text-red-700 underline underline-offset-4 hover:text-red-900 disabled:cursor-not-allowed disabled:opacity-50"
+              className="self-start text-small text-oxblood underline underline-offset-4 hover:text-oxblood-hover disabled:cursor-not-allowed disabled:opacity-50"
             >
               {deleteMutation.isPending && deleteMutation.variables === photo.id
                 ? t("bower.photos.removing")
@@ -100,14 +105,14 @@ export function PhotosSection() {
         ))}
       </ul>
 
-      <div className="flex flex-col gap-2 border-t border-stone-100 pt-4">
+      <div className="flex flex-col gap-2 border-t border-rule pt-4">
         <Field label={t("bower.photos.upload")} htmlFor="bower-photo-upload">
           <input
             ref={fileInput}
             id="bower-photo-upload"
             type="file"
             accept="image/jpeg,image/png,image/webp"
-            className="block w-full text-sm text-stone-700 file:mr-3 file:rounded-md file:border-0 file:bg-emerald-800 file:px-4 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-emerald-900 disabled:cursor-not-allowed disabled:opacity-50"
+            className="block w-full text-small text-ink-muted file:mr-3 file:min-h-11 file:rounded-field file:border-0 file:bg-clay file:px-4 file:text-small file:font-medium file:text-white hover:file:bg-clay-hover disabled:cursor-not-allowed disabled:opacity-50"
             disabled={busy || atCap}
             onChange={(event) => {
               const file = event.target.files?.[0];
@@ -116,22 +121,22 @@ export function PhotosSection() {
           />
         </Field>
         {uploadMutation.isPending ? (
-          <p role="status" className="text-sm text-stone-500">
+          <p role="status" className="text-small text-ink-muted">
             {t("bower.photos.uploading")}
           </p>
         ) : null}
         {atCap ? (
-          <p className="text-sm text-stone-500">
+          <p className="text-small text-ink-muted">
             {t("bower.photos.limitReached", { max: MAX_PHOTOS })}
           </p>
         ) : null}
         {uploadError !== undefined ? (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-small text-oxblood">
             {uploadError}
           </p>
         ) : null}
         {deleteError !== undefined ? (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-small text-oxblood">
             {deleteError}
           </p>
         ) : null}
