@@ -581,7 +581,8 @@ dist/scripts/generate-daily-sets.js [--day YYYY-MM-DD]`) generates for
 - Acceptance: browser/axe checks (or component tests + Playwright) cover
   daily set, one interest, closure, explanation, match; no raw keys.
 
-*Done 2026-12-27 (local commit).*
+_Done 2026-12-27 (local commit)._
+
 - **Route** `/:lang/introductions` (`$lang.introductions.tsx`, RequireSession
   like the bower page): today's-set + matches queries; states loading /
   error (`role="alert"`) / empty pool (kind copy, no FOMO) / cards; neutral
@@ -631,7 +632,8 @@ dist/scripts/generate-daily-sets.js [--day YYYY-MM-DD]`) generates for
   fairness properties. Keep OpenAPI/Zod decision accurate.
 - Acceptance: docs match implementation; no overclaims.
 
-*Done 2026-12-27 (local commit).*
+_Done 2026-12-27 (local commit)._
+
 - **architecture.md §0 M3** (10 notes): scope; the pure domain modules;
   the exact alignment formula; the fair-exposure properties; the job runner
   including both pg-boss 12 constraints (queue-name charset;
@@ -658,7 +660,7 @@ dist/scripts/generate-daily-sets.js [--day YYYY-MM-DD]`) generates for
 
 ## P2 — M4: Conversation
 
-### [ ] P2-1 — Conversation schema + contracts
+### [x] P2-1 — Conversation schema + contracts
 
 - Tables: `conversations` (one per match, unique matchId, status
   active/closed/archived, openedAt, closedAt nullable, archivedAt nullable,
@@ -670,6 +672,28 @@ dist/scripts/generate-daily-sets.js [--day YYYY-MM-DD]`) generates for
   template, archive/restore, notification preferences, shared prompt
   schema. Message validation/length; closed conversations reject sends.
 - Acceptance: migration + contract tests; no presence/read-receipt fields.
+
+_Done 2026-12-27 (local commit)._
+
+- **Schema** (`apps/api/src/db/schema.ts`, migration `0003`):
+  `conversations` (unique `match_id`, status active/closed/archived,
+  openedAt/closedAt/archivedAt/lastActivityAt, `prompt` jsonb + a fixed
+  `closeTemplateKey` — no "who closed" field exists, on the wire or in the
+  record), `messages` (conversationId/senderId/body/createdAt — no
+  read/delivery/reaction columns), `notification_preferences` (per-user
+  `new_match`/`new_message` booleans, default false; rows are created
+  lazily, absent = off). Applied to the dev DB; the integration truncate
+  list covers the new tables.
+- **Contracts** (`packages/contracts/src/conversation.ts`): conversation
+  list/detail (+ status filter), message schemas, send request (trimmed,
+  1–2000 chars — `CONVERSATION_MAX_MESSAGE_LENGTH`), notification
+  preferences (stored + partial update), shared prompt schema (stable keys
+  `sharedIntent`/`sharedValues`/`sharedLanguage`), retention constants
+  (`CONVERSATION_ARCHIVE_AFTER_DAYS` 30, `CONVERSATION_RETENTION_DAYS`
+  180). Wire shapes strip unknown keys — presence/read-receipt fields
+  cannot ride through even if a buggy service attaches them.
+- **Tests**: 19 contract tests (parses, privacy floor, no presence
+  fields, validation bounds, prompt keys).
 
 ### [ ] P2-2 — Conversation service/API + lifecycle jobs
 

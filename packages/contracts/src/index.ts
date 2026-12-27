@@ -1,6 +1,7 @@
 export * from "./attestation.js";
 export * from "./auth.js";
 export * from "./common.js";
+export * from "./conversation.js";
 export * from "./errors.js";
 export * from "./health.js";
 export * from "./intake.js";

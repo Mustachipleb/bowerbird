@@ -19,13 +19,15 @@ import type {
   Dealbreakers,
   Language,
   Questionnaire,
+  SharedPrompt,
   WhyBullet,
 } from "@bowerbird/contracts";
 
 /**
  * Schema baseline — M1 identity (users, sessions, magic links, invites,
  * WebAuthn, intake, audit log) + M2 bower declarations (profiles, photos)
- * + M3 matching (daily introductions, interests, matches).
+ * + M3 matching (daily introductions, interests, matches) + M4
+ * conversation (conversations, messages, notification preferences).
  * See docs/architecture.md §8.
  *
  * Privacy posture baked in from the first schema (HANDOFF §8, spec §6.1):
@@ -350,6 +352,87 @@ export const dailyIntroductions = pgTable(
 );
 
 /**
+ * Conversations (M4, spec §4.5): one per formed match, opened silently when
+ * the match forms. The lifecycle is `active` → `closed` (one-tap graceful
+ * close by either member — neutral, templated, final) or `active` →
+ * `archived` (30 days dormant, or a member archives it) → `active`
+ * (restore). Deliberately minimal:
+ * - No read receipts, no online status, no typing state — no column here
+ *   could carry them (spec §4.5).
+ * - No "who closed": the close is neutral for both sides and the record
+ *   keeps no blame (the template key is a constant).
+ * - `last_activity_at` is the archive job's only inactivity clock — a send
+ *   or a restore; nothing behavioural.
+ */
+export const conversations = pgTable(
+  "conversations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    matchId: uuid("match_id")
+      .notNull()
+      .references(() => matches.id, { onDelete: "cascade" }),
+    status: text("status").notNull().default("active"),
+    openedAt: timestamp("opened_at", { withTimezone: true }).notNull().defaultNow(),
+    closedAt: timestamp("closed_at", { withTimezone: true }),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+    /** Last send or restore — the archive job's inactivity clock. */
+    lastActivityAt: timestamp("last_activity_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Deterministic opener scaffold (contracts conversation.ts), or null. */
+    prompt: jsonb("prompt").$type<SharedPrompt | null>(),
+    /** The fixed neutral close template — there is exactly one, and no owner. */
+    closeTemplateKey: text("close_template_key"),
+  },
+  (table) => [
+    // One conversation per match, ever (idempotent opening).
+    uniqueIndex("conversations_match_id_key").on(table.matchId),
+    // The archive job scans active conversations by inactivity.
+    index("conversations_status_last_activity_idx").on(table.status, table.lastActivityAt),
+  ],
+);
+
+/**
+ * Messages (M4): plain text, one sender, a timestamp. The row is the
+ * message and nothing else — no read state, no delivery state, no
+ * reactions (spec §4.5). Body length is application-validated
+ * (1–2000 chars, trimmed); the column stays text.
+ */
+export const messages = pgTable(
+  "messages",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    conversationId: uuid("conversation_id")
+      .notNull()
+      .references(() => conversations.id, { onDelete: "cascade" }),
+    senderId: uuid("sender_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    body: text("body").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    // Thread rendering (oldest first) and the per-conversation scan.
+    index("messages_conversation_id_created_at_idx").on(table.conversationId, table.createdAt),
+    index("messages_sender_id_idx").on(table.senderId),
+  ],
+);
+
+/**
+ * Notification preferences (M4, product decision 2026-12-26): opt-in,
+ * default **off**, per user and per event type. The only event types that
+ * exist are "new match" and "new message" — there is no "liked you", no
+ * reminder and no re-engagement row to toggle, so none can ever be sent.
+ * Rows are created lazily (absent = both false).
+ */
+export const notificationPreferences = pgTable("notification_preferences", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  newMatch: boolean("new_match").notNull().default(false),
+  newMessage: boolean("new_message").notNull().default(false),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
  * Append-only audit log (architecture §4): admin/moderation actions. No
  * update/delete path exists in the application layer; M5 moderation writes
  * here as well.
@@ -381,3 +464,8 @@ export type Photo = typeof photos.$inferSelect;
 export type Match = typeof matches.$inferSelect;
 export type Interest = typeof interests.$inferSelect;
 export type DailyIntroduction = typeof dailyIntroductions.$inferSelect;
+
+// Type helpers for the M4 tables.
+export type Conversation = typeof conversations.$inferSelect;
+export type Message = typeof messages.$inferSelect;
+export type NotificationPreferences = typeof notificationPreferences.$inferSelect;
