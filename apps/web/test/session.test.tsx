@@ -145,8 +145,9 @@ describe("AccountPage logout (audit F5)", () => {
       </MemoryRouter>,
     );
 
-    // Signed in: the account page shows the member.
-    expect(await screen.findByText("Je account")).toBeDefined();
+    // Signed in: the account page shows the member. Heading-scoped: the
+    // member shell's nav also carries the "Je account" label (design.md §4).
+    expect(await screen.findByRole("heading", { name: "Je account" })).toBeDefined();
     expect(screen.getByText(SESSION.email)).toBeDefined();
     // Let every section query SETTLE (the trust section fetches the
     // member's reports, notices and appeals) — an in-flight fetch resolving

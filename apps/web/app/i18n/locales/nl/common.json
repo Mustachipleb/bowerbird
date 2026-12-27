@@ -5,6 +5,11 @@
   "a11y": {
     "skipToContent": "Naar de inhoud"
   },
+  "nav": {
+    "main": "Hoofdnavigatie",
+    "menu": "Menu",
+    "today": "Vandaag"
+  },
   "notFound": {
     "title": "Pagina niet gevonden",
     "body": "Deze pagina bestaat (nog) niet.",

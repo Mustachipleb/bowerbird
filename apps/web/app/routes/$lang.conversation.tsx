@@ -13,6 +13,7 @@ import { Button } from "~/components/ui/Button";
 import { SafetyMenu } from "~/components/SafetyMenu";
 import { CandidateFacts } from "~/components/introductions/CandidateFacts";
 import { ConversationPrompt } from "~/components/conversations/ConversationPrompt";
+import { MemberShell } from "~/components/shell/MemberShell";
 
 /**
  * One conversation thread (M4, spec §4.5): the shared-prompt opener, the
@@ -31,7 +32,11 @@ export default function ConversationPage() {
 
   return (
     <RequireSession redirectTo={`/${locale}/join`}>
-      {(session) => <ConversationThread locale={locale} session={session} />}
+      {(session) => (
+        <MemberShell locale={locale}>
+        <ConversationThread locale={locale} session={session} />
+        </MemberShell>
+      )}
     </RequireSession>
   );
 }
@@ -81,7 +86,7 @@ function ConversationThread({ locale, session }: { locale: Locale; session: Sess
   const [confirmingClose, setConfirmingClose] = useState(false);
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-2xl flex-col gap-6 p-6">
+    <main id="main" className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-6">
       <header className="flex flex-col gap-2 pt-8">
         <p className="text-sm font-medium tracking-wide text-emerald-800 uppercase">Bowerbird</p>
         <h1 className="text-3xl font-semibold text-balance">{t("conversations.thread.title")}</h1>

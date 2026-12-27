@@ -2,11 +2,12 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 
-import type { ConversationStatusFilter } from "@bowerbird/contracts";
+import type { ConversationStatusFilter, Locale } from "@bowerbird/contracts";
 
 import { api } from "~/lib/api";
 
 import { ConversationListItem } from "~/components/conversations/ConversationListItem";
+import { MemberShell } from "~/components/shell/MemberShell";
 
 /**
  * The conversation list (M4): a quiet list of the member's conversations —
@@ -21,7 +22,7 @@ export function ConversationList({
   locale,
   view,
 }: {
-  locale: string;
+  locale: Locale;
   view: "active" | "archived";
 }) {
   const { t } = useTranslation();
@@ -35,7 +36,8 @@ export function ConversationList({
   const conversations = query.data?.conversations ?? [];
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-2xl flex-col gap-6 p-6">
+    <MemberShell locale={locale}>
+    <main id="main" className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-6">
       <header className="flex flex-col gap-2 pt-8">
         <p className="text-sm font-medium tracking-wide text-emerald-800 uppercase">Bowerbird</p>
         <h1 className="text-3xl font-semibold text-balance">
@@ -85,5 +87,6 @@ export function ConversationList({
         </Link>
       </footer>
     </main>
+    </MemberShell>
   );
 }

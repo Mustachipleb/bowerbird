@@ -5,6 +5,7 @@ import type { Locale } from "@bowerbird/contracts";
 
 import { isSupportedLocale } from "~/i18n/locales";
 import { PublicFooter } from "~/components/PublicFooter";
+import { PublicShell } from "~/components/shell/PublicShell";
 
 /**
  * The safety & support page (spec §4.6 / §6, TODO P4-3) — public, no session
@@ -25,7 +26,8 @@ export default function SafetyPage() {
   const { t } = useTranslation();
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-prose flex-col gap-6 p-6">
+    <PublicShell locale={locale}>
+    <main id="main" className="mx-auto flex min-h-dvh max-w-prose flex-col gap-6 p-6">
       <header className="flex flex-col gap-2 pt-8">
         <Link
           to={`/${locale}`}
@@ -116,5 +118,6 @@ export default function SafetyPage() {
 
       <PublicFooter locale={locale} />
     </main>
+    </PublicShell>
   );
 }

@@ -37,9 +37,6 @@ export function LandingPage({ locale }: { locale: Locale }) {
       <div className="grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
         <div className="flex flex-col gap-8">
           <header className="flex flex-col gap-3">
-            <p className="font-serif text-eyebrow font-medium tracking-wide text-clay uppercase">
-              Bowerbird
-            </p>
             <h1 className="font-serif text-display text-balance text-ink">{t("landing.title")}</h1>
             <p className="max-w-prose text-body text-pretty text-ink-muted">{t("landing.body")}</p>
           </header>

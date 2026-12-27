@@ -12,6 +12,7 @@ import { InviteSection } from "~/components/InviteSection";
 import { NotificationSettings } from "~/components/NotificationSettings";
 import { PasskeySection } from "~/components/PasskeySection";
 import { TrustSection } from "~/components/TrustSection";
+import { MemberShell } from "~/components/shell/MemberShell";
 
 /**
  * The signed-in area (M1 identity + M2 entry point): who you are, the bower
@@ -61,7 +62,8 @@ export default function AccountPage() {
   return (
     <RequireSession redirectTo={`/${locale}/join`}>
       {(session) => (
-        <main className="mx-auto flex min-h-dvh max-w-prose flex-col gap-6 p-6">
+        <MemberShell locale={locale}>
+        <main id="main" className="mx-auto flex w-full max-w-prose flex-1 flex-col gap-6 p-6">
           <header className="flex flex-col gap-3 pt-8">
             <p className="text-sm font-medium tracking-wide text-emerald-800 uppercase">
               Bowerbird
@@ -163,6 +165,7 @@ export default function AccountPage() {
             </p>
           </div>
         </main>
+        </MemberShell>
       )}
     </RequireSession>
   );

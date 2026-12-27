@@ -10,6 +10,7 @@ import { api } from "~/lib/api";
 
 import { CandidateFacts } from "~/components/introductions/CandidateFacts";
 import { IntroductionCard } from "~/components/introductions/IntroductionCard";
+import { MemberShell } from "~/components/shell/MemberShell";
 
 /**
  * The daily introductions (M3, spec §4.2/§4.3): up to five candidates a day,
@@ -29,7 +30,11 @@ export default function IntroductionsPage() {
 
   return (
     <RequireSession redirectTo={`/${locale}/join`}>
-      {() => <IntroductionsContent locale={locale} />}
+      {() => (
+        <MemberShell locale={locale}>
+        <IntroductionsContent locale={locale} />
+        </MemberShell>
+      )}
     </RequireSession>
   );
 }
@@ -71,7 +76,7 @@ function IntroductionsContent({ locale }: { locale: Locale }) {
   const matchedIds = new Set(matches.map((match) => match.withUser.userId));
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-2xl flex-col gap-6 p-6">
+    <main id="main" className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-6">
       <header className="flex flex-col gap-2 pt-8">
         <p className="text-sm font-medium tracking-wide text-emerald-800 uppercase">Bowerbird</p>
         <h1 className="text-3xl font-semibold text-balance">{t("introductions.title")}</h1>

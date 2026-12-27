@@ -198,6 +198,29 @@ Route files and URL structure do not change; shells wrap existing routes.
   action) used by invite/join/check-email/magic-link-error.
 - **Admin shell** — dense header/breadcrumb, same tokens, utility typography.
 
+**Implementation notes (Phase 2, 2026-12-27):** shells live in
+`app/components/shell/` and wrap pages from inside the page component
+(the member shells sit inside `RequireSession`'s children, so a
+signed-out visitor never sees member nav while the session resolves).
+Resolutions of §4 ambiguities:
+
+- The public shell renders the header only; **footers stay page-owned**
+  (every public page renders `PublicFooter` inside its `<main>`), so a
+  page keeps exactly one footer wherever it is rendered from.
+- The mobile menu is a native `<details>` disclosure — no JS state,
+  keyboard- and AT-accessible by construction.
+- The member shell adds a quiet trust footer (Safety, Guidelines,
+  Transparency) so the public promises stay one click from every member
+  page; the mobile bottom nav carries the three primary items, active
+  marked with `aria-current` + clay rule + weight (never colour alone).
+- The auth shell owns `<main id="main">` and the letter card (surface +
+  rule + the one soft shadow, sprig motif); the public header stays so
+  the trust pages and language switcher remain one click away.
+- Shell nav labels duplicate page titles by design; four unit-test
+  assertions that used plain-text queries for page titles were
+  deliberately tightened to heading-scoped ones (design.md §6 allows
+  deliberate test updates; nothing was weakened).
+
 ## 5. Page plans
 
 - **Landing** (`/:lang`) — desktop two-column hero: copy + two door cards left,

@@ -14,6 +14,7 @@ import { LookingForSection } from "~/components/bower/LookingForSection";
 import { PhotosSection } from "~/components/bower/PhotosSection";
 import { QuestionnaireSection } from "~/components/bower/QuestionnaireSection";
 import { StorySection } from "~/components/bower/StorySection";
+import { MemberShell } from "~/components/shell/MemberShell";
 
 /**
  * The bower editor (M2, spec §4.1/§4.2): identity, looking-for, story,
@@ -31,7 +32,11 @@ export default function BowerPage() {
 
   return (
     <RequireSession redirectTo={`/${locale}/join`}>
-      {() => <BowerContent locale={locale} />}
+      {() => (
+        <MemberShell locale={locale}>
+        <BowerContent locale={locale} />
+        </MemberShell>
+      )}
     </RequireSession>
   );
 }
@@ -42,7 +47,7 @@ function BowerContent({ locale }: { locale: Locale }) {
   const profileQuery = useQuery({ queryKey: ["profile"], queryFn: () => api.getProfile() });
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-2xl flex-col gap-6 p-6">
+    <main id="main" className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-6">
       <header className="flex flex-col gap-2 pt-8">
         <p className="text-sm font-medium tracking-wide text-emerald-800 uppercase">Bowerbird</p>
         <h1 className="text-3xl font-semibold text-balance">{t("bower.title")}</h1>

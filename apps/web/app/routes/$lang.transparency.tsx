@@ -6,6 +6,7 @@ import type { Locale } from "@bowerbird/contracts";
 
 import { isSupportedLocale } from "~/i18n/locales";
 import { api } from "~/lib/api";
+import { PublicShell } from "~/components/shell/PublicShell";
 
 /**
  * The transparency page (DSA Art. 15 / spec §5, TODO P3-3): the calendar-
@@ -26,7 +27,8 @@ export default function TransparencyPage() {
   const metrics = metricsQuery.data;
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-prose flex-col gap-6 p-6">
+    <PublicShell locale={locale}>
+    <main id="main" className="mx-auto flex min-h-dvh max-w-prose flex-col gap-6 p-6">
       <header className="flex flex-col gap-2 pt-8">
         <p className="text-sm font-medium tracking-wide text-emerald-800 uppercase">Bowerbird</p>
         <h1 className="text-3xl font-semibold text-balance">{t("transparency.title")}</h1>
@@ -157,5 +159,6 @@ export default function TransparencyPage() {
         </Link>
       </footer>
     </main>
+    </PublicShell>
   );
 }

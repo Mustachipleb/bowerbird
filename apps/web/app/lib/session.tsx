@@ -108,16 +108,16 @@ export function RequireSession({
 
   if (query.isPending) {
     return (
-      <main className="mx-auto flex min-h-dvh max-w-prose items-center p-6">
-        <p className="text-stone-500">{t("account.loading")}</p>
+      <main id="main" className="mx-auto flex min-h-dvh max-w-prose items-center p-6">
+        <p className="text-body text-ink-muted">{t("account.loading")}</p>
       </main>
     );
   }
 
   if (query.isError) {
     return (
-      <main className="mx-auto flex min-h-dvh max-w-prose flex-col items-start gap-4 p-6">
-        <p role="alert" className="text-sm text-red-700">
+      <main id="main" className="mx-auto flex min-h-dvh max-w-prose flex-col items-start gap-4 p-6">
+        <p role="alert" className="text-small text-oxblood">
           {t("account.sessionError")}
         </p>
         <Button variant="secondary" onClick={() => void query.refetch()}>

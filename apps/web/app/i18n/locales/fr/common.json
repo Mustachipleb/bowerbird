@@ -5,6 +5,11 @@
   "a11y": {
     "skipToContent": "Aller au contenu"
   },
+  "nav": {
+    "main": "Navigation principale",
+    "menu": "Menu",
+    "today": "Aujourd'hui"
+  },
   "notFound": {
     "title": "Page introuvable",
     "body": "Cette page n'existe (pas encore).",

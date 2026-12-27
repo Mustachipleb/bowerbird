@@ -16,6 +16,7 @@ import { RequireSession } from "~/lib/session";
 import { api } from "~/lib/api";
 
 import { Button } from "~/components/ui/Button";
+import { AdminShell } from "~/components/shell/AdminShell";
 
 /**
  * The admin moderation surface (M5 — DSA Art. 16/17/20, TODO P3-3): the
@@ -35,11 +36,13 @@ export default function AdminPage() {
     <RequireSession redirectTo={`/${locale}/join`}>
       {(session) =>
         session.role === "admin" ? (
-          <AdminContent />
+          <AdminShell locale={locale}>
+            <AdminContent />
+          </AdminShell>
         ) : (
-          <main className="mx-auto flex min-h-dvh max-w-prose flex-col gap-6 p-6">
-            <h1 className="text-3xl font-semibold">Bowerbird</h1>
-            <p role="alert" className="text-sm text-red-700">
+          <main id="main" className="mx-auto flex min-h-dvh max-w-prose flex-col gap-6 p-6">
+            <h1 className="font-serif text-h1 text-ink">Bowerbird</h1>
+            <p role="alert" className="text-small text-oxblood">
               <AdminNotAdmin />
             </p>
           </main>
@@ -100,7 +103,7 @@ function AdminContent() {
   const appeals = appealsQuery.data?.appeals ?? [];
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-2xl flex-col gap-6 p-6">
+    <main id="main" className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-6">
       <header className="flex flex-col gap-2 pt-8">
         <p className="text-sm font-medium tracking-wide text-emerald-800 uppercase">Bowerbird</p>
         <h1 className="text-3xl font-semibold text-balance">{t("admin.title")}</h1>

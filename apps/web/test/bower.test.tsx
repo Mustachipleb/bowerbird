@@ -167,7 +167,9 @@ describe("BowerPage (route)", () => {
     expect(screen.getByRole("heading", { name: "Foto's" })).toBeDefined();
     expect(screen.getByRole("heading", { name: "Dealbreakers" })).toBeDefined();
     expect(screen.getByRole("heading", { name: "Waarden & tempo" })).toBeDefined();
-    expect(screen.getByText("Je bower")).toBeDefined();
+    // Heading-scoped: the member shell's nav also carries the "Je bower"
+    // label (design.md §4), so a plain-text query would match both.
+    expect(screen.getByRole("heading", { name: "Je bower" })).toBeDefined();
   });
 
   it("renders no raw i18n keys anywhere on the page", async () => {

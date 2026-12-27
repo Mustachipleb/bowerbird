@@ -5,6 +5,7 @@ import type { Locale } from "@bowerbird/contracts";
 
 import { isSupportedLocale } from "~/i18n/locales";
 import { PublicFooter } from "~/components/PublicFooter";
+import { PublicShell } from "~/components/shell/PublicShell";
 
 /**
  * The Funding & Promises page (spec §8 / §8.1 / §8.2, TODO P4-3) — public,
@@ -29,7 +30,8 @@ export default function FundingPage() {
   const { t } = useTranslation();
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-prose flex-col gap-6 p-6">
+    <PublicShell locale={locale}>
+      <main id="main" className="mx-auto flex min-h-dvh max-w-prose flex-col gap-6 p-6">
       <header className="flex flex-col gap-2 pt-8">
         <Link
           to={`/${locale}`}
@@ -156,6 +158,7 @@ export default function FundingPage() {
       </section>
 
       <PublicFooter locale={locale} />
-    </main>
+      </main>
+    </PublicShell>
   );
 }
