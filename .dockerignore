@@ -1,0 +1,20 @@
+# Docker build context exclusions (apps/web/Dockerfile, apps/api/Dockerfile).
+# The images install dependencies and build inside the container, so nothing
+# generated on a host ever needs to enter the context — locally that is most
+# of the tree (node_modules alone is ~1GB and would bloat every build).
+.git
+.github
+**/node_modules
+**/dist
+**/build
+**/test-output
+**/.react-router
+**/*.log
+**/.env
+**/.env.*
+!.env.example
+deploy/.env
+docs/screenshots
+backups
+*.md
+!README.md
