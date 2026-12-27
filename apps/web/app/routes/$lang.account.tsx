@@ -8,6 +8,7 @@ import { api } from "~/lib/api";
 
 import { Button } from "~/components/ui/Button";
 import { InviteSection } from "~/components/InviteSection";
+import { NotificationSettings } from "~/components/NotificationSettings";
 import { PasskeySection } from "~/components/PasskeySection";
 
 /**
@@ -85,8 +86,20 @@ export default function AccountPage() {
             </Link>
           </div>
 
+          <div className="rounded-lg border border-stone-200 p-4">
+            <p className="font-medium">{t("conversations.title")}</p>
+            <p className="mt-1 text-sm text-stone-600">{t("conversations.accountCta")}</p>
+            <Link
+              to={`/${locale}/conversations`}
+              className="mt-2 inline-block text-sm font-medium text-emerald-900 underline underline-offset-4"
+            >
+              {t("conversations.openConversations")}
+            </Link>
+          </div>
+
           <PasskeySection />
           <InviteSection />
+          <NotificationSettings />
 
           <div className="flex flex-col gap-3 border-t border-stone-200 pt-6">
             <div>

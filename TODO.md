@@ -753,7 +753,7 @@ _Done 2026-12-27 (local commit)._
   preferences→opt-in emails) over the full app stack. Gates: 197 unit /
   83 integration / 3 API e2e green; lint + tsc clean.
 
-### [ ] P2-3 — Conversation UI + i18n/accessibility
+### [x] P2-3 — Conversation UI + i18n/accessibility
 
 - Routes for active/archived conversations, shared prompt header, message
   list/composer, graceful-close templated ending, restore archived,
@@ -763,6 +763,36 @@ _Done 2026-12-27 (local commit)._
   explained; i18n catalogs + component tests.
 - Acceptance: tests cover send/close/archive/settings, no banned UI
   affordances, i18n parity/axe.
+
+_Done 2026-12-27 (local commit)._
+
+- **Routes**: `/:lang/conversations` (active; closed endings show inline
+  as a state, never a deletion), `/:lang/conversations/archived` (the
+  archive, gently explained — cleanup not punishment),
+  `/:lang/conversations/:id` (the thread). Account page gains a
+  conversations CTA + the NotificationSettings card; matched introduction
+  entries link to their conversation (shared `["conversations"]` cache
+  entry — one fetch).
+- **Thread**: opener banner (ConversationPrompt — the deterministic
+  scaffold, localized from `key` + `params`, reusing the bower catalogues
+  so an opener always says exactly what both declared), message list
+  (mine/theirs, timestamps — nothing derived), composer (trimmed, 2000
+  cap), **two-step inline close confirm** (a stray tap can't end a
+  thread; the confirm is neutral for both), one-tap restore from the
+  archive. Polling only — 10 s while active, off when closed/archived;
+  no websockets, and no read/online/typing state exists in the protocol
+  for the UI to render.
+- **NotificationSettings**: exactly two toggles (new match / new message),
+  default off, per-event opt-in; the only controls the product has.
+- **i18n**: `conversations` + `notifications` sections in nl/fr/en —
+  334 keys × 3, parity gate green; fr stays formal ("vous").
+- **Tests**: 18 new component tests (list/archived/thread rendering,
+  send via form submit, close-confirm flow, restore flow, settings
+  toggles + PUT, fr surface, no raw keys, no banned read/online/typing
+  affordances) + axe (zero serious/critical) on list, thread and
+  settings. session.test.tsx extended for the new account-page fetch.
+- **Gates**: web tsc/lint/build green, 86 vitest tests, browser e2e
+  **27/27** (axe gate extended to `/nl/conversations`), i18n parity.
 
 ### [ ] P2-4 — M4 docs sync
 

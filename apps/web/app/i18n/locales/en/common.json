@@ -323,12 +323,84 @@
     "photoAlt": "Photo of a member",
     "matches": {
       "title": "Your matches",
-      "entry": "Match"
+      "entry": "Match",
+      "openConversation": "Open conversation"
     }
   },
   "locale": {
     "nl": "Nederlands",
     "fr": "Français",
     "en": "English"
+  },
+  "conversations": {
+    "title": "Conversations",
+    "intro": "Your conversations — quiet, no counters or «activity». A match opens a conversation here with an opener based on what you share.",
+    "accountCta": "Your conversations with your matches, with a neutral ending when it doesn't go further.",
+    "openConversations": "View your conversations",
+    "loading": "Loading…",
+    "error": "Loading conversations failed. Try again later.",
+    "empty": "No conversations yet. A match opens a conversation here — nothing to complete.",
+    "emptyArchived": "The archive is empty. Conversations silent for 30 days come to rest here, quietly — no notification, no pressure.",
+    "backToAccount": "Back to your account",
+    "list": {
+      "entry": "Conversation",
+      "open": "Open conversation",
+      "statusClosed": "Ended",
+      "statusArchived": "Archived",
+      "lastActivity": "Last activity: {{date}}"
+    },
+    "archived": {
+      "title": "Archive",
+      "intro": "Conversations silent for 30 days are archived here — cleanup, not punishment. Everything stays readable and reopenable.",
+      "backToList": "Back to your conversations",
+      "restore": "Reopen",
+      "restoring": "Reopening…",
+      "error": "Reopening failed. Try again later."
+    },
+    "thread": {
+      "title": "Conversation",
+      "withAria": "The conversation",
+      "backToList": "Back to your conversations",
+      "notFound": "This conversation doesn't exist (or isn't yours).",
+      "promptHeader": "Your opener",
+      "messagesTitle": "Messages",
+      "messagesEmpty": "No messages yet. The opener above is a scaffold — not small talk.",
+      "composerLabel": "Message",
+      "send": "Send",
+      "sending": "Sending…",
+      "sendError": "Sending failed. Try again later.",
+      "you": "You",
+      "them": "Your match",
+      "closedBanner": "This conversation is ended — a neutral ending. Nothing was revealed to anyone.",
+      "archivedBanner": "This conversation was silent for 30 days and is therefore archived. You can reopen it below — nothing was revealed to anyone.",
+      "noComposer": "This conversation doesn't accept new messages."
+    },
+    "close": {
+      "heading": "End conversation",
+      "intro": "Not continuing? You can end a conversation neutrally — one tap, no blame and no explanation to the other person.",
+      "button": "End conversation",
+      "confirmText": "This ends the conversation for both sides. Nothing is revealed and it can't be undone.",
+      "confirmYes": "Yes, end it",
+      "closing": "Ending…",
+      "confirmNo": "Back",
+      "error": "Ending failed. Try again later."
+    },
+    "prompt": {
+      "sharedIntent": "You're both looking for: {{intent}}",
+      "sharedValues": "You share values: {{values}}",
+      "sharedLanguage": "You both speak: {{language}}"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "intro": "Everything is off by default. You only get email for what you turn on yourself — never «someone liked you», never reminders.",
+    "newMatch": "New match",
+    "newMatchDesc": "One email as soon as you've both said yes.",
+    "newMessage": "New message",
+    "newMessageDesc": "One email when your match writes — never the message content.",
+    "defaultOff": "Both are off by default.",
+    "saving": "Saving…",
+    "saved": "Saved.",
+    "error": "Saving failed. Try again later."
   }
 }

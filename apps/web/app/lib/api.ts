@@ -1,4 +1,6 @@
 import {
+  conversationListSchema,
+  conversationSchema,
   dailySetSchema,
   errorResponseSchema,
   interestAcceptedSchema,
@@ -6,12 +8,19 @@ import {
   inviteBalanceSchema,
   intakeAcceptedSchema,
   matchListSchema,
+  messageListSchema,
+  messageSchema,
+  notificationPreferencesSchema,
   passkeyListSchema,
   photoSchema,
   profileSchema,
   sessionResponseSchema,
+  updateNotificationPreferencesRequestSchema,
   validationErrorSchema,
   type AcceptedResponse,
+  type Conversation,
+  type ConversationList,
+  type ConversationStatusFilter,
   type DailySet,
   type FieldIssue,
   type IntakeRequest,
@@ -22,11 +31,15 @@ import {
   type InviteRedeemRequest,
   type MagicLinkRequest,
   type MatchList,
+  type Message,
+  type MessageList,
+  type NotificationPreferences,
   type PasskeyList,
   type Photo,
   type Profile,
   type ProfileUpdate,
   type SessionResponse,
+  type UpdateNotificationPreferencesRequest,
 } from "@bowerbird/contracts";
 
 /**
@@ -283,5 +296,71 @@ export const api = {
   /** Formed matches (both said yes) — conversations build on these in M4. */
   listMatches(): Promise<MatchList> {
     return apiFetch("/me/matches").then((body) => matchListSchema.parse(body));
+  },
+
+  // --- conversations (M4, spec §4.5) -------------------------------------------
+  /**
+   * The member's conversations (newest activity first; `status` filters to
+   * one lifecycle state). No read/online/typing state exists to fetch —
+   * the contracts cannot carry it.
+   */
+  listConversations(status?: ConversationStatusFilter): Promise<ConversationList> {
+    const query = status === undefined ? "" : `?status=${encodeURIComponent(status)}`;
+    return apiFetch(`/me/conversations${query}`).then((body) => conversationListSchema.parse(body));
+  },
+
+  getConversation(id: string): Promise<Conversation> {
+    return apiFetch(`/me/conversations/${encodeURIComponent(id)}`).then((body) =>
+      conversationSchema.parse(body),
+    );
+  },
+
+  /** The full thread, oldest first. */
+  getMessages(conversationId: string): Promise<MessageList> {
+    return apiFetch(`/me/conversations/${encodeURIComponent(conversationId)}/messages`).then(
+      (body) => messageListSchema.parse(body),
+    );
+  },
+
+  /**
+   * Post a message (trimmed, 1–2000 chars). Closed/archived conversations
+   * refuse with a neutral 409. The recipient is notified only if they
+   * opted in (default off) — the client never sends or reads any receipt.
+   */
+  sendMessage(conversationId: string, body: string): Promise<Message> {
+    return apiFetch(`/me/conversations/${encodeURIComponent(conversationId)}/messages`, {
+      method: "POST",
+      body: JSON.stringify({ body }),
+    }).then((response) => messageSchema.parse(response));
+  },
+
+  /** Graceful close — one tap, no body, neutral for both sides. */
+  closeConversation(conversationId: string): Promise<Conversation> {
+    return apiFetch(`/me/conversations/${encodeURIComponent(conversationId)}/close`, {
+      method: "POST",
+    }).then((body) => conversationSchema.parse(body));
+  },
+
+  /** Restore an archived conversation. */
+  restoreConversation(conversationId: string): Promise<Conversation> {
+    return apiFetch(`/me/conversations/${encodeURIComponent(conversationId)}/restore`, {
+      method: "POST",
+    }).then((body) => conversationSchema.parse(body));
+  },
+
+  // --- notification preferences (opt-in, default off) ----------------------------
+  getNotificationPreferences(): Promise<NotificationPreferences> {
+    return apiFetch("/me/notification-preferences").then((body) =>
+      notificationPreferencesSchema.parse(body),
+    );
+  },
+
+  updateNotificationPreferences(
+    patch: UpdateNotificationPreferencesRequest,
+  ): Promise<NotificationPreferences> {
+    return apiFetch("/me/notification-preferences", {
+      method: "PUT",
+      body: JSON.stringify(updateNotificationPreferencesRequestSchema.parse(patch)),
+    }).then((body) => notificationPreferencesSchema.parse(body));
   },
 } as const;

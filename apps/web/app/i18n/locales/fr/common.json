@@ -323,12 +323,84 @@
     "photoAlt": "Photo d'un membre",
     "matches": {
       "title": "Vos matchs",
-      "entry": "Match"
+      "entry": "Match",
+      "openConversation": "Ouvrir la conversation"
     }
   },
   "locale": {
     "nl": "Nederlands",
     "fr": "Français",
     "en": "English"
+  },
+  "conversations": {
+    "title": "Conversations",
+    "intro": "Vos conversations — calmes, sans compteurs ni «activité». Un match ouvre ici une conversation avec une intro basée sur ce que vous partagez.",
+    "accountCta": "Vos conversations avec vos matches, avec une fin neutre quand ça ne se passe pas.",
+    "openConversations": "Voir vos conversations",
+    "loading": "Chargement…",
+    "error": "Le chargement des conversations a échoué. Réessayez plus tard.",
+    "empty": "Pas encore de conversations. Un match ouvre ici une conversation — rien à terminer.",
+    "emptyArchived": "Les archives sont vides. Les conversations restées 30 jours sans message viennent se ranger ici, calmement — pas de notification, pas de pression.",
+    "backToAccount": "Retour à votre compte",
+    "list": {
+      "entry": "Conversation",
+      "open": "Ouvrir la conversation",
+      "statusClosed": "Terminée",
+      "statusArchived": "Archivée",
+      "lastActivity": "Dernière activité : {{date}}"
+    },
+    "archived": {
+      "title": "Archives",
+      "intro": "Les conversations restées 30 jours sans message sont archivées ici — un nettoyage, pas une punition. Tout reste consultable et rouvrable.",
+      "backToList": "Retour à vos conversations",
+      "restore": "Rouvrir",
+      "restoring": "Ouverture…",
+      "error": "La réouverture a échoué. Réessayez plus tard."
+    },
+    "thread": {
+      "title": "Conversation",
+      "withAria": "La conversation",
+      "backToList": "Retour à vos conversations",
+      "notFound": "Cette conversation n'existe pas (ou ne vous appartient pas).",
+      "promptHeader": "Votre intro",
+      "messagesTitle": "Messages",
+      "messagesEmpty": "Pas encore de messages. L'intro ci-dessus est un point de départ — pas une obligation.",
+      "composerLabel": "Message",
+      "send": "Envoyer",
+      "sending": "Envoi…",
+      "sendError": "L'envoi a échoué. Réessayez plus tard.",
+      "you": "Vous",
+      "them": "Votre match",
+      "closedBanner": "Cette conversation est terminée — une fin neutre. Rien n'a été révélé à personne.",
+      "archivedBanner": "Cette conversation est restée 30 jours sans message et est donc archivée. Vous pouvez la rouvrir ci-dessous — rien n'a été révélé à personne.",
+      "noComposer": "Cette conversation n'accepte plus de nouveaux messages."
+    },
+    "close": {
+      "heading": "Terminer la conversation",
+      "intro": "Pas la suite ? Vous pouvez terminer une conversation de façon neutre — un geste, sans blâme et sans justification verso l'autre.",
+      "button": "Terminer la conversation",
+      "confirmText": "Cela termine la conversation pour les deux personnes. Rien ne sera révélé et c'est définitif.",
+      "confirmYes": "Oui, terminer",
+      "closing": "Fin…",
+      "confirmNo": "Retour",
+      "error": "La fermeture a échoué. Réessayez plus tard."
+    },
+    "prompt": {
+      "sharedIntent": "Vous cherchez tous les deux : {{intent}}",
+      "sharedValues": "Vous partagez des valeurs : {{values}}",
+      "sharedLanguage": "Vous parlez tous les deux : {{language}}"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "intro": "Tout est désactivé par défaut. Vous ne recevez d'e-mails que pour ce que vous activez vous-même — jamais «quelqu'un vous a plu», jamais de rappels.",
+    "newMatch": "Nouveau match",
+    "newMatchDesc": "Un e-mail dès que vous avez tous les deux dit oui.",
+    "newMessage": "Nouveau message",
+    "newMessageDesc": "Un e-mail quand votre match vous écrit — jamais le contenu du message.",
+    "defaultOff": "Les deux sont désactivés par défaut.",
+    "saving": "Enregistrement…",
+    "saved": "Enregistré.",
+    "error": "L'enregistrement a échoué. Réessayez plus tard."
   }
 }

@@ -77,6 +77,7 @@ function seedUserScopedCache(client: QueryClient): void {
   client.setQueryData(["passkeys"], { passkeys: [] });
   client.setQueryData(["invite-balance"], BALANCE);
   client.setQueryData(["matching", "candidates"], []);
+  client.setQueryData(["notification-preferences"], { newMatch: false, newMessage: false });
 }
 
 /** Cache query keys, as the F5 leak would show them. */
@@ -121,6 +122,8 @@ describe("AccountPage logout (audit F5)", () => {
       if (url === "/api/invites/balance") return jsonResponse(BALANCE);
       if (url === "/api/me/profile") return jsonResponse(PROFILE);
       if (url === "/api/me/photos") return jsonResponse([]);
+      if (url === "/api/me/notification-preferences")
+        return jsonResponse({ newMatch: false, newMessage: false });
       throw new Error(`unexpected fetch: ${method} ${url}`);
     });
     vi.stubGlobal("fetch", fetchMock);

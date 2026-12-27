@@ -538,6 +538,10 @@ describe("accessibility (axe — zero serious/critical violations)", () => {
       const text = await browser.bodyText();
       return text.includes("Voorstellingen van vandaag") && !text.includes("Laden…");
     },
+    "/nl/conversations": async () => {
+      const text = await browser.bodyText();
+      return text.includes("Gesprekken") && !text.includes("Laden…");
+    },
   };
 
   async function findOptional(css) {

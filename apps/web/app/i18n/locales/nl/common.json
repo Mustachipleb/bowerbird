@@ -323,12 +323,84 @@
     "photoAlt": "Foto van een lid",
     "matches": {
       "title": "Jouw matches",
-      "entry": "Match"
+      "entry": "Match",
+      "openConversation": "Open gesprek"
     }
   },
   "locale": {
     "nl": "Nederlands",
     "fr": "Français",
     "en": "English"
+  },
+  "conversations": {
+    "title": "Gesprekken",
+    "intro": "Jullie gesprekken — rustig, zonder tellers of «activiteit». Een match opent hier een gesprek met een opener gebaseerd op wat jullie delen.",
+    "accountCta": "Je gesprekken met je matches, met een neutrale afsluiting als het niet verder loopt.",
+    "openConversations": "Bekijk je gesprekken",
+    "loading": "Laden…",
+    "error": "Gesprekken laden lukte niet. Probeer het later opnieuw.",
+    "empty": "Nog geen gesprekken. Een match opent hier een gesprek — er is niets af te maken.",
+    "emptyArchived": "Het archief is leeg. Gesprekken die 30 dagen stil zijn geweest komen hier rustig te staan — geen melding, geen druk.",
+    "backToAccount": "Terug naar je account",
+    "list": {
+      "entry": "Gesprek",
+      "open": "Open gesprek",
+      "statusClosed": "Afgesloten",
+      "statusArchived": "Gearchiveerd",
+      "lastActivity": "Laatste activiteit: {{date}}"
+    },
+    "archived": {
+      "title": "Archief",
+      "intro": "Gesprekken die 30 dagen lang stil zijn geweest worden hier gearchiveerd — cleanup, geen straf. Alles blijft beschikbaar om terug te lezen of te heropenen.",
+      "backToList": "Terug naar je gesprekken",
+      "restore": "Heropenen",
+      "restoring": "Heropenen…",
+      "error": "Heropenen lukte niet. Probeer het later opnieuw."
+    },
+    "thread": {
+      "title": "Gesprek",
+      "withAria": "Het gesprek",
+      "backToList": "Terug naar je gesprekken",
+      "notFound": "Dit gesprek is er niet (of het is niet van jou).",
+      "promptHeader": "Jullie opener",
+      "messagesTitle": "Berichten",
+      "messagesEmpty": "Nog geen berichten. De opener hierboven is een scaffold — geen small talk.",
+      "composerLabel": "Bericht",
+      "send": "Versturen",
+      "sending": "Versturen…",
+      "sendError": "Versturen lukte niet. Probeer het later opnieuw.",
+      "you": "Jij",
+      "them": "Je match",
+      "closedBanner": "Dit gesprek is afgesloten — een neutrale afsluiting. Er werd niemand iets onthuld.",
+      "archivedBanner": "Dit gesprek was 30 dagen lang stil en staat daardoor in het archief. Je kunt het hieronder heropenen — er wordt niemand iets onthuld.",
+      "noComposer": "Dit gesprek accepteert geen nieuwe berichten meer."
+    },
+    "close": {
+      "heading": "Gesprek afsluiten",
+      "intro": "Niet verder? Je kunt een gesprek neutraal afsluiten — één tik, zonder verwijt en zonder uitleg naar de ander.",
+      "button": "Gesprek afsluiten",
+      "confirmText": "Dit sluit het gesprek voor beide zijden af. Er wordt niemand iets onthuld en je kunt het niet ongedaan maken.",
+      "confirmYes": "Ja, afsluiten",
+      "closing": "Afsluiten…",
+      "confirmNo": "Terug",
+      "error": "Afsluiten lukte niet. Probeer het later opnieuw."
+    },
+    "prompt": {
+      "sharedIntent": "Jullie zoeken beiden: {{intent}}",
+      "sharedValues": "Jullie delen waarden: {{values}}",
+      "sharedLanguage": "Jullie spreken allebei: {{language}}"
+    }
+  },
+  "notifications": {
+    "title": "Notificaties",
+    "intro": "Standaard staan alles uit. Je krijgt alleen e-mail over wat je hier zelf inschakelt — nooit «iemand vond je leuk», nooit herinneringen.",
+    "newMatch": "Nieuwe match",
+    "newMatchDesc": "Eén e-mail zodra je beide ja hebt gezegd.",
+    "newMessage": "Nieuw bericht",
+    "newMessageDesc": "Eén e-mail als je match je bericht stuurt — nooit de inhoud van het bericht.",
+    "defaultOff": "Standaard staan beide uit.",
+    "saving": "Opslaan…",
+    "saved": "Opgeslagen.",
+    "error": "Opslaan lukte niet. Probeer het later opnieuw."
   }
 }

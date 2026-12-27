@@ -11,5 +11,10 @@ export default [
     route("account", "routes/$lang.account.tsx"),
     route("bower", "routes/$lang.bower.tsx"),
     route("introductions", "routes/$lang.introductions.tsx"),
+    route("conversations", "routes/$lang.conversations.tsx"),
+    // Static before dynamic: "archived" outranks ":id" (React Router ranks
+    // static segments higher anyway — the order documents the intent).
+    route("conversations/archived", "routes/$lang.conversations.archived.tsx"),
+    route("conversations/:id", "routes/$lang.conversation.tsx"),
   ]),
 ] satisfies RouteConfig;

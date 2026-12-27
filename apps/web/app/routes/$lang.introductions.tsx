@@ -43,6 +43,12 @@ function IntroductionsContent({ locale }: { locale: Locale }) {
     queryFn: () => api.getTodayIntroductions(),
   });
   const matchesQuery = useQuery({ queryKey: ["matches"], queryFn: () => api.listMatches() });
+  // M4: matched entries link toward their conversation (keyed by match id).
+  // Same cache entry as the conversations list — one fetch, shared.
+  const conversationsQuery = useQuery({
+    queryKey: ["conversations", "all"],
+    queryFn: () => api.listConversations(),
+  });
 
   const interestMutation = useMutation({
     mutationFn: (toUserId: string) => api.expressInterest(toUserId),
@@ -138,15 +144,28 @@ function IntroductionsContent({ locale }: { locale: Locale }) {
               <h2 id="matches-heading" className="text-xl font-semibold">
                 {t("introductions.matches.title")}
               </h2>
-              {matches.map((match) => (
-                <article
-                  key={match.id}
-                  aria-label={t("introductions.matches.entry")}
-                  className="rounded-lg border border-emerald-800 bg-emerald-50 p-4"
-                >
-                  <CandidateFacts candidate={match.withUser} />
-                </article>
-              ))}
+              {matches.map((match) => {
+                const conversation = conversationsQuery.data?.conversations.find(
+                  (candidate) => candidate.matchId === match.id,
+                );
+                return (
+                  <article
+                    key={match.id}
+                    aria-label={t("introductions.matches.entry")}
+                    className="rounded-lg border border-emerald-800 bg-emerald-50 p-4"
+                  >
+                    <CandidateFacts candidate={match.withUser} />
+                    {conversation !== undefined && (
+                      <Link
+                        to={`/${locale}/conversations/${conversation.id}`}
+                        className="mt-2 inline-block text-sm font-medium text-emerald-900 underline underline-offset-4"
+                      >
+                        {t("introductions.matches.openConversation")}
+                      </Link>
+                    )}
+                  </article>
+                );
+              })}
             </section>
           )}
         </div>
