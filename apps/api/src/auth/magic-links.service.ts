@@ -33,6 +33,21 @@ export class MagicLinkInvalidError extends Error {
   }
 }
 
+/**
+ * The mailbox belongs to an erased (soft-deleted, GDPR) member: `users`
+ * keeps the row — and its unique email key — while every query filters
+ * `deleted_at IS NULL`, so a new account cannot be created for the address
+ * until M5's erasure workflow decides revive-vs-new (audit P0-9). Fails
+ * cleanly instead of tripping the unique constraint with a 500; the link is
+ * NOT consumed, and operators see the pseudonymous id only, never the email.
+ */
+export class MagicLinkEmailUnavailableError extends Error {
+  constructor(readonly erasedUserId: string) {
+    super("Magic link email belongs to an erased account");
+    this.name = "MagicLinkEmailUnavailableError";
+  }
+}
+
 export interface ConsumedMagicLink {
   user: User;
   /** True when this consumption created the account (invite redemption). */
@@ -78,9 +93,41 @@ export class MagicLinksService {
   }
 
   /**
+   * Non-consuming validation for the GET landing page (audit P0-9): the
+   * token must exist, be unused and unexpired; for account creation the
+   * mailbox must not belong to an erased member. Throws the same errors
+   * `consume` would — the landing page therefore never lies about the
+   * outcome, and scanners that replay the GET learn nothing either.
+   */
+  async validate(token: string): Promise<{ purpose: MagicLinkPurpose; locale: Locale }> {
+    const [link] = await this.db
+      .select()
+      .from(magicLinks)
+      .where(eq(magicLinks.tokenHash, hashToken(token)))
+      .limit(1);
+    if (link === undefined || link.usedAt !== null || link.expiresAt.getTime() < Date.now()) {
+      throw new MagicLinkInvalidError();
+    }
+    if (link.purpose === "create_account") {
+      const [existing] = await this.db
+        .select({ id: users.id, deletedAt: users.deletedAt })
+        .from(users)
+        .where(eq(users.email, link.email))
+        .limit(1);
+      if (existing !== undefined && existing.deletedAt !== null) {
+        throw new MagicLinkEmailUnavailableError(existing.id);
+      }
+    }
+    return { purpose: link.purpose as MagicLinkPurpose, locale: link.locale as Locale };
+  }
+
+  /**
    * Consume a token. Returns the user to sign in and whether the account was
    * just created. Any problem (unknown, used, expired, dead invite) throws
-   * the same generic error — the email holder cannot probe state.
+   * the same generic error — the email holder cannot probe state; the one
+   * exception is an erased member's address ({@link
+   * MagicLinkEmailUnavailableError}), which the controller surfaces as the
+   * same quiet error page while logging the pseudonymous id for operators.
    */
   async consume(token: string): Promise<ConsumedMagicLink> {
     return this.db.transaction(async (tx) => {
@@ -118,8 +165,14 @@ export class MagicLinksService {
         const [existing] = await tx
           .select()
           .from(users)
-          .where(and(eq(users.email, link.email), isNull(users.deletedAt)))
+          .where(eq(users.email, link.email))
           .limit(1);
+        if (existing !== undefined && existing.deletedAt !== null) {
+          // Erased member's address (audit P0-9): the unique email key still
+          // holds it — fail cleanly, never a unique-constraint 500. M5's
+          // erasure workflow decides revive-vs-new.
+          throw new MagicLinkEmailUnavailableError(existing.id);
+        }
         if (existing !== undefined) {
           // The magic link proves mailbox ownership — sign the existing
           // member in rather than leaking that the address is taken.

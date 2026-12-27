@@ -308,7 +308,7 @@ Test-DB guard: `apps/api/src/config/test-db-guard.ts` (unit-tested, wired
 into `prepareDatabase`, reused by the e2e stack). Docs: architecture §0
 M2.9/§2/§7, README "Browser e2e + accessibility suite"._
 
-### [ ] P0-9 — Small security/UX hygiene batch
+### [x] P0-9 — Small security/UX hygiene batch
 
 - Send actual `ageConfirmed` checkbox state in Invite/Intake payloads;
   add explicit age attestation to admin seed (`--age-confirmed` or
@@ -320,6 +320,34 @@ M2.9/§2/§7, README "Browser e2e + accessibility suite"._
   500 (or track clearly for M5 deletion work).
 - Acceptance: tests for payload attestation and soft-delete edge; docs
   updated.
+
+_Done 2026-12-27 (local commit)._
+
+- **Payload attestation**: `ageConfirmed` is now a shared `ageAttestation`
+  contract schema (boolean wire type, only `true` validates, stable
+  `ageAttestation` rule param); Invite + Intake forms send the actual
+  checkbox state — a bypassed submit fails validation with a localized
+  message (`errors.rules.ageAttestation`, nl/fr/en) instead of claiming an
+  attestation never given. Contract tests cover the rule param.
+- **Seed attestation**: `--email` now requires `--age-confirmed` (explicit
+  operator attestation, recorded in the audit_log entry; parseArgs unit
+  tests); architecture §0 M1.16 corrected to match reality.
+- **Cache hygiene**: one global `private, no-store` middleware in
+  `configureApp` (e2e-asserted on success + error responses); the photo
+  routes' per-route header became redundant and was removed.
+- **Magic-link scanner hardening**: the emailed GET now serves a localized
+  no-JS confirmation page (`magic-link-landing.ts`, inline nl/fr/en like
+  the email templates) and consumes nothing; the POST (the form) consumes
+  the token → session → redirect. Integration tests prove the GET consumes
+  nothing; the browser e2e suite clicks through the page. Trade-off
+  (one extra click) documented in architecture §4 + §0 M1.5.
+- **Soft-deleted email re-registration**: `consume`/`validate` detect the
+  erased row and fail cleanly (`MagicLinkEmailUnavailableError`) onto the
+  same quiet error page — never a unique-constraint 500 — logging the
+  pseudonymous id only; integration test covers it; revive-vs-new stays
+  tracked for M5.
+- Token/cookie regressions: full identity suite (50 integration + 3 e2e +
+  92 unit), browser e2e 24/24 and web 56/56 green at this commit.
 
 ---
 

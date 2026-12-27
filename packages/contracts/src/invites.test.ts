@@ -24,7 +24,7 @@ describe("invite codes", () => {
     expect(inviteCodeSchema.safeParse("I/L/O/U-are-not-in-the-alphabet!!").success).toBe(false);
   });
 
-  it("redeem requires an explicit 18+ attestation (literal true)", () => {
+  it("redeem requires an explicit 18+ attestation (only true validates)", () => {
     const base = {
       code: "0123456789ABCDEFGHJKMNPQRSTVWXYZ".slice(0, INVITE_CODE_LENGTH),
       email: "person@example.com",
@@ -38,6 +38,19 @@ describe("invite codes", () => {
     expect(inviteRedeemRequestSchema.safeParse({ ...base, ageConfirmed: "true" }).success).toBe(
       false,
     );
+  });
+
+  it("a false attestation fails with the stable ageAttestation rule (web-localizable)", () => {
+    const result = inviteRedeemRequestSchema.safeParse({
+      code: "0123456789ABCDEFGHJKMNPQRSTVWXYZ".slice(0, INVITE_CODE_LENGTH),
+      email: "person@example.com",
+      locale: "nl",
+      ageConfirmed: false,
+    });
+    expect(result.success).toBe(false);
+    if (result.success) return;
+    const issue = result.error.issues.find((i) => i.path.includes("ageConfirmed"));
+    expect(issue?.params).toEqual({ rule: "ageAttestation" });
   });
 });
 

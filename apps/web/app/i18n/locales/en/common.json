@@ -120,7 +120,8 @@
       "ageRangeOrder": "The minimum age must not exceed the maximum age.",
       "willingToQuitOccasionalOnly": "This only applies to occasional smokers.",
       "inviteCodeFormat": "An invite code is 16 letters and digits.",
-      "birthYearAdult": "Enter a birth year from at least 18 years ago."
+      "birthYearAdult": "Enter a birth year from at least 18 years ago.",
+      "ageAttestation": "You must confirm you are 18 or older."
     }
   },
   "errorBoundary": {

@@ -37,7 +37,10 @@ export default function InvitePage() {
         code: code.trim(),
         email: email.trim(),
         locale: chosenLocale,
-        ageConfirmed: true,
+        // The actual checkbox state, not a hardcoded true (audit P0-9) —
+        // the server only accepts true, so a submission that slips past
+        // the disabled-submit guard is rejected honestly.
+        ageConfirmed,
       };
       return api.redeemInvite(body);
     },

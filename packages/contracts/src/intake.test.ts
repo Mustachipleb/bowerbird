@@ -34,6 +34,14 @@ describe("intakeRequestSchema (curated intake, spec §3.1)", () => {
     expect(intakeRequestSchema.safeParse({ ...valid, ageConfirmed: false }).success).toBe(false);
   });
 
+  it("a false attestation fails with the stable ageAttestation rule (web-localizable)", () => {
+    const result = intakeRequestSchema.safeParse({ ...valid, ageConfirmed: false });
+    expect(result.success).toBe(false);
+    if (result.success) return;
+    const issue = result.error.issues.find((i) => i.path.includes("ageConfirmed"));
+    expect(issue?.params).toEqual({ rule: "ageAttestation" });
+  });
+
   it("the accepted response exposes no queue position (spec: none exists)", () => {
     const parsed = intakeAcceptedSchema.parse({ accepted: true });
     expect(Object.keys(parsed)).toEqual(["accepted"]);

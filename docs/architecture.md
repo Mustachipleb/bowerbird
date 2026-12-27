@@ -65,6 +65,10 @@ Decisions made while building M1 (identity) that refine this document:
    (transactional consumption with `FOR UPDATE` locks); every failure mode
    (expired, used, malformed) lands on one generic error page — no
    enumeration, and login-link requests are silent for unknown addresses.
+   Hardened at P0-9 (2026-12-27): the emailed GET serves a confirmation
+   page and consumes nothing (email scanners replay GETs); the POST
+   consumes; an erased member's address fails cleanly onto the same quiet
+   page instead of tripping the unique email key.
 6. **Invite budget is a pure function** (spec §3.1):
    `available = min(cap, perMonth × whole months elapsed) − issued`,
    `paused → 0`. No behavioural input exists by construction, so the budget
@@ -106,9 +110,13 @@ Decisions made while building M1 (identity) that refine this document:
 15. **TypeScript stays at ~5.9** (M0 note 3): `@typescript-eslint` still
     does not support TS ≥ 6; revisit when it does.
 16. **Age assurance (open question #3)**: M1 ships the 18+ attestation
-    checkbox at every entry point (invite redemption, intake, admin seed);
-    the vendor decision stays open — the integration hook is the
-    `ageConfirmed` field plus the auth module.
+    checkbox at every entry point (invite redemption, intake); the admin
+    seed took until P0-9 (2026-12-27) to match — `--email` now requires
+    an explicit `--age-confirmed` flag (a CLI has no checkbox), recorded
+    in the audit_log entry. Clients send the actual checkbox state; only
+    `true` validates, with a localized rejection (`errors.rules.`
+    `ageAttestation`). The vendor decision stays open — the integration
+    hook is the `ageConfirmed` field plus the auth module.
 
 ### M2 (2026-12-26)
 
@@ -290,12 +298,13 @@ NestJS 12 — **ESM-only** since v12 (§0.2) — modular by domain. Modules map 
 
 **Conventions**
 - REST + `@nestjs/swagger` → OpenAPI 3 document; DTOs validated with Zod via a shared pipe (M1 — Nest's built-in `ValidationPipe` needs class-validator, which we deliberately do not use; see §0.8).
-- **Auth:** httpOnly `Secure` `SameSite=Lax` session cookie (same-origin through Caddy). Email magic link + WebAuthn passkeys via SimpleWebAuthn. No passwords to leak, no OAuth data grab. CSRF protection + `@nestjs/throttler` rate limits.
+- **Auth:** httpOnly `Secure` `SameSite=Lax` session cookie (same-origin through Caddy). Email magic link + WebAuthn passkeys via SimpleWebAuthn. No passwords to leak, no OAuth data grab. CSRF protection + `@nestjs/throttler` rate limits. Magic links are scanner-safe (audit P0-9): the emailed **GET** serves a localized, no-JS confirmation page and consumes nothing; the **POST** (the form) consumes the token, creates the session and redirects — email scanners/prefetchers replaying GETs can neither burn a link nor create an account. An erased member's address fails cleanly onto the same quiet error page (never a unique-constraint 500) while the log carries the pseudonymous id only — M5's erasure workflow decides revive-vs-new.
 - **Matching engine** is a pure, deterministic domain layer (seeded RNG) — unit-testable fairness properties (every eligible member shown within the expected window; no positive feedback loop). Daily-set generation runs as a **pg-boss** scheduled job; `@nestjs/schedule` for housekeeping (archiving, retention).
 - **Realtime:** start with polling or SSE (`@Sse()`). No presence, no read receipts by design — no need for WebSockets at beta scale.
 - **Uploads:** image processed with `sharp` (re-encode, **strip EXIF/GPS**), stored in Hetzner Object Storage; short-lived signed URLs for member-visible photos.
 - **Jobs queue:** pg-boss for durable work (daily sets, email, export/delete, moderation expiry). No Redis needed.
 - **Logging:** pino structured JSON via `nestjs-pino` with request ids; `cookie`/`authorization`/`set-cookie` headers and free-text emails/secret URL params redacted (architecture §0 M2.10); level per `NODE_ENV` or `LOG_LEVEL`, stdout only — no external transport.
+- **Cache hygiene:** one global middleware answers every API response `Cache-Control: private, no-store` (audit F4/P0-9) — shared caches and proxies never retain session data, profiles, photo bytes or auth redirects.
 - **Audit log:** append-only table for moderation and admin actions (DSA transparency reporting).
 
 ---

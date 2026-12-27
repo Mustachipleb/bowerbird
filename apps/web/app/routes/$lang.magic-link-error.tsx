@@ -5,8 +5,9 @@ import { isSupportedLocale } from "~/i18n/locales";
 
 /**
  * One generic destination for every magic-link failure (expired, used,
- * malformed) — the API redirects here for all of them, so this page cannot
- * and does not distinguish failure modes. No state probing, no blame.
+ * malformed, address unavailable — the API redirects here for all of them,
+ * so this page cannot and does not distinguish failure modes). No state
+ * probing, no blame.
  */
 export default function MagicLinkErrorPage() {
   const { t } = useTranslation();

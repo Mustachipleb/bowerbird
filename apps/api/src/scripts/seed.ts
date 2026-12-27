@@ -16,10 +16,17 @@ import { generateInviteCode } from "../invites/code.js";
  * operators — there is no admin UI and no password anywhere.
  *
  * Usage (after a build + migrations):
- *   node dist/scripts/seed.js --email ops@example.org [--locale nl] [--genesis 120]
+ *   node dist/scripts/seed.js --email ops@example.org --age-confirmed \
+ *     [--locale nl] [--genesis 120]
  *
  * - `--email`    creates the user (if missing) and sets role=admin. Sign-in
- *                happens via magic link only.
+ *                happens via magic link only. Requires `--age-confirmed`.
+ * - `--age-confirmed`
+ *                explicit 18+ attestation for the `--email` account (Bowerbird
+ *                is 18+ only, spec §3). A CLI has no checkbox, so the operator
+ *                attests on the account's behalf — the seed refuses to create
+ *                or promote a user without it (audit P0-9). Recorded in the
+ *                audit_log entry. Genesis codes (no user) don't need it.
  * - `--genesis N` creates N genesis invite codes (spec §3.1: founders invite
  *                100–200 directly; these are not charged to any member's
  *                budget — created_by_id stays null). Codes are printed once.
@@ -31,10 +38,11 @@ interface SeedArgs {
   email: string | null;
   locale: "nl" | "fr" | "en";
   genesis: number;
+  ageConfirmed: boolean;
 }
 
-function parseArgs(argv: readonly string[]): SeedArgs {
-  const args: SeedArgs = { email: null, locale: "nl", genesis: 0 };
+export function parseArgs(argv: readonly string[]): SeedArgs {
+  const args: SeedArgs = { email: null, locale: "nl", genesis: 0, ageConfirmed: false };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     const value = argv[i + 1];
@@ -43,6 +51,9 @@ function parseArgs(argv: readonly string[]): SeedArgs {
         if (value === undefined) throw new Error("--email requires a value");
         args.email = value.trim().toLowerCase();
         i += 1;
+        break;
+      case "--age-confirmed":
+        args.ageConfirmed = true;
         break;
       case "--locale":
         if (value === undefined || !isSupportedLocale(value)) {
@@ -63,6 +74,13 @@ function parseArgs(argv: readonly string[]): SeedArgs {
       default:
         throw new Error(`Unknown argument: ${arg ?? "(end)"}`);
     }
+  }
+  if (args.email !== null && !args.ageConfirmed) {
+    throw new Error(
+      `refusing to seed ${args.email} without an explicit 18+ attestation — ` +
+        "pass --age-confirmed (Bowerbird is 18+ only; the operator attests on " +
+        "the account's behalf, see the file header)",
+    );
   }
   return args;
 }
@@ -101,7 +119,7 @@ export async function seed(args: SeedArgs): Promise<{
         action: "admin.seed",
         targetType: "user",
         targetId: adminUserId,
-        payload: { email: args.email, genesis: args.genesis },
+        payload: { email: args.email, genesis: args.genesis, ageConfirmed: args.ageConfirmed },
       });
     }
 

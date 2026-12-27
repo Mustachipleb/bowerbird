@@ -53,17 +53,24 @@ describe("Identity flows (integration)", () => {
 
   async function insertUser(
     email: string,
-    opts: { locale?: string; role?: string; createdAt?: Date; paused?: boolean } = {},
+    opts: {
+      locale?: string;
+      role?: string;
+      createdAt?: Date;
+      paused?: boolean;
+      deletedAt?: Date;
+    } = {},
   ): Promise<string> {
     const { rows } = await pool.query(
-      `INSERT INTO users (email, locale, role, invite_paused, created_at)
-       VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+      `INSERT INTO users (email, locale, role, invite_paused, created_at, deleted_at)
+       VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
       [
         email,
         opts.locale ?? "nl",
         opts.role ?? "member",
         opts.paused ?? false,
         opts.createdAt ?? new Date(),
+        opts.deletedAt ?? null,
       ],
     );
     return rows[0].id as string;
@@ -132,8 +139,10 @@ describe("Identity flows (integration)", () => {
       .expect(202);
     expect(capturedCount()).toBe(before + 1);
 
+    // Consumption happens on POST — the GET landing page only confirms
+    // (audit P0-9: scanners replay GETs and must not consume tokens).
     const res = await request(app.getHttpServer())
-      .get(`/api/auth/magic-link/${latestToken()}`)
+      .post(`/api/auth/magic-link/${latestToken()}`)
       .expect(302);
     expect(res.headers.location).toBe(`${WEB_APP_URL}/nl`);
     inviterCookie = sessionCookie(res);
@@ -194,7 +203,7 @@ describe("Identity flows (integration)", () => {
     expect(capturedCount()).toBe(before + 1);
 
     const res = await request(app.getHttpServer())
-      .get(`/api/auth/magic-link/${latestToken()}`)
+      .post(`/api/auth/magic-link/${latestToken()}`)
       .expect(302);
     // Redirect lands in the redeemed locale (the invitee chose fr).
     expect(res.headers.location).toBe(`${WEB_APP_URL}/fr`);
@@ -258,10 +267,78 @@ describe("Identity flows (integration)", () => {
   it("a consumed magic link cannot be consumed again", async () => {
     // Re-use the token from the successful redemption above.
     const res = await request(app.getHttpServer())
-      .get(`/api/auth/magic-link/${latestToken()}`)
+      .post(`/api/auth/magic-link/${latestToken()}`)
       .expect(302);
     expect(res.headers.location).toBe(`${WEB_APP_URL}/nl/magic-link-error`);
     expect(hasSessionCookie(res)).toBe(false);
+  });
+
+  it("GET on a valid link shows a confirm page and consumes nothing", async () => {
+    // Audit P0-9: the emailed GET is scanner-safe — a prefetcher replaying
+    // it gets a confirmation page, never a consumed token or a session.
+    const before = capturedCount();
+    await request(app.getHttpServer())
+      .post("/api/auth/magic-link")
+      .send({ email: "inviter@example.org", locale: "nl" })
+      .expect(202);
+    expect(capturedCount()).toBe(before + 1);
+    const token = latestToken();
+
+    const landing = await request(app.getHttpServer())
+      .get(`/api/auth/magic-link/${token}`)
+      .expect(200);
+    expect(landing.headers["content-type"]).toContain("text/html");
+    expect(landing.text).toContain('<form method="post">');
+    expect(landing.text).toContain("Log in bij Bowerbird");
+    expect(hasSessionCookie(landing)).toBe(false);
+
+    // The same token still consumes via POST — the confirmation form.
+    const res = await request(app.getHttpServer())
+      .post(`/api/auth/magic-link/${token}`)
+      .expect(302);
+    expect(res.headers.location).toBe(`${WEB_APP_URL}/nl`);
+    expect(hasSessionCookie(res)).toBe(true);
+  });
+
+  it("an erased member's email cannot re-register via magic link (no 500)", async () => {
+    // GDPR erasure keeps the row — and its unique email key — with deleted_at
+    // (audit P0-9). M5's erasure workflow decides revive-vs-new; until then
+    // re-registration fails cleanly, never with a unique-constraint 500.
+    const erasedId = await insertUser("erased@example.org", {
+      deletedAt: new Date(Date.now() - 86_400_000),
+    });
+    await insertInvite("0000000000000002", inviterId);
+    await request(app.getHttpServer())
+      .post("/api/invites/redeem")
+      .send({
+        code: "0000000000000002",
+        email: "erased@example.org",
+        locale: "nl",
+        ageConfirmed: true,
+      })
+      .expect(202);
+
+    // The GET landing page fails the same quiet way — no confirm page for an
+    // unusable address, no state probing.
+    const landing = await request(app.getHttpServer())
+      .get(`/api/auth/magic-link/${latestToken()}`)
+      .expect(302);
+    expect(landing.headers.location).toBe(`${WEB_APP_URL}/nl/magic-link-error`);
+
+    // Nor does the POST that consumes it.
+    const res = await request(app.getHttpServer())
+      .post(`/api/auth/magic-link/${latestToken()}`)
+      .expect(302);
+    expect(res.headers.location).toBe(`${WEB_APP_URL}/nl/magic-link-error`);
+    expect(hasSessionCookie(res)).toBe(false);
+
+    // No second account, and the erased row is untouched.
+    const users = await pool.query(`SELECT id, deleted_at FROM users WHERE email = $1`, [
+      "erased@example.org",
+    ]);
+    expect(users.rowCount).toBe(1);
+    expect(users.rows[0].id).toBe(erasedId);
+    expect(users.rows[0].deleted_at).not.toBeNull();
   });
 
   it("an expired magic link fails the same quiet way", async () => {
@@ -271,6 +348,8 @@ describe("Identity flows (integration)", () => {
        VALUES ($1, 'login', 'inviter@example.org', 'nl', now() - interval '1 hour', NULL)`,
       [tokenHash],
     );
+    // The GET landing validates without consuming — an expired token is
+    // refused there just as it is on the consuming POST.
     const res = await request(app.getHttpServer())
       .get("/api/auth/magic-link/expired-token")
       .expect(302);
@@ -650,7 +729,7 @@ describe("Identity flows (integration)", () => {
       .send({ email: "othermember@example.org", locale: "nl" })
       .expect(202);
     const signIn = await request(app.getHttpServer())
-      .get(`/api/auth/magic-link/${latestToken()}`)
+      .post(`/api/auth/magic-link/${latestToken()}`)
       .expect(302);
     const otherCookie = sessionCookie(signIn);
 

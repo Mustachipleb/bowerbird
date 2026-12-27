@@ -96,24 +96,49 @@ async function magicLinkFor(email, timeoutMs = 30_000) {
 }
 
 /**
- * Follow the magic link: navigate to it, then wait until the browser left
- * the API endpoint (the 302 lands on the app). Re-issues the navigate while
- * geckodriver drops it — safe because a dropped navigate never reached the
- * server, so the token is still unconsumed.
+ * Follow the magic link: the emailed GET URL now serves a confirmation page
+ * and consumes nothing (scanner-safe, audit P0-9) — click its button, and
+ * the POST is what signs the member in. Both steps re-issue while geckodriver
+ * drops navigations: a dropped navigate never reached the server, so the
+ * token is still unconsumed.
  */
 async function followMagicLink(link) {
-  const deadline = Date.now() + 20_000;
+  // 1. Load the emailed URL — the landing page keeps the URL on the API path.
+  const loadDeadline = Date.now() + 20_000;
   let lastNav = 0;
-  while (Date.now() < deadline) {
+  let landed = false;
+  while (Date.now() < loadDeadline && !landed) {
     if (Date.now() - lastNav > 2000) {
       await session.navigate(link);
       lastNav = Date.now();
     }
+    if ((await session.currentUrl()).includes("/api/auth/magic-link/")) landed = true;
+    await sleep(300);
+  }
+  if (!landed) {
+    throw new Error(`magic-link landing did not load (stuck at ${await session.currentUrl()})`);
+  }
+
+  // 2. Confirm: click the form's button (the POST consumes the token).
+  await browser.waitFor("confirm button", async () => {
+    try {
+      await session.findElement("form button[type=submit]");
+      return true;
+    } catch {
+      return null;
+    }
+  });
+  const button = await session.findElement("form button[type=submit]");
+  await session.clickElement(button);
+
+  // 3. The POST redirects into the app.
+  const appDeadline = Date.now() + 20_000;
+  while (Date.now() < appDeadline) {
     const url = await session.currentUrl();
     if (!url.includes("/api/auth/magic-link/") && url.startsWith(BASE_URL)) return url;
     await sleep(300);
   }
-  throw new Error(`magic link did not land on the app (stuck at ${await session.currentUrl()})`);
+  throw new Error(`confirm did not land on the app (stuck at ${await session.currentUrl()})`);
 }
 
 /** Headings currently rendered on the bower page. */

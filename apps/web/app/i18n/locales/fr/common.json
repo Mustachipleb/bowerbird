@@ -120,7 +120,8 @@
       "ageRangeOrder": "L'âge minimum ne doit pas dépasser l'âge maximum.",
       "willingToQuitOccasionalOnly": "Cela ne s'applique qu'aux fumeurs occasionnels.",
       "inviteCodeFormat": "Un code d'invitation compte 16 lettres et chiffres.",
-      "birthYearAdult": "Indique une année de naissance remontant à au moins 18 ans."
+      "birthYearAdult": "Indique une année de naissance remontant à au moins 18 ans.",
+      "ageAttestation": "Tu dois confirmer que tu as 18 ans ou plus."
     }
   },
   "errorBoundary": {

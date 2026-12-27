@@ -120,7 +120,8 @@
       "ageRangeOrder": "De minimumleeftijd mag niet hoger zijn dan de maximumleeftijd.",
       "willingToQuitOccasionalOnly": "Dit geldt alleen voor mensen die af en toe roken.",
       "inviteCodeFormat": "Een uitnodigingscode bestaat uit 16 letters en cijfers.",
-      "birthYearAdult": "Voer een geboortejaar in dat minstens 18 jaar geleden ligt."
+      "birthYearAdult": "Voer een geboortejaar in dat minstens 18 jaar geleden ligt.",
+      "ageAttestation": "Je moet bevestigen dat je 18 jaar of ouder bent."
     }
   },
   "errorBoundary": {

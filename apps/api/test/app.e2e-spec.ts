@@ -41,6 +41,15 @@ describe("Bowerbird API (e2e)", () => {
     expect(response.body).toEqual({ status: "ok", database: "ok" });
   });
 
+  it("every response is private, no-store (shared caches never retain it)", async () => {
+    // Audit F4 + P0-9: one global middleware (configure-app.ts) — verified
+    // here on a success and a framework error response.
+    const ok = await request(app.getHttpServer()).get("/api/health").expect(200);
+    expect(ok.headers["cache-control"]).toBe("private, no-store");
+    const missing = await request(app.getHttpServer()).get("/api/does-not-exist").expect(404);
+    expect(missing.headers["cache-control"]).toBe("private, no-store");
+  });
+
   it("serves the OpenAPI document describing the M1 surface", async () => {
     const response = await request(app.getHttpServer()).get("/api/docs-json").expect(200);
     expect(response.body.openapi).toBeDefined();

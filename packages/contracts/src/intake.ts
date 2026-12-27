@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { ageAttestationSchema } from "./attestation.js";
 import { localeSchema } from "./locales.js";
 
 /**
@@ -24,7 +25,8 @@ export const intakeRequestSchema = z.object({
   /** Self-declared, coarse — never precise geolocation (spec §3). */
   city: z.string().trim().min(2).max(80),
   gender: intakeGenderSchema,
-  ageConfirmed: z.literal(true),
+  /** The actual 18+ checkbox state — only `true` validates (spec §3). */
+  ageConfirmed: ageAttestationSchema,
 });
 
 export type IntakeRequest = z.infer<typeof intakeRequestSchema>;

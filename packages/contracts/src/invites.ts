@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { ageAttestationSchema } from "./attestation.js";
 import { localeSchema } from "./locales.js";
 
 /**
@@ -20,13 +21,10 @@ export function normalizeInviteCode(input: string): string {
 export const inviteCodeSchema = z
   .string()
   .transform(normalizeInviteCode)
-  .refine(
-    (code) => code.length === INVITE_CODE_LENGTH && /^[0-9A-Z]+$/.test(code),
-    {
-      message: "Invite code must be 16 letters/digits",
-      params: { rule: "inviteCodeFormat" },
-    },
-  );
+  .refine((code) => code.length === INVITE_CODE_LENGTH && /^[0-9A-Z]+$/.test(code), {
+    message: "Invite code must be 16 letters/digits",
+    params: { rule: "inviteCodeFormat" },
+  });
 
 export type InviteCode = z.infer<typeof inviteCodeSchema>;
 
@@ -36,14 +34,15 @@ export type InviteCode = z.infer<typeof inviteCodeSchema>;
  * inviter and marked redeemed at that point, atomically).
  *
  * `ageConfirmed` is the 18+ attestation (spec §3: 18+ only, Bowerbird's own
- * commitment). Full age-assurance design is a Phase 0 decision; for M1 the
- * attestation is an explicit, required checkbox.
+ * commitment) — an explicit, required checkbox whose actual state is sent
+ * (only `true` validates; see `ageAttestationSchema`). Full age-assurance
+ * design is a Phase 0 decision.
  */
 export const inviteRedeemRequestSchema = z.object({
   code: inviteCodeSchema,
   email: z.email(),
   locale: localeSchema,
-  ageConfirmed: z.literal(true),
+  ageConfirmed: ageAttestationSchema,
 });
 
 export type InviteRedeemRequest = z.infer<typeof inviteRedeemRequestSchema>;

@@ -1,4 +1,14 @@
-import { Body, Controller, Get, HttpCode, Post, Res, UseGuards } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Logger,
+  Param,
+  Post,
+  Res,
+  UseGuards,
+} from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { Throttle } from "@nestjs/throttler";
 import {
@@ -23,7 +33,12 @@ import {
 import { ZodPipe } from "../common/zod.pipe.js";
 import type { User } from "../db/schema.js";
 import { UsersService } from "../users/users.service.js";
-import { MagicLinkInvalidError, MagicLinksService } from "./magic-links.service.js";
+import { renderMagicLinkLanding } from "./magic-link-landing.js";
+import {
+  MagicLinkEmailUnavailableError,
+  MagicLinkInvalidError,
+  MagicLinksService,
+} from "./magic-links.service.js";
 import { MailService } from "./mail.service.js";
 import { SessionsService } from "./sessions.service.js";
 
@@ -32,14 +47,20 @@ import { SessionsService } from "./sessions.service.js";
  *
  * - `POST /auth/magic-link` asks for a login link. The response is identical
  *   whether or not the address has an account (no enumeration).
- * - `GET /auth/magic-link/:token` is the emailed URL: consume → session
- *   cookie → redirect into the app. Failures redirect to one quiet error
- *   page — every failure mode looks the same to the caller.
+ * - `GET /auth/magic-link/:token` is the emailed URL — it serves a small
+ *   localized confirmation page and consumes nothing (audit P0-9: email link
+ *   scanners/prefetchers replay GETs, so state changes must not happen
+ *   there). Failures redirect to one quiet error page — every failure mode
+ *   looks the same to the caller.
+ * - `POST /auth/magic-link/:token` (the confirmation form) is where the
+ *   token is consumed → session cookie → redirect into the app.
  * - Account *creation* never happens here: it happens through invite
  *   redemption (spec §3.1), which issues a "create_account" link.
  */
 @Controller("auth")
 export class AuthController {
+  private readonly logger = new Logger(AuthController.name);
+
   constructor(
     private readonly magicLinks: MagicLinksService,
     private readonly mail: MailService,
@@ -71,15 +92,43 @@ export class AuthController {
   }
 
   @Get("magic-link/:token")
-  async consumeMagicLink(@Res() res: Response): Promise<void> {
+  async showMagicLinkLanding(@Param("token") token: string, @Res() res: Response): Promise<void> {
     const webAppUrl = this.config.get("WEB_APP_URL", { infer: true });
-    const token = (res.req.params as { token?: string }).token ?? "";
+    try {
+      const { purpose, locale } = await this.magicLinks.validate(token);
+      const kind = purpose === "create_account" ? "signup" : "login";
+      res.type("text/html").send(renderMagicLinkLanding(kind, locale));
+    } catch (err) {
+      if (err instanceof MagicLinkInvalidError || err instanceof MagicLinkEmailUnavailableError) {
+        // One generic destination for every failure mode — no state probing.
+        res.redirect(`${webAppUrl}/${DEFAULT_LOCALE}/magic-link-error`);
+        return;
+      }
+      throw err;
+    }
+  }
+
+  @Post("magic-link/:token")
+  async consumeMagicLink(@Param("token") token: string, @Res() res: Response): Promise<void> {
+    const webAppUrl = this.config.get("WEB_APP_URL", { infer: true });
     try {
       const consumed = await this.magicLinks.consume(token);
       const { token: sessionToken } = await this.sessions.create(consumed.user.id);
       res.cookie(SESSION_COOKIE, sessionToken, this.sessions.cookieOptions());
       res.redirect(`${webAppUrl}/${consumed.locale}`);
     } catch (err) {
+      if (err instanceof MagicLinkEmailUnavailableError) {
+        // An erased member's address (audit P0-9): the same quiet error page
+        // as every other failure (no enumeration), but operators can see
+        // why — pseudonymous id only, never the email. M5 decides the
+        // revive-vs-new policy.
+        this.logger.warn(
+          { erasedUserId: err.erasedUserId },
+          "magic link consumed for an erased account",
+        );
+        res.redirect(`${webAppUrl}/${DEFAULT_LOCALE}/magic-link-error`);
+        return;
+      }
       if (!(err instanceof MagicLinkInvalidError)) throw err;
       // One generic destination for every failure mode — no state probing.
       res.redirect(`${webAppUrl}/${DEFAULT_LOCALE}/magic-link-error`);

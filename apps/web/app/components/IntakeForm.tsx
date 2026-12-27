@@ -34,7 +34,11 @@ export function IntakeForm({ locale }: { locale: Locale }) {
         locale,
         city: city.trim(),
         gender: gender as IntakeGender,
-        ageConfirmed: true,
+        // The actual checkbox state, not a hardcoded true (audit P0-9): the
+        // server only accepts true, so a submission that slips past the
+        // disabled-submit guard fails validation honestly instead of
+        // claiming an attestation the user never gave.
+        ageConfirmed,
       }),
   });
 
