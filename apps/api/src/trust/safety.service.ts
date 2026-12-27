@@ -3,7 +3,7 @@ import { and, eq, isNull, or } from "drizzle-orm";
 import { ErrorCodes } from "@bowerbird/contracts";
 
 import { DB, type Database } from "../db/db.module.js";
-import { blocks, users } from "../db/schema.js";
+import { auditLog, blocks, users } from "../db/schema.js";
 import { ConversationsService } from "../conversations/conversations.service.js";
 
 /**
@@ -64,7 +64,24 @@ export class SafetyService {
       });
     }
 
-    await this.db.insert(blocks).values({ blockerId, blockedId }).onConflictDoNothing();
+    const inserted = await this.db
+      .insert(blocks)
+      .values({ blockerId, blockedId })
+      .onConflictDoNothing()
+      .returning({ id: blocks.id });
+
+    // Audit trail: a safety-relevant member action (append-only, and the
+    // payload never carries a reason — blocks require none). A re-block of
+    // an existing pair writes nothing (idempotent — one row, one entry).
+    if (inserted.length > 0) {
+      await this.db.insert(auditLog).values({
+        actorUserId: blockerId,
+        action: "block_created",
+        targetType: "user",
+        targetId: blockedId,
+        payload: {},
+      });
+    }
 
     // An existing conversation between the pair ends neutrally — the same
     // graceful close a member taps, with the same template (no "blocked"
@@ -74,9 +91,19 @@ export class SafetyService {
 
   /** Unblock a member (idempotent — unblocking a stranger is a no-op). */
   async unblock(blockerId: string, blockedId: string): Promise<void> {
-    await this.db
+    const deleted = await this.db
       .delete(blocks)
-      .where(and(eq(blocks.blockerId, blockerId), eq(blocks.blockedId, blockedId)));
+      .where(and(eq(blocks.blockerId, blockerId), eq(blocks.blockedId, blockedId)))
+      .returning({ id: blocks.id });
+    if (deleted.length > 0) {
+      await this.db.insert(auditLog).values({
+        actorUserId: blockerId,
+        action: "block_removed",
+        targetType: "user",
+        targetId: blockedId,
+        payload: {},
+      });
+    }
   }
 
   /** True when either direction is blocked. */

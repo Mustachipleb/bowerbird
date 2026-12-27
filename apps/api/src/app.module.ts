@@ -2,13 +2,14 @@ import { type MiddlewareConsumer, Module, type NestModule } from "@nestjs/common
 import { ConfigService } from "@nestjs/config";
 import { APP_GUARD } from "@nestjs/core";
 import { ScheduleModule } from "@nestjs/schedule";
-import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
+import { ThrottlerModule } from "@nestjs/throttler";
 import { LoggerModule } from "nestjs-pino";
 
 import { AuthModule } from "./auth/auth.module.js";
 import { AppConfigModule } from "./config/config.module.js";
 import type { Env } from "./config/env.js";
 import { OriginCheckMiddleware } from "./common/origin-check.middleware.js";
+import { UserThrottlerGuard } from "./common/user-throttler.guard.js";
 import { ConversationsModule } from "./conversations/conversations.module.js";
 import { DbModule } from "./db/db.module.js";
 import { HealthModule } from "./health/health.module.js";
@@ -19,6 +20,7 @@ import { MatchingModule } from "./matching/matching.module.js";
 import { MembersModule } from "./members/members.module.js";
 import { PhotosModule } from "./photos/photos.module.js";
 import { ProfilesModule } from "./profiles/profiles.module.js";
+import { TrustModule } from "./trust/trust.module.js";
 import { UsersModule } from "./users/users.module.js";
 
 /**
@@ -73,11 +75,12 @@ import { UsersModule } from "./users/users.module.js";
     MembersModule,
     ConversationsModule,
     MatchingModule,
+    TrustModule,
     HousekeepingModule,
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
     ScheduleModule.forRoot(),
   ],
-  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+  providers: [{ provide: APP_GUARD, useClass: UserThrottlerGuard }],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {
