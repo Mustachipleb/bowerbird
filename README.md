@@ -20,6 +20,7 @@ M3 matching, M2 bower, M1 identity and the M0 monorepo skeleton.
 - [`docs/dpia.md`](./docs/dpia.md) — DPIA inputs (processing, special-category data, lawful bases, risks) for legal review; no compliance sign-off asserted.
 - [`docs/records-of-processing.md`](./docs/records-of-processing.md) — the GDPR Art. 30 record of processing activities.
 - [`docs/launch-checklist.md`](./docs/launch-checklist.md) — the operational + legal launch checklist; **[HUMAN]** sign-offs marked.
+- [`docs/accessibility.md`](./docs/accessibility.md) — the honest WCAG 2.2 AA checklist: automated (axe) coverage vs the manual pass; no conformance claim.
 - [`HANDOFF.md`](./HANDOFF.md) — build hand-off: binding constraints, decided items, working agreements.
 
 Rule of precedence: if code or a task conflicts with the spec, the spec wins.
@@ -319,8 +320,12 @@ conditional smoking follow-up, the questionnaire cap, the fr/en surfaces,
 the daily introductions page, the conversations page, the PWA checks
 (manifest + service worker built, registered in Firefox, and the Cache-API
 proof that no `/api` response is ever stored) — followed by axe over
-twelve key pages (zero serious/critical violations). CI runs it as
-the `browser-e2e` job.
+fifteen key pages (landing ×3 locales, join, invite, check-email,
+magic-link-error, account, bower ×2, introductions, conversations, and the
+public funding/safety/guidelines pages — zero serious/critical violations).
+The suite's static server also serves the **production CSP** (per-build
+script hashes, `apps/web/scripts/csp.mjs`), so a policy that blocks the app
+fails the run. CI runs it as the `browser-e2e` job.
 
 Prerequisites locally:
 
@@ -449,7 +454,11 @@ flake.nix       Nix dev shell (Node 24 + pnpm 12)
 ## Roadmap
 
 **M0 Foundations + M1 Identity + M2 Bower + M3 Matching + M4 Conversation +
-M5 Trust (done)** → M6 Launch readiness. Details in
+M5 Trust + M6 Launch readiness (build complete)** — every build TODO
+(P0–P4) is done; what remains before launch is the operator/legal checklist
+in [`docs/launch-checklist.md`](./docs/launch-checklist.md) (statutes, DPO/
+DPIA sign-off, DSA coordinator confirmation, credentials, consumer-law
+review) — all **[HUMAN]** items. Details in
 [`docs/architecture.md`](./docs/architecture.md) §8; build decisions in §0.
 
 ## Privacy & principles (short version)

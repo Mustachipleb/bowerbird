@@ -578,6 +578,39 @@ Launch readiness (TODO P4). Decisions recorded as they land.
      (`verify-restore --photos-dir`); in dev the integration/e2e suites
      create photo rows whose files live outside the backup volume, so the
      drill verifies the byte round-trip instead. `backups/` gitignored.
+6. **Final hardening & launch-readiness checks (TODO P4-6)** — the M6
+   close-out pass:
+   - **CSP + headers:** the Content-Security-Policy carries per-build
+     script hashes of the SPA's inline React Router bootstrap scripts, so
+     it is generated at build time (`apps/web/scripts/csp.mjs` → nginx
+     snippet `/etc/nginx/csp.conf`, included for the HTML shell; hashes
+     single-quoted per CSP3 — the unquoted form was caught by the browser
+     suite: every inline script gets blocked as a nonsensical host source).
+     Caddy adds `X-Frame-Options: DENY` + a `Permissions-Policy` that
+     disables camera/mic/geolocation/payment/topics (none exist in the
+     product); the API's magic-link landing keeps its own strict per-page
+     CSP meta tag.
+   - **Reviewed, unchanged by design:** session cookie
+     (`httpOnly` + `SameSite=Lax` + `Secure` in production), rate limits
+     (global 120/min + session-aware `UserThrottlerGuard` + per-route
+     limits: export/delete 3/h, reports 5/h, intake 10/h, auth 30/h), and
+     photo/API cache headers — every API response stays `private,
+     no-store` (photos are access-controlled bytes; caching them is not
+     worth the staleness risk at launch scale).
+   - **`pnpm audit` triage:** one critical (`pnpm` itself, the dev
+     toolchain) → bumped to 12.10.0 (`packageManager` + both Dockerfiles;
+     `pmOnFail: ignore` keeps restricted runtimes like WebContainers
+     working). The moderate advisories (esbuild 0.18 via drizzle-kit's
+     deprecated `@esbuild-kit` loader; minimatch/glob via workbox-build +
+     jest tooling) are build/test-time only — the production dependency
+     graph is clean (`pnpm audit --prod` shows only the tooling itself).
+   - **No analytics/tracking/external processors:** verified by source
+     scan (no SDKs, no external resource loads — everything same-origin);
+     the processor list stays the documented one (`docs/dpia.md` §7).
+   - **Accessibility:** axe in the browser suite extended to **15 pages**
+     (+ funding/safety/guidelines; 32 → 35 checks); `docs/accessibility.md`
+     carries the honest WCAG 2.2 AA checklist (automated coverage vs the
+     manual pass; no conformance claim).
 
 ---
 
@@ -634,7 +667,8 @@ bowerbird/
 │   ├── retention.md      # the published retention schedule (M5)
 │   ├── dpia.md           # DPIA inputs for legal review (M6)
 │   ├── records-of-processing.md  # GDPR Art. 30 record (M6)
-│   └── launch-checklist.md       # operational + legal launch checklist (M6)
+│   ├── launch-checklist.md       # operational + legal launch checklist (M6)
+│   └── accessibility.md          # WCAG 2.2 AA checklist (M6)
 ├── .github/workflows/        # ci.yml, release.yml, deploy.yml
 ├── bowerbird-spec.md
 ├── HANDOFF.md
@@ -741,7 +775,7 @@ Hetzner Object Storage: photos (S3-compatible, EU)
   (the account CTA, the settled daily set, no raw keys, no percentage) →
   PWA (built manifest + SW, live registration in Firefox, and the Cache-API
   proof that no `/api` response is ever stored, and the push public-key
-  fail-safe endpoint) — 32 checks, CI job
+  fail-safe endpoint) — 35 checks, CI job
   `browser-e2e`. Not Playwright: the development machines
   are NixOS, where Playwright's downloaded browsers cannot run (stub loader
   refuses generic ELF binaries) while nix-built Firefox + geckodriver work;
@@ -750,14 +784,17 @@ Hetzner Object Storage: photos (S3-compatible, EU)
   sink, API, built SPA with an /api proxy) and never truncates the database
   — a fresh invite code and a timestamped member per run.
 - **i18n:** CI fails on missing nl/fr/en keys.
-- **Accessibility:** axe-core in the browser suite over twelve key pages
+- **Accessibility:** axe-core in the browser suite over fifteen key pages
   (landing ×3 locales, join, invite, check-email, magic-link-error,
-  account, bower ×2 locales, introductions, conversations) — **zero
+  account, bower ×2 locales, introductions, conversations, funding, safety,
+  guidelines) — **zero
   serious/critical violations** is the gate (WCAG 2.2 AA is an acceptance
   criterion; the one critical finding found so far — an unlabeled photo
   upload — was fixed at P0-8). The web package runs axe-core in its
   component tests too
-  (happy-dom), so markup regressions surface without a browser.
+  (happy-dom), so markup regressions surface without a browser. The honest
+  WCAG 2.2 AA checklist — what is automated vs the manual pass — lives in
+  `docs/accessibility.md` (no conformance claim is made).
 
 ---
 
@@ -771,7 +808,7 @@ Hetzner Object Storage: photos (S3-compatible, EU)
 | **M3 — Matching** ✅ | Eligibility filters; alignment bands; fair-exposure scheduler; daily sets (3–5); one outgoing interest per day; match/silence; "why you're seeing them". (§0 M3.) |
 | **M4 — Conversation** ✅ | Shared-prompt openers; graceful close; dormant archiving; notifications (opt-in). (§0 M4.) |
 | **M5 — Trust** ✅ | Report/block; moderation queue + audit log; DSA records; export/delete flows; retention jobs. (§0 M5.) |
-| **M6 — Launch readiness** | PWA polish (install, web push); Funding & Promises / transparency pages; safety resources; backups + restore drill; DPIA inputs. |
+| **M6 — Launch readiness** ✅ | PWA polish (install, web push); Funding & Promises / safety / guidelines pages; backups + restore drill; DPIA inputs + Art. 30 record + launch checklist; final hardening (CSP, audit triage, WCAG checklist). (§0 M6.) |
 
 ---
 

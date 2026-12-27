@@ -1171,7 +1171,7 @@ architecture §0 M6.5/§2 + launch-checklist synced:
   before OK; env-var driven (container/user/db/photos-source), no secrets;
   `set -euo pipefail` + preflight checks = fails loudly.
 - **`restore.sh`** — `pg_restore --clean --if-exists --no-owner
-  --exit-on-error` + photos extract; TTY confirmation or `--yes`; prints
+--exit-on-error` + photos extract; TTY confirmation or `--yes`; prints
   the target before touching anything.
 - **`restore-drill.sh`** — the acceptance test, run and **PASSING**: seeds
   the dev DB if empty, backs up, restores into throwaway `bowerbird_drill`
@@ -1202,7 +1202,46 @@ architecture §0 M6.5/§2 + launch-checklist synced:
 - Acceptance: restore drill documented and reproducible locally; script
   fails loudly on errors; no credentials committed.
 
-### [ ] P4-6 — Final hardening & launch readiness checks
+### [x] P4-6 — Final hardening & launch readiness checks (2026-12-27)
+
+Done — security pass, accessibility pass, full CI-equivalent gates, docs
+synced (README milestone status + docs list, architecture §0 M6.6/§2/§7/§8):
+
+- **CSP + headers:** CSP carries per-build script hashes of the SPA's
+  inline React Router bootstrap scripts → generated at build time
+  (`apps/web/scripts/csp.mjs` + unit tests + `.d.mts`; web Dockerfile
+  emits `/etc/nginx/csp.conf`, nginx includes it for the HTML shell; the
+  e2e static server serves the same policy so the browser suite validates
+  it for real). **The suite caught a real bug**: unquoted CSP hashes are
+  parsed as host sources → every inline script blocked → whole shell dead
+  (32/35 failing); fixed to CSP3-quoted form, 35/35 green. Caddy adds
+  `X-Frame-Options: DENY` + `Permissions-Policy` (camera/mic/geolocation/
+  payment/topics off — none exist in the product); magic-link landing keeps
+  its own strict per-page CSP meta; `TODO(M6)` comment resolved.
+- **Reviewed, unchanged by design:** cookies (httpOnly + SameSite=Lax +
+  Secure-in-prod), rate limits (120/min global + session-aware
+  `UserThrottlerGuard` + per-route 3–30/h), photo/API cache headers (every
+  API response `private, no-store` — access-controlled bytes; documented
+  why caching photos isn't worth the staleness risk at launch scale).
+- **`pnpm audit` triage:** 1 critical (`pnpm` toolchain itself) → bumped
+  to 12.10.0 (`packageManager` + both Dockerfiles; `pmOnFail: ignore` in
+  pnpm-workspace.yaml keeps restricted runtimes working). 5 moderate =
+  build/test-time only (esbuild 0.18 via drizzle-kit's deprecated
+  `@esbuild-kit` loader; minimatch/glob via workbox-build + jest tooling)
+  — production graph clean (`pnpm audit --prod` → tooling only).
+- **No analytics/tracking/external processors:** source scan clean (no
+  SDKs, no external resource loads; prod deps all self-hosted-oriented);
+  processor list unchanged (`docs/dpia.md` §7).
+- **Accessibility:** browser axe extended 12 → **15 pages** (+ funding /
+  safety / guidelines; checks 32 → **35**, all green); `docs/
+accessibility.md` = honest WCAG 2.2 AA checklist (automated coverage vs
+  manual pass; no conformance claim; trust/report UI lives in the
+  axe-checked account/introductions/conversations pages).
+- **Full CI-equivalent locally:** lint, typecheck, test (contracts 111 /
+  API 218 unit + 122 integration + 3 e2e / web 143), i18n 541×3, build,
+  browser e2e **35/35** — all green at this commit.
+- Acceptance met: all gates green; docs honest (no fabricated claims);
+  ready for operator deployment (remaining = [HUMAN] launch checklist).
 
 - Security pass: Caddy CSP + headers review, cookie flags, rate limits,
   photo cache headers, dependency audit (`pnpm audit` triage), ensure no

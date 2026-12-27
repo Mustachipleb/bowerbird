@@ -679,6 +679,11 @@ describe("accessibility (axe — zero serious/critical violations)", () => {
       const text = await browser.bodyText();
       return text.includes("Gesprekken") && !text.includes("Laden…");
     },
+    // Public M6 pages (TODO P4-3) — no session needed; axe on the settled
+    // heading (P4-6 accessibility pass).
+    "/nl/funding": async () => (await sectionHasText("h1", "Financiering & beloften")),
+    "/nl/safety": async () => (await sectionHasText("h1", "Safety & support")),
+    "/nl/guidelines": async () => (await sectionHasText("h1", "Gedragsregels")),
   };
 
   async function findOptional(css) {

@@ -15,13 +15,25 @@
 		reverse_proxy web:8080
 	}
 
-	# Baseline security headers. TODO(M6): CSP + full hardening pass at launch
-	# readiness (report/contact endpoints, DSA single point of contact).
+	# Security headers (TODO P4-6 hardening pass — finalized).
+	#
+	# The Content-Security-Policy is NOT set here: it carries per-build script
+	# hashes of the SPA's inline bootstrap scripts, so the web image generates
+	# it at build time (apps/web/scripts/csp.mjs → /etc/nginx/csp.conf,
+	# included by deploy/nginx.conf for the HTML shell). The API's one HTML
+	# page (the magic-link landing) carries its own strict per-page CSP meta
+	# tag; JSON/photo responses need none (Cache-Control: private, no-store
+	# comes from the API middleware).
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "DENY"
 		-X-XSS-Protection "0"
+		# No camera/mic/geolocation/payment/topics APIs exist in the product
+		# (photo upload is a plain file picker — no capture attribute); the
+		# policy makes that structural, not incidental.
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), browsing-topics=()"
 		-Server
 	}
 }

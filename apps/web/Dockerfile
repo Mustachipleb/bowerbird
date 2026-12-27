@@ -7,7 +7,7 @@ FROM node:24-alpine AS build
 
 ENV PNPM_HOME=/pnpm
 ENV PATH="${PNPM_HOME}:${PATH}"
-RUN corepack enable && corepack prepare pnpm@12.9.0 --activate
+RUN corepack enable && corepack prepare pnpm@12.10.0 --activate
 
 WORKDIR /repo
 
@@ -27,6 +27,10 @@ COPY apps/web ./apps/web
 COPY packages ./packages
 RUN pnpm --filter @bowerbird/web... build
 
+# CSP with per-build script hashes (TODO P4-6): generated from the exact
+# index.html that ships in this image — see apps/web/scripts/csp.mjs.
+RUN node apps/web/scripts/csp.mjs --emit-nginx > /repo/csp.conf
+
 ########################
 # Runtime stage — small, non-root static server (image runs as user `nginx`)
 ########################
@@ -34,6 +38,7 @@ FROM nginxinc/nginx-unprivileged:alpine AS runtime
 
 COPY --from=build /repo/apps/web/build/client /usr/share/nginx/html
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /repo/csp.conf /etc/nginx/csp.conf
 
 EXPOSE 8080
 
