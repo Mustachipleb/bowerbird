@@ -931,21 +931,33 @@ Tests: `moderation.integration-spec.ts` (7), `moderation-ui.test.tsx` (8)
 - Acceptance: admin authorization tests (member 403), audit entries,
   appeal flow, no public ranking/leakage; tests.
 
-### [ ] P3-4 — Export/delete rights + retention jobs
+### [x] P3-4 — Export/delete rights + retention jobs (2026-12-27)
 
-- Implement data export (JSON download; include personal data listed in
-  resolved decisions, photo bytes encoded, no other users’ private data);
-  authenticated, rate-limited, test.
-- Implement account deletion: revoke sessions/passkeys, delete photo
-  artifacts + rows, clear special-category profile data, anonymize account
-  and docs what safety/audit records remain; handle storage cleanup errors
-  safely; test re-registration with same email no longer 500.
-- Retention jobs in housekeeping: purge expired sessions/magic links
-  (existing), archived conversations past retention, intake retention per
-  published schedule (choose/document e.g. 12 months), report/audit
-  retention documented; write `docs/retention.md` schedule.
-- Acceptance: integration tests export completeness, deletion cleanup
-  including files, retention job unit/integration; no PII/secret leakage.
+Done — API: `ExportModule` (`GET /api/me/export` — the full
+`exportSchema`: account, complete bower incl. questionnaire/dealbreakers,
+photo metadata + stored bytes base64, passkey metadata WITHOUT secrets,
+own invites, own conversations + threads with counterparts behind the
+SAME privacy floor (ghost rule drops erased counterparts), own reports,
+notification prefs; 3/hour/member). `DELETE /api/me` — erasure: photo
+ARTIFACTS deleted storage-first (storage outage aborts the erasure
+retry-safely, nothing commits, `storage_unavailable`), sessions +
+passkeys + magic links (they carry the address) + notification prefs +
+outgoing interests + viewer introduction history removed, invite vouching
+references nulled, profile row deleted, email anonymised to
+`erased:<userId>@erased.invalid` which RELEASES the original address
+(re-registration works — no unique-key 500), `deleted_at` set, moderation
+markers kept, `account_erased` audit entry; safety records (reports/
+appeals/audit) retained anonymised (Art. 17(3)(e)). Housekeeping: intake
+retention ceiling — 12 months (`INTAKE_RETENTION_DAYS`, nightly
+`purge-stale-intake`); conversation archive/purge already ran via pg-boss
+(M4) — documented, not duplicated. UI: account `DataSection` — export
+download (Blob → JSON file) + two-step inline erase confirmation with
+the logout-pattern session drop. `docs/retention.md` written (every
+mechanism named); `docs/safety.md` cross-links it. Tests:
+`export-delete.integration-spec.ts` (7 — completeness/contract round-trip,
+ghost rule, 401, export rate limit, full erasure cleanup incl. artifact
+files + released address, storage-outage abort, intake purge); web `data-rights.test.tsx`
+(2) — web 104 vitest / 451 keys × 3; browser e2e 27/27 (run 8).
 
 ### [ ] P3-5 — M5 docs sync + trust copy
 

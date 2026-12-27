@@ -12,6 +12,7 @@ import { OriginCheckMiddleware } from "./common/origin-check.middleware.js";
 import { UserThrottlerGuard } from "./common/user-throttler.guard.js";
 import { ConversationsModule } from "./conversations/conversations.module.js";
 import { DbModule } from "./db/db.module.js";
+import { ExportModule } from "./export/export.module.js";
 import { HealthModule } from "./health/health.module.js";
 import { HousekeepingModule } from "./housekeeping/housekeeping.module.js";
 import { IntakeModule } from "./intake/intake.module.js";
@@ -30,7 +31,8 @@ import { UsersModule } from "./users/users.module.js";
  * job runner). M4 adds conversations (per-match threads, graceful close,
  * dormancy archiving, opt-in notifications). M5 adds trust (blocks wired
  * into eligibility/interests/messaging; the report/moderation machinery
- * lands with the admin surface). Global defenses: throttling
+ * lands with the admin surface). M5 also adds data rights (GDPR export
+ * + account erasure, TODO P3-4). Global defenses: throttling
  * (in-memory; fine for the single-instance beta) and the Origin
  * allow-list for cookie-authenticated state changes (CSRF defense-in-depth
  * on top of SameSite=Lax).
@@ -76,6 +78,7 @@ import { UsersModule } from "./users/users.module.js";
     ConversationsModule,
     MatchingModule,
     TrustModule,
+    ExportModule,
     HousekeepingModule,
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
     ScheduleModule.forRoot(),

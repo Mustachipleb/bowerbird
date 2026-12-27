@@ -7,6 +7,7 @@ import { clearUserScopedQueries, RequireSession } from "~/lib/session";
 import { api } from "~/lib/api";
 
 import { Button } from "~/components/ui/Button";
+import { DataSection } from "~/components/DataSection";
 import { InviteSection } from "~/components/InviteSection";
 import { NotificationSettings } from "~/components/NotificationSettings";
 import { PasskeySection } from "~/components/PasskeySection";
@@ -38,11 +39,24 @@ export default function AccountPage() {
     },
   });
 
-  // Exception (kept from the old guard): right after a successful logout,
-  // onSuccess is navigating to the landing page — the guard must not hijack
-  // that navigation with a redirect to the join page. Render nothing until
-  // we land there.
-  if (logoutMutation.isSuccess) return null;
+  // Account erasure (GDPR Art. 17, TODO P3-4): same post-state as logout —
+  // the session rows are gone, so the cached member data is dropped and the
+  // member lands home. The guard below keeps RequireSession from hijacking
+  // the navigation with a redirect to the join page.
+  const eraseMutation = useMutation({
+    mutationFn: () => api.deleteAccount(),
+    onSuccess: () => {
+      clearUserScopedQueries(queryClient);
+      queryClient.setQueryData(["session"], null);
+      navigate(`/${locale}`);
+    },
+  });
+
+  // Exception (kept from the old guard): right after a successful logout or
+  // erasure, onSuccess is navigating to the landing page — the guard must
+  // not hijack that navigation with a redirect to the join page. Render
+  // nothing until we land there.
+  if (logoutMutation.isSuccess || eraseMutation.isSuccess) return null;
 
   return (
     <RequireSession redirectTo={`/${locale}/join`}>
@@ -102,6 +116,11 @@ export default function AccountPage() {
           <InviteSection />
           <NotificationSettings />
           <TrustSection />
+          <DataSection
+            onErase={() => eraseMutation.mutate()}
+            erasing={eraseMutation.isPending}
+            eraseError={eraseMutation.isError}
+          />
 
           {session.role === "admin" && (
             <div className="rounded-lg border border-stone-200 p-4">

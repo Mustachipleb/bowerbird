@@ -494,6 +494,23 @@
     "appealStatementLabel": "Statement of reason (required, shown to the member)",
     "backToAccount": "Back to account"
   },
+  "data": {
+    "title": "Your data",
+    "intro": "Download everything we hold about you, or erase your account for good.",
+    "exportTitle": "Download my data",
+    "exportNote": "A JSON file with your profile, photos, conversations, reports and account metadata.",
+    "exportButton": "Download my data",
+    "exporting": "Preparing…",
+    "exportError": "The export failed. Try again later.",
+    "deleteTitle": "Erase my account",
+    "deleteIntro": "This is irreversible: your profile, photos, passkeys and sessions are removed and your account is anonymised. Safety records are kept anonymised.",
+    "deleteButton": "Erase my account",
+    "deleteConfirmWarning": "Are you sure? This cannot be undone.",
+    "confirmButton": "Yes, erase everything",
+    "cancelButton": "Cancel",
+    "deleting": "Erasing…",
+    "deleteError": "The erasure failed. Try again later."
+  },
   "transparency": {
     "title": "Transparency",
     "intro": "Aggregate figures for the current year (DSA Art. 15) — no per-member data exists in this report.",

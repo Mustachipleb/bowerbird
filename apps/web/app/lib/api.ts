@@ -5,6 +5,7 @@ import {
   conversationSchema,
   dailySetSchema,
   errorResponseSchema,
+  exportSchema,
   interestAcceptedSchema,
   introductionHistorySchema,
   inviteBalanceSchema,
@@ -32,6 +33,7 @@ import {
   type ConversationList,
   type ConversationStatusFilter,
   type DailySet,
+  type ExportData,
   type FieldIssue,
   type IntakeRequest,
   type InterestAccepted,
@@ -476,6 +478,17 @@ export const api = {
   // --- transparency (public — aggregate only, DSA Art. 15 / spec §5) ------------
   getTransparency(): Promise<TransparencyMetrics> {
     return apiFetch("/transparency").then((body) => transparencyMetricsSchema.parse(body));
+  },
+
+  // --- data rights (GDPR Art. 15/17 — TODO P3-4) ---------------------------------
+  /** Everything the product holds about the member, as contract-shaped JSON. */
+  getExport(): Promise<ExportData> {
+    return apiFetch("/me/export").then((body) => exportSchema.parse(body));
+  },
+
+  /** Erase the account (irreversible). 204 — the session is dead after. */
+  deleteAccount(): Promise<void> {
+    return apiFetch("/me", { method: "DELETE" });
   },
 
   // --- notification preferences (opt-in, default off) ----------------------------

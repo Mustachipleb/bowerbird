@@ -21,6 +21,8 @@ import { STORAGE_DRIVER, createStorageDriver, type StorageDriver } from "./stora
       useFactory: (config: ConfigService<Env, true>): StorageDriver => createStorageDriver(config),
     },
   ],
-  exports: [PhotosService],
+  // STORAGE_DRIVER is exported for the data-rights module (TODO P3-4): the
+  // export embeds the photo bytes, erasure removes the artifacts.
+  exports: [PhotosService, STORAGE_DRIVER],
 })
 export class PhotosModule {}

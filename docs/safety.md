@@ -5,7 +5,9 @@ module), `apps/web` (SafetyMenu/TrustSection) and `packages/contracts`
 (`trust.ts`). It answers the question the TODO asks explicitly: **blocking
 never reveals who blocked whom, and reporting never reveals the reporter**
 — and it says *why the design makes that structurally true*, not just
-promised.
+promised. The retention schedule for the records this model produces — and
+the member-driven export/erasure that anonymises them — lives in
+`docs/retention.md`.
 
 ## 1. Blocking: bilateral hiding, graceful absence
 

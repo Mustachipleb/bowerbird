@@ -494,6 +494,23 @@
     "appealStatementLabel": "Motivering (verplicht, zichtbaar voor het lid)",
     "backToAccount": "Terug naar je account"
   },
+  "data": {
+    "title": "Je data",
+    "intro": "Download alles wat we over jou bewaren, of wis je account voor goed weg.",
+    "exportTitle": "Download mijn data",
+    "exportNote": "Een JSON-bestand met je profiel, foto's, gesprekken, meldingen en accountmetadata.",
+    "exportButton": "Download mijn data",
+    "exporting": "Bezig…",
+    "exportError": "De export lukte niet. Probeer het later opnieuw.",
+    "deleteTitle": "Wis mijn account",
+    "deleteIntro": "Dit is onomkeerbaar: je profiel, foto's, passkeys en sessies worden verwijderd en je account geanonymiseerd. Veiligheidsrecords worden geanonymiseerd bewaard.",
+    "deleteButton": "Wis mijn account",
+    "deleteConfirmWarning": "Weet je het zeker? Dit kan niet ongedaan gemaakt worden.",
+    "confirmButton": "Ja, wis alles",
+    "cancelButton": "Annuleren",
+    "deleting": "Bezig…",
+    "deleteError": "Het wissen lukte niet. Probeer het later opnieuw."
+  },
   "transparency": {
     "title": "Transparantie",
     "intro": "Geaggregeerde cijfers over het lopende jaar (DSA-artikel 15) — er bestaat geen data per lid in dit rapport.",

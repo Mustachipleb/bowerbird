@@ -494,6 +494,23 @@
     "appealStatementLabel": "Motivation (requis, visible par le membre)",
     "backToAccount": "Retour au compte"
   },
+  "data": {
+    "title": "Vos données",
+    "intro": "Téléchargez tout ce que nous conservons sur vous, ou supprimez définitivement votre compte.",
+    "exportTitle": "Télécharger mes données",
+    "exportNote": "Un fichier JSON avec votre profil, vos photos, vos conversations, vos signalements et les métadonnées de votre compte.",
+    "exportButton": "Télécharger mes données",
+    "exporting": "Préparation…",
+    "exportError": "L'export a échoué. Réessayez plus tard.",
+    "deleteTitle": "Supprimer mon compte",
+    "deleteIntro": "C'est irréversible : votre profil, vos photos, vos clés d'accès et vos sessions sont supprimés et votre compte est anonymisé. Les données de sécurité sont conservées anonymisées.",
+    "deleteButton": "Supprimer mon compte",
+    "deleteConfirmWarning": "Êtes-vous sûr ? Cette action est irréversible.",
+    "confirmButton": "Oui, tout supprimer",
+    "cancelButton": "Annuler",
+    "deleting": "Suppression…",
+    "deleteError": "La suppression a échoué. Réessayez plus tard."
+  },
   "transparency": {
     "title": "Transparence",
     "intro": "Chiffres agrégés de l'année en cours (DSA article 15) — aucune donnée par membre n'existe dans ce rapport.",
