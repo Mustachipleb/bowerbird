@@ -668,7 +668,8 @@ bowerbird/
 │   ├── dpia.md           # DPIA inputs for legal review (M6)
 │   ├── records-of-processing.md  # GDPR Art. 30 record (M6)
 │   ├── launch-checklist.md       # operational + legal launch checklist (M6)
-│   └── accessibility.md          # WCAG 2.2 AA checklist (M6)
+│   ├── accessibility.md          # WCAG 2.2 AA checklist (M6)
+│   └── screenshots/              # agent-captured happy-flow screenshots + manifest (tour)
 ├── .github/workflows/        # ci.yml, release.yml, deploy.yml
 ├── bowerbird-spec.md
 ├── HANDOFF.md

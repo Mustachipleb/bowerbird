@@ -21,6 +21,7 @@ M3 matching, M2 bower, M1 identity and the M0 monorepo skeleton.
 - [`docs/records-of-processing.md`](./docs/records-of-processing.md) — the GDPR Art. 30 record of processing activities.
 - [`docs/launch-checklist.md`](./docs/launch-checklist.md) — the operational + legal launch checklist; **[HUMAN]** sign-offs marked.
 - [`docs/accessibility.md`](./docs/accessibility.md) — the honest WCAG 2.2 AA checklist: automated (axe) coverage vs the manual pass; no conformance claim.
+- [`docs/screenshots/`](./docs/screenshots/) — 25 verified screenshots of the happy flows, captured by the agent itself in a scripted two-person scenario (Anouk & Bram find each other); each shot is guarded by a state assertion and a byte-validated PNG.
 - [`HANDOFF.md`](./HANDOFF.md) — build hand-off: binding constraints, decided items, working agreements.
 
 Rule of precedence: if code or a task conflicts with the spec, the spec wins.
@@ -301,6 +302,7 @@ pnpm test                                  # Vitest (contracts, web) + Jest (API
 pnpm --filter @bowerbird/api test:e2e      # API e2e (routing + OpenAPI)
 pnpm --filter @bowerbird/api test:integration  # identity flows vs real Postgres
 pnpm test:e2e                              # API e2e + the committed browser suite (below)
+pnpm --filter @bowerbird/e2e screenshots   # the agent-driven screenshot tour (below)
 pnpm i18n:check                            # nl/fr/en key parity — CI gate
 pnpm build                                 # production builds
 ```
@@ -326,6 +328,17 @@ public funding/safety/guidelines pages — zero serious/critical violations).
 The suite's static server also serves the **production CSP** (per-build
 script hashes, `apps/web/scripts/csp.mjs`), so a policy that blocks the app
 fails the run. CI runs it as the `browser-e2e` job.
+
+The same toolchain powers the **screenshot tour**
+(`pnpm --filter @bowerbird/e2e screenshots`): a scripted two-person scenario
+— Anouk and Bram find each other, invite → match → first message — that
+captures 25 screenshots of the happy flows into [`docs/screenshots/`](./docs/screenshots/).
+The model never receives images: every shot is guarded by a state assertion
+(DOM or API) and every PNG is byte-validated (signature + IHDR dimensions +
+size floor), with `manifest.json` as the proof. The tour runs on a fresh
+throwaway `bowerbird_tour` database and never touches the dev one — see the
+[docs README](./docs/screenshots/README.md) for the mechanics (including
+the geckodriver screenshot-endpoint quirk) and the two bugs it caught.
 
 Prerequisites locally:
 
