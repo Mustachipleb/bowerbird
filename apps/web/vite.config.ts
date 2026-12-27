@@ -50,7 +50,7 @@ export default defineConfig({
         description: undefined,
         lang: undefined,
         theme_color: "#9c4221", // terracotta primary — the brand (design.md §3.1)
-        background_color: "#faf5ee", // warm paper — the page background
+        background_color: "#fbf8f2", // warm paper — the page background
         display: "standalone",
         // "/" is the locale-redirect route (home.tsx → /nl): install entries
         // land on the visitor's default locale, never on a stale deep link.

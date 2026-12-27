@@ -52,20 +52,31 @@ Defined as hex custom properties in `app/app.css` via Tailwind v4 `@theme`
 (plain hex rather than `oklch` so Dark Reader and older tooling parse them
 reliably). Every use goes through a semantic token, never raw palette values.
 
+**2026-12-27 lightening pass (human review):** the original surfaces read
+darker than a "light" theme should ("dark academia" cream + deep ink +
+saturated terracotta). Surfaces and tints were lifted one notch — paper,
+surface, panel, rule and the three soft tints — while every text and accent
+hue (ink, ink-muted, clay, olive, oxblood, ochre, focus) stayed put. Every
+pairing below was re-verified ≥4.5:1 after the change (text) / ≥3:1 (focus
+ring). The theme is now honestly light: warm paper, not cream.
+
 | Token | Value | Role |
 | --- | --- | --- |
-| `--color-paper` | `#FAF5EE` | Page background |
-| `--color-surface` | `#FFFDF9` | Cards, inputs, raised surfaces |
-| `--color-panel` | `#F1E8DC` | Tinted sections, why-panels, empty states |
-| `--color-rule` | `#E0D4C3` | Hairline borders/dividers |
-| `--color-ink` | `#2A211B` | Primary text (14.5:1 on paper) |
-| `--color-ink-muted` | `#6E6157` | Secondary text, helper copy (5.5:1 on paper, 4.9:1 on panel) |
-| `--color-clay` | `#9C4221` | Primary action, emphasis (6.0:1 on paper; 6.5:1 with white text) |
+| `--color-paper` | `#FBF8F2` | Page background |
+| `--color-surface` | `#FFFEFB` | Cards, inputs, raised surfaces |
+| `--color-panel` | `#F5EEE2` | Tinted sections, why-panels, empty states |
+| `--color-rule` | `#E7DCC9` | Hairline borders/dividers |
+| `--color-ink` | `#2A211B` | Primary text (14.9:1 on paper) |
+| `--color-ink-muted` | `#6E6157` | Secondary text, helper copy (5.6:1 on paper, 5.2:1 on panel) |
+| `--color-clay` | `#9C4221` | Primary action, emphasis (6.2:1 on paper; 6.5:1 with white text) |
 | `--color-clay-hover` | `#84351A` | Primary hover/active (8.4:1 with white) |
-| `--color-clay-soft` | `#F5E4D9` | Clay-tinted notice/selection background (pair with ink or clay text, not white) |
-| `--color-olive` | `#4C6440` | Secondary accent, positive/saved/selected states, checklist marks (6.0:1 on paper) |
-| `--color-olive-soft` | `#E7EDE1` | Olive-tinted selected/success background |
+| `--color-clay-soft` | `#F8EBE1` | Clay-tinted notice/selection background (pair with ink or clay text, not white) |
+| `--color-olive` | `#4C6440` | Secondary accent, positive/saved/selected states, checklist marks (6.2:1 on paper) |
+| `--color-olive-soft` | `#EDF2E8` | Olive-tinted selected/success background |
+| `--color-ochre` | `#6B5310` | Warning iconography/text (6.4:1 on ochre-soft) |
+| `--color-ochre-soft` | `#F7EFDF` | Warning tint |
 | `--color-oxblood` | `#8A2C2C` | Destructive actions only (erasure, close/confirm); always with an explicit text label |
+| `--color-oxblood-hover` | `#742525` | Destructive hover (10.3:1 with white) |
 | `--color-focus` | `#9C4221` | Focus ring (same as clay; 3:1+ against paper/surface) |
 
 Selection/focus/status never relies on colour alone: add an icon, checkmark,
@@ -152,11 +163,11 @@ these are deltas, not new decisions):
   build CSS references only `/fonts/…` URLs; both files are in the service
   worker precache (see the injectManifest glob note in
   `docs/architecture.md`).
-- **Two tokens added beyond the §3.1 table** (both fill gaps §3.1/§3.4
-  already implied): `--color-oxblood-hover` `#742525` (destructive hover —
-  the table fixed only the resting oxblood) and `--color-ochre` `#6b5310` +
-  `--color-ochre-soft` `#f4e9d4` (the warning-notice tint §3.4 names; ochre
-  on ochre-soft is 6.1:1).
+- **Tokens added during implementation** (now folded into the §3.1 table):
+  `--color-oxblood-hover` (destructive hover — the original table fixed only
+  the resting oxblood), and `--color-ochre`/`--color-ochre-soft` (the
+  warning-notice tint §3.4 names). The lightening pass of 2026-12-27 lifted
+  the surface/tint values recorded there; see the §3.1 note.
 - **`Button`:** `ghost` is kept as a deprecated alias of `quiet` so existing
   call sites compile unchanged; sm/md/lg all render at ≥44px min-height
   (the size difference is padding/typography, not target height).

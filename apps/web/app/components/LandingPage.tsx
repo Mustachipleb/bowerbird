@@ -32,7 +32,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
   return (
     <main
       id="main"
-      className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col gap-10 px-6 py-10 md:gap-14 md:py-16"
+      className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col gap-12 px-6 py-12 md:gap-16 md:py-20"
     >
       <div className="grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
         <div className="flex flex-col gap-8">
@@ -79,13 +79,15 @@ export function LandingPage({ locale }: { locale: Locale }) {
         </div>
 
         {/* Decorative motif composition — desktop only; never announced,
-            never focusable (design.md §3.4). */}
+            never focusable (design.md §3.4). Lightening pass: the large
+            gesture carries the softer olive, terracotta stays in the small
+            accents — lighter visual weight on the page. */}
         <div aria-hidden="true" className="hidden justify-self-center md:block">
-          <BowerArc className="h-40 w-64 text-clay" />
+          <BowerArc className="h-40 w-64 text-olive" />
           <div className="mt-2 flex items-end justify-center gap-6">
-            <Sprig className="h-16 w-16 text-olive" />
+            <Sprig className="h-16 w-16 text-clay" />
             <CollectedDots className="h-6 w-24 text-ink-muted" />
-            <Sprig className="h-16 w-16 -scale-x-100 text-olive" />
+            <Sprig className="h-16 w-16 -scale-x-100 text-clay" />
           </div>
         </div>
       </div>

@@ -41,20 +41,23 @@
 }
 
 @theme {
-  /* Colour tokens — design.md §3.1 (contrast values verified there). */
-  --color-paper: #faf5ee; /* page background */
-  --color-surface: #fffdf9; /* cards, inputs, raised surfaces */
-  --color-panel: #f1e8dc; /* tinted sections, why-panels, empty states */
-  --color-rule: #e0d4c3; /* hairline borders/dividers */
-  --color-ink: #2a211b; /* primary text (14.5:1 on paper) */
+  /* Colour tokens — design.md §3.1 (contrast values verified there).
+   * 2026-12-27 lightening pass (human review): surfaces and tints lifted so
+   * the "light" claim is honest; text and accent hues unchanged, every
+   * pairing re-verified ≥4.5:1. */
+  --color-paper: #fbf8f2; /* page background */
+  --color-surface: #fffefb; /* cards, inputs, raised surfaces */
+  --color-panel: #f5eee2; /* tinted sections, why-panels, empty states */
+  --color-rule: #e7dcc9; /* hairline borders/dividers */
+  --color-ink: #2a211b; /* primary text (14.9:1 on paper) */
   --color-ink-muted: #6e6157; /* secondary text, helper copy */
-  --color-clay: #9c4221; /* primary action, emphasis */
+  --color-clay: #9c4221; /* primary action, emphasis (6.2:1 on paper) */
   --color-clay-hover: #84351a; /* primary hover/active */
-  --color-clay-soft: #f5e4d9; /* clay-tinted notice/selection background */
-  --color-olive: #4c6440; /* secondary accent, positive/saved/selected */
-  --color-olive-soft: #e7ede1; /* olive-tinted selected/success background */
+  --color-clay-soft: #f8ebe1; /* clay-tinted notice/selection background */
+  --color-olive: #4c6440; /* secondary accent, positive/saved/selected (6.2:1) */
+  --color-olive-soft: #edf2e8; /* olive-tinted selected/success background */
   --color-ochre: #6b5310; /* warning iconography/text on ochre-soft (≥4.5:1) */
-  --color-ochre-soft: #f4e9d4; /* warning tint */
+  --color-ochre-soft: #f7efdf; /* warning tint */
   --color-oxblood: #8a2c2c; /* destructive actions only, explicit label */
   --color-oxblood-hover: #742525; /* destructive hover (darker oxblood) */
   --color-focus: #9c4221; /* focus ring (same as clay) */
