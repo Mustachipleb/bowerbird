@@ -229,6 +229,8 @@ export const paceCardSchema = z.object({
   dateStyle: dateStyleSchema.optional(),
 });
 
+export type PaceCard = z.infer<typeof paceCardSchema>;
+
 export const questionnaireSchema = z.object({
   values: questionnaireValuesSchema.optional(),
   paceCard: paceCardSchema.optional(),

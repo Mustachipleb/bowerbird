@@ -418,7 +418,7 @@ _Done 2026-12-27 (local commit)._
   unit + 52 integration (+2 languages round-trip) + 3 e2e; web 57 (+1) +
   lint + build; `pnpm test:e2e` 24/24.
 
-### [ ] P1-2 — Pure deterministic matching domain module
+### [x] P1-2 — Pure deterministic matching domain module
 
 - Location: `apps/api/src/matching/domain/` (no Nest/DB imports).
 - Implement:
@@ -439,6 +439,49 @@ _Done 2026-12-27 (local commit)._
   no repeats while unseen eligible exist); no two interests/day; band
   randomisation not deterministic top-band-only; explanations truthful.
 - Acceptance: all pure tests pass with no DB.
+
+*Done 2026-12-27 (local commit).*
+- **`eligibility.ts`**: the full mutual filter in deterministic first-fail
+  order — self → blocked/matched/interest-expressed (context sets + the
+  exported `SafetyGate` interface, no-op in M3) → attraction/gender
+  (woman→women/man→men/nonbinary→nonbinary_people; reject only when both
+  sides declared) → intent (open_ended↔any) → relationship style (base
+  matrix + `must_be_same`/`compatible_enough`/`no_preference` requirements,
+  both directions) → dealbreakers (children want/dont_want; smoking
+  non_smoker_only vs declared occasional/regular, willingToQuit never a
+  hard filter; faith/politics shares_my_faith/shares_my_views vs declared
+  differences, `undisclosed` = unknown) → age ranges (declared range
+  rejects only KNOWN birth years outside it — the undeclared-rule
+  exception) → language (≥1 shared; undeclared falls back to `users.locale`).
+  Every check is mutual; every rule is the product decision, verbatim.
+- **`alignment.ts`**: the documented formula — `score = sharedValues +
+  sharedIntent(strict: equal declarations only) + sharedPaceCount
+  (equal or "depends"/"either" universals)`; bands high ≥4 / medium ≥2 /
+  low. `explainAlignment` emits only truthful bullets (shared intent /
+  values / first shared language / same-city vs elsewhere-in-Belgium, the
+  latter only when both cities declared); never a score — the daily-set
+  min-1 bullet holds by construction (eligibility requires a shared
+  language). `normalizeCity` = trim/case-fold/collapse (metadata only).
+- **`fairness.ts`**: FNV-1a `stableHash` + mulberry32 + seeded Fisher–
+  Yates; `dailySeed(day, viewerId)`. `scheduleDailySet` layers unseen →
+  rested (≥14-day window) → recent (only to fill), under-shown first
+  (all-time count asc), band bucketing, seeded shuffle inside
+  (exposure, band) groups — deterministic per (day, viewer), randomised
+  within bands, never padded. `ScheduleCandidate` carries only
+  candidateId/count/lastShownDay/band: no engagement input exists to
+  leak (spec §5).
+- **`interests.ts`**: pure round semantics — 7-day expiry,
+  pending/matched/closed derivation, one-per-day check, silent reciprocal
+  match. (DB uniqueness remains the hard guarantee; P1-3 enforces in
+  transaction.)
+- Tests: 78 table-driven/property tests, no DB — eligibility matrix
+  (incl. the undeclared rule and both-direction mutuality), band formula
+  thresholds + determinism, truthfulness of every bullet, scheduler
+  determinism/fairness properties (new-first, under-shown-first, no
+  repeats while unseen exist, window boundary at exactly 14 days, band
+  randomisation not input-order/top-band-only), interest rules.
+- Gates at this commit: API tsc + lint + 170 unit (92 + 78); contracts
+  gained a `PaceCard` type export (types only).
 
 ### [ ] P1-3 — Daily set generation job + API
 
