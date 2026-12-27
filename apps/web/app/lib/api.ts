@@ -1,4 +1,6 @@
 import {
+  appealListSchema,
+  appealSchema,
   conversationListSchema,
   conversationSchema,
   dailySetSchema,
@@ -10,6 +12,9 @@ import {
   matchListSchema,
   messageListSchema,
   messageSchema,
+  moderationNoticeListSchema,
+  moderationReportListSchema,
+  moderationReportSchema,
   notificationPreferencesSchema,
   passkeyListSchema,
   photoSchema,
@@ -17,9 +22,12 @@ import {
   reportListSchema,
   reportSchema,
   sessionResponseSchema,
+  transparencyMetricsSchema,
   updateNotificationPreferencesRequestSchema,
   validationErrorSchema,
   type AcceptedResponse,
+  type Appeal,
+  type AppealList,
   type Conversation,
   type ConversationList,
   type ConversationStatusFilter,
@@ -35,6 +43,10 @@ import {
   type MatchList,
   type Message,
   type MessageList,
+  type ModerationAction,
+  type ModerationNoticeList,
+  type ModerationReport,
+  type ModerationReportList,
   type NotificationPreferences,
   type PasskeyList,
   type Photo,
@@ -43,7 +55,9 @@ import {
   type Report,
   type ReportCategory,
   type ReportList,
+  type ReportStatus,
   type SessionResponse,
+  type TransparencyMetrics,
   type UpdateNotificationPreferencesRequest,
 } from "@bowerbird/contracts";
 
@@ -387,6 +401,81 @@ export const api = {
   /** The member's OWN reports, newest first — never anyone else's, no counts. */
   listMyReports(): Promise<ReportList> {
     return apiFetch("/me/reports").then((body) => reportListSchema.parse(body));
+  },
+
+  /** Appeal a resolution on the member's OWN report (one appeal per report). */
+  appealReport(reportId: string, details: string): Promise<Appeal> {
+    return apiFetch(`/me/reports/${encodeURIComponent(reportId)}/appeal`, {
+      method: "POST",
+      body: JSON.stringify({ details }),
+    }).then((body) => appealSchema.parse(body));
+  },
+
+  /** File a complaint about the service itself (DSA Art. 20, no report). */
+  fileComplaint(details: string): Promise<Appeal> {
+    return apiFetch("/me/appeals", {
+      method: "POST",
+      body: JSON.stringify({ details }),
+    }).then((body) => appealSchema.parse(body));
+  },
+
+  /** The member's OWN appeals/complaints, newest first. */
+  listMyAppeals(): Promise<AppealList> {
+    return apiFetch("/me/appeals").then((body) => appealListSchema.parse(body));
+  },
+
+  /**
+   * The member's notices: reports against them with a member-affecting
+   * resolution — the resolution + statement of reason (DSA Art. 17). No
+   * reporter identity: the wire shape cannot carry one.
+   */
+  listModerationNotices(): Promise<ModerationNoticeList> {
+    return apiFetch("/me/moderation-notices").then((body) =>
+      moderationNoticeListSchema.parse(body),
+    );
+  },
+
+  // --- moderation (admin only — the guard is the API's, the UI hides the nav) ---
+  /** The report queue (internal: carries both member ids). */
+  listReportQueue(status?: ReportStatus): Promise<ModerationReportList> {
+    const query = status === undefined ? "" : `?status=${encodeURIComponent(status)}`;
+    return apiFetch(`/admin/reports${query}`).then((body) =>
+      moderationReportListSchema.parse(body),
+    );
+  },
+
+  /** Act on a report (dismiss/warning/suspension/ban/pause|resume invites). */
+  actOnReport(
+    reportId: string,
+    action: ModerationAction,
+    statementOfReason?: string,
+  ): Promise<ModerationReport> {
+    return apiFetch(`/admin/reports/${encodeURIComponent(reportId)}/action`, {
+      method: "POST",
+      body: JSON.stringify({ action, statementOfReason }),
+    }).then((body) => moderationReportSchema.parse(body));
+  },
+
+  /** The appeal/complaint queue (internal). */
+  listAppealQueue(): Promise<AppealList> {
+    return apiFetch("/admin/appeals").then((body) => appealListSchema.parse(body));
+  },
+
+  /** Resolve an appeal/complaint: upheld/rejected + statement of reason. */
+  resolveAppeal(
+    appealId: string,
+    status: "upheld" | "rejected",
+    statementOfReason: string,
+  ): Promise<Appeal> {
+    return apiFetch(`/admin/appeals/${encodeURIComponent(appealId)}/action`, {
+      method: "POST",
+      body: JSON.stringify({ status, statementOfReason }),
+    }).then((body) => appealSchema.parse(body));
+  },
+
+  // --- transparency (public — aggregate only, DSA Art. 15 / spec §5) ------------
+  getTransparency(): Promise<TransparencyMetrics> {
+    return apiFetch("/transparency").then((body) => transparencyMetricsSchema.parse(body));
   },
 
   // --- notification preferences (opt-in, default off) ----------------------------

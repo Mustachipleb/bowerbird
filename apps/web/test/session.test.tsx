@@ -125,6 +125,8 @@ describe("AccountPage logout (audit F5)", () => {
       if (url === "/api/me/notification-preferences")
         return jsonResponse({ newMatch: false, newMessage: false });
       if (url === "/api/me/reports") return jsonResponse({ reports: [] });
+      if (url === "/api/me/moderation-notices") return jsonResponse({ notices: [] });
+      if (url === "/api/me/appeals") return jsonResponse({ appeals: [] });
       throw new Error(`unexpected fetch: ${method} ${url}`);
     });
     vi.stubGlobal("fetch", fetchMock);
@@ -146,10 +148,21 @@ describe("AccountPage logout (audit F5)", () => {
     // Signed in: the account page shows the member.
     expect(await screen.findByText("Je account")).toBeDefined();
     expect(screen.getByText(SESSION.email)).toBeDefined();
-    // Let every section query settle (the trust section fetches the member's
-    // reports) — an in-flight fetch resolving after the cache clear would
-    // re-add its entry and race the assertion below.
-    expect(await screen.findByText("Je hebt nog geen meldingen verstuurd.")).toBeDefined();
+    // Let every section query SETTLE (the trust section fetches the
+    // member's reports, notices and appeals) — an in-flight fetch resolving
+    // after the cache clear would re-add its entry and race the assertion
+    // below. Idle fetchStatus on every user query means every response has
+    // landed; after that the clear is final.
+    await waitFor(() => {
+      const entries = client
+        .getQueryCache()
+        .getAll()
+        .filter((query) => query.queryKey[0] !== "session");
+      expect(entries.length).toBeGreaterThan(0);
+      for (const query of entries) {
+        expect(query.state.fetchStatus).toBe("idle");
+      }
+    });
 
     fireEvent.click(screen.getByRole("button", { name: "Uitloggen" }));
 

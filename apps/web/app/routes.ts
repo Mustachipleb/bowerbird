@@ -11,6 +11,10 @@ export default [
     route("account", "routes/$lang.account.tsx"),
     route("bower", "routes/$lang.bower.tsx"),
     route("introductions", "routes/$lang.introductions.tsx"),
+    // Public transparency page (DSA Art. 15) — aggregates only.
+    route("transparency", "routes/$lang.transparency.tsx"),
+    // Admin moderation surface (role-gated; the API guard is the truth).
+    route("admin", "routes/$lang.admin.tsx"),
     route("conversations", "routes/$lang.conversations.tsx"),
     // Static before dynamic: "archived" outranks ":id" (React Router ranks
     // static segments higher anyway — the order documents the intent).

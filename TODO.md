@@ -891,7 +891,28 @@ OK. API gates: 197 unit / 98 integration / 3 e2e.
 - Acceptance: integration + component tests; blocked pair cannot
   match/message; reports enter queue.
 
-### [ ] P3-3 — Moderation admin queue + DSA machinery
+### [x] P3-3 — Moderation admin queue + DSA machinery (2026-12-27)
+
+Done — API: `AdminGuard` (session + role=admin; member → 403, anonymous →
+401); `ModerationService`/`ModerationController` (queue — the only shape
+with both member ids; actions dismiss/warning/suspension/ban/pause|resume
+invites with server-enforced statements of reason for member-affecting
+ones; suspension/ban set the marker AND revoke sessions; pause/resume are
+user-level budget toggles that never resolve a report; one report-closing
+action per report → 409); appeal/complaint flow end to end (member files
+on own resolved report or as a complaint, admin resolves upheld/rejected
+with statement, report appealStatus synced); `GET /me/moderation-notices`
+(the affected member's Art. 17 view — resolution + statement, no reporter
+identity); public aggregate-only `GET /api/transparency`; session
+validation refuses suspended/banned users. Contracts:
+moderationReportListQuerySchema, appealResolutionRequestSchema,
+moderationNoticeListSchema (102 tests). UI: role-gated `/:lang/admin`
+(report + appeal queues, action forms with required statements), public
+`/:lang/transparency` (aggregates + single point of contact = in-app
+complaint flow), account trust section extended (notices, appeals,
+complaints), nl/fr/en (436 keys × 3). `docs/safety.md` extended (§6/§7).
+Tests: `moderation.integration-spec.ts` (7), `moderation-ui.test.tsx` (8)
+— web 102 total; browser e2e 27/27 (run 7).
 
 - Admin role endpoints (session + role guard): list reports/queue, review,
   dismiss/warn/suspend/ban users, pause an inviter’s budget (spec §3.1

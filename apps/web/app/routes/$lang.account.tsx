@@ -103,6 +103,30 @@ export default function AccountPage() {
           <NotificationSettings />
           <TrustSection />
 
+          {session.role === "admin" && (
+            <div className="rounded-lg border border-stone-200 p-4">
+              <p className="font-medium">{t("admin.title")}</p>
+              <p className="mt-1 text-sm text-stone-600">{t("admin.intro")}</p>
+              <Link
+                to={`/${locale}/admin`}
+                className="mt-2 inline-block text-sm font-medium text-emerald-900 underline underline-offset-4"
+              >
+                {t("admin.queueTitle")}
+              </Link>
+            </div>
+          )}
+
+          <div className="rounded-lg border border-stone-200 p-4">
+            <p className="font-medium">{t("transparency.title")}</p>
+            <p className="mt-1 text-sm text-stone-600">{t("transparency.intro")}</p>
+            <Link
+              to={`/${locale}/transparency`}
+              className="mt-2 inline-block text-sm font-medium text-emerald-900 underline underline-offset-4"
+            >
+              {t("transparency.open")}
+            </Link>
+          </div>
+
           <div className="flex flex-col gap-3 border-t border-stone-200 pt-6">
             <div>
               <Button

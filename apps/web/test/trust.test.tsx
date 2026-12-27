@@ -110,6 +110,24 @@ function stubSafetyApi(
     if (url === "/api/me/reports" && method === "GET") {
       return jsonResponse(options.reports ?? { reports: [] });
     }
+    if (url === "/api/me/moderation-notices") return jsonResponse({ notices: [] });
+    if (url === "/api/me/appeals" && method === "GET") return jsonResponse({ appeals: [] });
+    if (url === "/api/me/appeals" && method === "POST") {
+      return jsonResponse(
+        {
+          id: "44444444-4444-4444-8444-444444444444",
+          kind: "complaint",
+          reportId: null,
+          status: "submitted",
+          details: JSON.parse(String(init?.body)).details,
+          createdAt: "2026-12-27T10:00:00.000Z",
+          reviewedAt: null,
+          resolution: null,
+          statementOfReason: null,
+        },
+        201,
+      );
+    }
     if (url === "/api/auth/passkeys") return jsonResponse({ passkeys: [] });
     if (url === "/api/invites/balance") {
       return jsonResponse({ used: 0, budget: 3, invitePaused: false });

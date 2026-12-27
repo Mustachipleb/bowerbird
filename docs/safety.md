@@ -76,11 +76,9 @@ surfaces as a leak or a badge. Session validation refuses them (M5).
 
 ## 4. Audit
 
-Every safety action writes the append-only `audit_log`
-(`block_created`, `block_removed`, `report_filed`; moderation actions land
-with the admin queue in P3-3). Block entries carry **no reason** — blocks
-require none — and idempotent re-blocks write nothing (one row, one
-entry).
+Every safety action writes the append-only `audit_log` (complete list in
+§7). Block entries carry **no reason** — blocks require none — and
+idempotent re-blocks write nothing (one row, one entry).
 
 ## 5. UI surface
 
@@ -91,3 +89,44 @@ block confirmation states the consequences (including "they are never
 told"), the report confirmation states the privacy model. The account
 page's trust section lists **only the member's own** reports with their
 status and statement of reason.
+
+## 6. Moderation (admin surface — DSA Art. 16/17/20)
+
+- **Authorization**: every `/api/admin/*` endpoint runs behind
+  `AdminGuard` — session + `role = "admin"`. A member gets 403, an
+  anonymous caller 401; neither reveals anything beyond the caller's own
+  state. The admin web view hides the nav from members, but the API guard
+  is the truth.
+- **The queue** (`moderationReportSchema`) is the only shape that carries
+  both member ids and the report details — internal, never rendered on a
+  member surface.
+- **Actions**: dismiss (no statement), warning/suspension/ban (statement
+  of reason REQUIRED — enforced server-side, stored on the report and
+  shown to the affected member via `GET /me/moderation-notices`), and
+  pause/resume invites (spec §3.1 — user-level budget toggles that never
+  resolve a report, so they may repeat). Suspension/ban set the user's
+  moderation marker AND delete their session rows; `validateToken` also
+  refuses suspended/banned users, so revocation holds even for a fresh
+  login. One report-closing action per report (409 after).
+- **Appeals & complaints** (Art. 20): one table, two kinds — an `appeal`
+  against a resolution on the member's OWN report (one per report, while
+  it is fresh) and a `complaint` about the service itself (no report).
+  Every resolution is upheld/rejected **with a statement of reason**, and
+  an upheld/rejected report-appeal syncs the report's fast-path status.
+  The member sees the outcome + statement on their own appeals list; the
+  in-app complaint form IS the single point of contact (no third party,
+  no other queue).
+- **Transparency** (Art. 15 / spec §5): `GET /api/transparency` is
+  public and aggregate-only — the calendar year's report volume,
+  outcomes, action counts, median first-response time, appeal outcomes
+  and the declared gender-balance share. The contract shape has no field
+  that could carry per-member data.
+
+## 7. Audit (complete)
+
+Every safety action writes the append-only `audit_log`: member-side
+`block_created`/`block_removed`/`report_filed`/`appeal_filed`/
+`complaint_filed`, admin-side `moderation_<action>`/`appeal_upheld`/
+`appeal_rejected` — actor, target, payload (including the statement where
+one exists), timestamp. No update/delete path exists in the application
+layer.
