@@ -2,28 +2,55 @@ import type { ButtonHTMLAttributes } from "react";
 
 /**
  * Hand-rolled button (M1 decision: no UI kit — Tailwind only, architecture
- * §0.6). Variants follow the M0 palette: emerald primary, stone neutrals.
+ * §0.6; restyled per docs/design.md §3.4).
+ *
+ * Variants: `primary` (clay), `secondary` (bordered clay on surface),
+ * `quiet` (underline/text), `destructive` (oxblood — always with an
+ * explicit text label; confirmation dialogs live at the call sites).
+ * `ghost` is a deprecated alias of `quiet` kept so existing call sites
+ * compile unchanged.
+ *
+ * Sizes sm/md/lg all keep a ≥44px touch target (WCAG 2.2 AA intent +
+ * design.md §3.4). The global `:focus-visible` outline in app.css provides
+ * the focus ring (`--color-focus`); no per-button focus classes.
  */
 
-export type ButtonVariant = "primary" | "secondary" | "ghost";
+export type ButtonVariant = "primary" | "secondary" | "quiet" | "destructive" | "ghost";
+export type ButtonSize = "sm" | "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium " +
-  "transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 " +
-  "focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-field px-4 min-h-11 " +
+  "text-body font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50";
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "bg-emerald-800 text-white hover:bg-emerald-900",
-  secondary: "border border-emerald-800 text-emerald-900 hover:bg-emerald-50",
-  ghost: "text-emerald-900 underline underline-offset-4 hover:text-emerald-700",
+  primary: "bg-clay text-white hover:bg-clay-hover",
+  secondary: "border border-clay bg-surface text-clay hover:bg-clay-soft",
+  quiet: "text-clay underline underline-offset-4 hover:text-clay-hover",
+  destructive: "bg-oxblood text-white hover:bg-oxblood-hover",
+  // Deprecated alias of `quiet` (kept for existing call sites).
+  ghost: "text-clay underline underline-offset-4 hover:text-clay-hover",
+};
+
+const sizes: Record<ButtonSize, string> = {
+  sm: "min-h-11 px-3 text-small",
+  md: "min-h-11 px-4 text-body",
+  lg: "min-h-12 px-5 text-body",
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
+  size?: ButtonSize;
 }
 
-export function Button({ variant = "primary", className = "", ...props }: ButtonProps) {
-  return <button className={`${base} ${variants[variant]} ${className}`.trim()} {...props} />;
+export function Button({
+  variant = "primary",
+  size = "md",
+  className = "",
+  ...props
+}: ButtonProps) {
+  return (
+    <button className={`${base} ${variants[variant]} ${sizes[size]} ${className}`.trim()} {...props} />
+  );
 }
 
 export default Button;

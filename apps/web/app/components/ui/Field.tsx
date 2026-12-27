@@ -1,20 +1,23 @@
-import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
+import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 
 /**
- * Hand-rolled form primitives (M1 decision: no UI kit). Label + control +
- * optional hint/error; errors get `role="alert"` for screen readers and
- * `aria-invalid`/`aria-describedby` wiring on the control.
+ * Hand-rolled form primitives (M1 decision: no UI kit; restyled per
+ * docs/design.md §3.4). Label + control + optional hint/error; errors get
+ * `role="alert"` for screen readers and `aria-invalid`/`aria-describedby`
+ * wiring on the control.
+ *
+ * Error signalling is never colour-only: oxblood border plus the visible
+ * alert text. The focus ring comes from the global `:focus-visible`
+ * outline (app.css, `--color-focus`).
  */
 
 const controlClass =
-  "w-full rounded-md border bg-white px-3 py-2 text-base text-stone-900 " +
-  "placeholder:text-stone-400 focus:outline-none focus:ring-1 " +
-  "disabled:cursor-not-allowed disabled:bg-stone-100";
+  "w-full rounded-field border bg-surface px-3 py-2 text-body text-ink " +
+  "placeholder:text-ink-muted transition-colors " +
+  "disabled:cursor-not-allowed disabled:bg-panel disabled:text-ink-muted";
 
 function controlBorder(error: string | undefined): string {
-  return error
-    ? "border-red-700 focus:border-red-700 focus:ring-red-700"
-    : "border-stone-300 focus:border-emerald-800 focus:ring-emerald-800";
+  return error ? "border-oxblood" : "border-rule focus:border-clay";
 }
 
 export interface FieldProps {
@@ -28,16 +31,16 @@ export interface FieldProps {
 export function Field({ label, htmlFor, error, hint, children }: FieldProps) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={htmlFor} className="text-sm font-medium text-stone-700">
+      <label htmlFor={htmlFor} className="text-small font-medium text-ink">
         {label}
       </label>
       {children}
       {error !== undefined ? (
-        <p id={`${htmlFor}-error`} role="alert" className="text-sm text-red-700">
+        <p id={`${htmlFor}-error`} role="alert" className="text-small text-oxblood">
           {error}
         </p>
       ) : hint !== undefined ? (
-        <p id={`${htmlFor}-hint`} className="text-sm text-stone-500">
+        <p id={`${htmlFor}-hint`} className="text-small text-ink-muted">
           {hint}
         </p>
       ) : null}
@@ -82,6 +85,23 @@ export function SelectInput({ id, error, className = "", children, ...props }: S
   );
 }
 
+export interface TextareaInputProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+  id: string;
+  error?: string;
+}
+
+export function TextareaInput({ id, error, className = "", ...props }: TextareaInputProps) {
+  return (
+    <textarea
+      id={id}
+      aria-invalid={error !== undefined}
+      aria-describedby={error !== undefined ? `${id}-error` : undefined}
+      className={`${controlClass} ${controlBorder(error)} ${className}`.trim()}
+      {...props}
+    />
+  );
+}
+
 export interface CheckboxFieldProps {
   id: string;
   label: ReactNode;
@@ -101,7 +121,7 @@ export function CheckboxField({
 }: CheckboxFieldProps) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="flex items-start gap-3 text-sm text-stone-700">
+      <label htmlFor={id} className="flex items-start gap-3 text-body text-ink">
         <input
           id={id}
           type="checkbox"
@@ -110,12 +130,12 @@ export function CheckboxField({
           aria-invalid={error !== undefined}
           aria-describedby={error !== undefined ? `${id}-error` : undefined}
           onChange={(event) => onChange(event.target.checked)}
-          className="mt-0.5 size-4 rounded border-stone-300 accent-emerald-800"
+          className="mt-1 size-4 rounded-field border-rule accent-clay"
         />
         <span>{label}</span>
       </label>
       {error !== undefined ? (
-        <p id={`${id}-error`} role="alert" className="text-sm text-red-700">
+        <p id={`${id}-error`} role="alert" className="text-small text-oxblood">
           {error}
         </p>
       ) : null}
