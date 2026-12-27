@@ -9,6 +9,7 @@ import { RequireSession } from "~/lib/session";
 import { api } from "~/lib/api";
 
 import { DealbreakersSection } from "~/components/bower/DealbreakersSection";
+import { BowerGlyph } from "~/components/bower/BowerGlyph";
 import { IdentitySection } from "~/components/bower/IdentitySection";
 import { LookingForSection } from "~/components/bower/LookingForSection";
 import { PhotosSection } from "~/components/bower/PhotosSection";
@@ -61,7 +62,25 @@ function BowerContent({ locale }: { locale: Locale }) {
 
   return (
     <main id="main" className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 p-6">
-      <PageHeader title={t("bower.title")} lede={t("bower.intro")} className="pt-4" />
+      <div className="flex items-start justify-between gap-6">
+        <PageHeader title={t("bower.title")} lede={t("bower.intro")} className="pt-4" />
+        {/* The private bower glyph (P6-4): a deterministic emblem drawn
+            from the member's own declarations — personal only, never on
+            any surface another member sees, and nothing when nothing is
+            declared yet. */}
+        {profileQuery.data !== undefined ? (
+          <figure className="flex shrink-0 flex-col items-center gap-2 pt-6">
+            <BowerGlyph
+              values={profileQuery.data.questionnaire.values ?? []}
+              languages={profileQuery.data.languages}
+              className="h-24 w-24 text-clay"
+            />
+            <figcaption className="caption-serif max-w-56 text-center text-small text-ink-muted">
+              {t("bower.glyphCaption")}
+            </figcaption>
+          </figure>
+        ) : null}
+      </div>
 
       {profileQuery.isLoading ? (
         <p className="text-body text-ink-muted">{t("bower.loading")}</p>
