@@ -250,6 +250,41 @@ Paper as material and publication layouts (HANDOFF §5A):
 - **New copy (nl/fr/en, parity 581×3):** three pull quotes + two plate
   eyebrows — short, crafted sentences; nothing decorative-only.
 
+### 3.8 Implementation notes (character pass P6-4, 2026-12-28)
+
+Key moments A (HANDOFF §5B): auth correspondence, the bower as a cabinet
+of curiosities, the private glyph, illustrated quiet states.
+
+- **Auth as correspondence:** the `AuthShell` letter card becomes the
+  letter it is — a letterhead row (`BowerbirdMark` left, new `Postmark`
+  right) on `paper-fold` creases (two 1px ink-alpha lines at ⅓ and ⅔,
+  built CSS only). `check-email` carries the new `WaxSeal` (beaded rim +
+  check, olive) beside "sealed and on its way" (`checkEmail.sealedNote`
+  ×3) — no clocks, no countdown, no fake expiry anywhere.
+- **Bower as cabinet of curiosities:** `specimen-card` (archival mat —
+  card hairline + a second inset hairline) on `SectionCard` and the photos
+  section; `field-tag` (punch-hole serif tags) on every dealbreaker topic
+  label + legend (`Field` gains an additive `labelClassName`);
+  `specimen-mount` (tinted panel) under the declared values with a
+  `PressedLeaf` beside the title; `photo-mat` (panel mount + photo-corner
+  ticks) around each print. All `#bower-*` ids, accessible names and the
+  zero-completion-metric rule preserved.
+- **Private bower glyph:** `components/bower/BowerGlyph` — a
+  deterministic emblem drawn from the member's own declared values +
+  languages (one botanical element per declared item in a ring; FNV-1a
+  hash picks variant + tilt; the set is sorted so order never matters;
+  nothing declared draws nothing). Rendered on the member's own bower page
+  only (`figure` + `bower.glyphCaption` ×3) — personal only, never in
+  `CandidateFacts` or any other member's surface, never compared or
+  scored. Unit tests cover determinism/order-independence/counts.
+- **Illustrated quiet states:** the family grows by `Postmark` + `WaxSeal`
+  (budget note: ~13KB ceiling in the motifs contract test). The 404 —
+  both `NotFoundPage` and the root `ErrorBoundary`'s 404 branch — gets a
+  perched bird + twig divider; a generic boundary error a quiet sprig;
+  `magic-link-error` a folded note. `EmptyState` takes an optional
+  `motif`: the conversation list brings a folded note, the introductions'
+  composed empty day a perched bird.
+
 ## 4. Shells & navigation
 
 Route files and URL structure do not change; shells wrap existing routes.

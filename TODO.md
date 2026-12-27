@@ -1365,7 +1365,7 @@ task.
   - Acceptance: new page covered by `i18n:check`, axe and e2e/public-page
     tests; links discoverable; docs updated.
 
-- [ ] **P6-4 — Key moments A: auth, bower, glyph, error/empty states**
+- [x] **P6-4 — Key moments A: auth, bower, glyph, error/empty states**
   - **Auth as correspondence:** paper-fold, postmark/stamp motif, wax-seal
     check on confirmation in the auth shell/letter card. No fake expiry or
     urgency copy.
