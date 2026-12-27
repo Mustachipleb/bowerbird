@@ -609,7 +609,8 @@
       "noDataSales": "Geen dataverkoop — ooit.",
       "noPayToWin": "Geen pay-to-win of pay-to-boost.",
       "noPremiumTier": "Geen premium-laag die matching beïnvloedt.",
-      "noPurchasableInvites": "Geen koopbare uitnodigingen."
+      "noPurchasableInvites": "Geen koopbare uitnodigingen.",
+      "eyebrow": "De beloften"
     },
     "financialsTitle": "Maandelijkse financiën",
     "financialsBody": "We beloven onze financiën maandelijks te publiceren: kosten, donaties en runway. De cijfers hieronder zijn de huidige stand van die publicatie.",
@@ -639,7 +640,8 @@
     "donationsBody": "Donaties zijn altijd optioneel en blokkeren nooit functies of matching. Deze build heeft geen betaalintegratie verbonden: de Financiering-&-beloften-pagina en het donatiebeleid zijn live, terwijl de betaalrails zelf (en hun consumentenrechtelijke toets) een bewuste latere stap zijn.",
     "moreTitle": "Gerelateerd",
     "moreTransparency": "Bekijk de transparantiepágina",
-    "moreGuidelines": "Lees de gedragsregels"
+    "moreGuidelines": "Lees de gedragsregels",
+    "pullQuote": "Geen advertenties, geen verkoop van data, geen pay-to-win — het inkomstenmodel is de belofte."
   },
   "safetyResources": {
     "title": "Safety & support",
@@ -651,7 +653,8 @@
       "reportBlockEverywhere": "Melden en blokkeren zijn beschikbaar overal waar een lid verschijnt — voorstellingskaarten en gesprekken.",
       "blockIsBilateral": "Blokkeren is bilateraal en stil: de ander wordt nooit verteld wie ze geblokkeerd heeft.",
       "reportIsPrivate": "Melden is notice-and-action: je identiteit wordt nooit onthuld aan het lid dat je meldt.",
-      "humanModeration": "Menselijke moderatie, met gepubliceerde transparantierapporten en een intern beroepsproces."
+      "humanModeration": "Menselijke moderatie, met gepubliceerde transparantierapporten en een intern beroepsproces.",
+      "eyebrow": "Het model zoals het gebouwd is"
     },
     "meetTitle": "Veilig ontmoeten",
     "meet": {
@@ -666,7 +669,8 @@
     "resourcesBody": "We zijn een lijst externe ondersteuningsbronnen aan het opbouwen, per taalcommunity. Voor nu zijn de tools hierboven in de app de primaire kanalen, en je lokale diensten voor noodgevallen komen eerst in een noodgeval.",
     "moreTitle": "Gerelateerd",
     "moreGuidelines": "Lees de gedragsregels",
-    "moreTransparency": "Bekijk de transparantiepágina"
+    "moreTransparency": "Bekijk de transparantiepágina",
+    "pullQuote": "Blokkeren is stil ontworpen — beide kanten zien elkaar simpelweg niet meer."
   },
   "guidelines": {
     "title": "Gedragsregels",
@@ -707,6 +711,7 @@
     "enforcementTitle": "Hoe we handhaven",
     "enforcementBody": "Menselijke moderatie (gefinancierd door de community, nooit door advertenties of dataverkoop), gepubliceerde transparantierapporten, en een intern klachten- en beroepsproces. Melden en blokkeren zijn beschikbaar overal waar een lid verschijnt, en elke beslissing die een lid raakt komt met een geschreven motivatie.",
     "moreSafety": "Safety- & supportbronnen",
-    "moreTransparency": "Bekijk de transparantiepágina"
+    "moreTransparency": "Bekijk de transparantiepágina",
+    "pullQuote": "Ongevraagd contact bestaat hier niet."
   }
 }

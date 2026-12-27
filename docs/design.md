@@ -216,6 +216,40 @@ The brand mark and the expanded illustration family (HANDOFF §5A):
   ~10KB with comments, inside the §3.4 budget). They enter the pages with
   the moments that use them (P6-3…P6-5), not all at once.
 
+### 3.7 Implementation notes (character pass P6-2, 2026-12-28)
+
+Paper as material and publication layouts (HANDOFF §5A):
+
+- **Material system, built CSS only** (`app.css` `@layer components`, so the
+  CSP proof test keeps proving "no inline styles"): `rule-double-t/-b`
+  (printed-plate double hairlines), `paper-grain` (cross-hatched fibre at
+  ~2% ink — background texture, never an opacity hack on text),
+  `margin-rule` (a soft clay hairline down the reading column from `md`
+  up), `plate-panel` (tinted plate framed by double rules), `caption-serif`
+  (italic serif marginalia), `drop-cap` (`::first-letter`), `pull-quote`,
+  `footnote-aside`, `numeral-serif`, `broadsheet` (table rules),
+  `steps-serif` (serif list markers — list semantics untouched),
+  `principles-list` (double hairline separators). No motion anywhere in the
+  layer, so `prefers-reduced-motion` is satisfied by construction; every
+  paint uses the §3.1 tokens (Dark Reader friendly).
+- **Reading column as paper:** `PublicPage`'s article carries `paper-grain`
+  + `margin-rule` and a `ledeDropCap` prop (publication drop cap on the
+  lede); the four trust pages opt in.
+- **New primitives:** `Eyebrow` (rule + tracked label + optional motif),
+  `PullQuote` (double-ruled italic serif excerpt), `Footnote` (sprig
+  marginalia aside).
+- **Page treatments (copy keys, section ids, heading order and table
+  scopes all preserved):** funding — promises checklist on a plate with an
+  eyebrow, pull quote, footnote aside for the financials note, serif step
+  numerals for the dues process; safety — the model-as-built checklist on a
+  plate + pull quote; guidelines — co-creation status as a plate, pull
+  quote, principles separated by double hairlines; transparency — figures
+  as oversized serif numerals, period line as an italic caption, the two
+  breakdowns as broadsheet tables (the `role="region"` scroll wrappers and
+  `scope="row"` labels untouched).
+- **New copy (nl/fr/en, parity 581×3):** three pull quotes + two plate
+  eyebrows — short, crafted sentences; nothing decorative-only.
+
 ## 4. Shells & navigation
 
 Route files and URL structure do not change; shells wrap existing routes.

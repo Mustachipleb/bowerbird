@@ -58,6 +58,14 @@ describe("FundingPage (public, spec §8)", () => {
     expect(screen.getByRole("heading", { name: "Hoe we gefinancierd worden" })).toBeDefined();
     expect(screen.getByText("Geen advertenties.")).toBeDefined();
     expect(screen.getByText("Geen dataverkoop — ooit.")).toBeDefined();
+    // Publication layouts (character pass P6-2): the promises sit on a
+    // printed plate with an eyebrow, and the page carries a pull quote.
+    expect(screen.getByText("De beloften")).toBeDefined();
+    expect(
+      screen.getByText(
+        "Geen advertenties, geen verkoop van data, geen pay-to-win — het inkomstenmodel is de belofte.",
+      ),
+    ).toBeDefined();
     // The §8.1 dues process (five committed steps) + guarantees.
     expect(screen.getByRole("heading", { name: "Als er ooit ledenbijdragen komen" })).toBeDefined();
     expect(screen.getByRole("heading", { name: "Onze garanties" })).toBeDefined();
@@ -109,6 +117,11 @@ describe("SafetyPage (public, spec §4.6/§6)", () => {
     // The only external number cited is the real pan-European 112 — no
     // fabricated helpline URLs/numbers.
     expect(screen.getByText(/112 in België en de Europese Unie/)).toBeDefined();
+    // Publication layouts (P6-2): plate eyebrow + pull quote.
+    expect(screen.getByText("Het model zoals het gebouwd is")).toBeDefined();
+    expect(
+      screen.getByText("Blokkeren is stil ontworpen — beide kanten zien elkaar simpelweg niet meer."),
+    ).toBeDefined();
     // Honest external-resources status (being built out), no invented links.
     expect(screen.getByRole("heading", { name: "Externe bronnen" })).toBeDefined();
     expectNoRawKeys(container);
@@ -135,6 +148,8 @@ describe("GuidelinesPage (public, spec §6)", () => {
     // The structural principles mirror what the machinery already enforces.
     expect(screen.getByRole("heading", { name: "Waar we voor staan" })).toBeDefined();
     expect(screen.getByText("Bilaterale opt-in")).toBeDefined();
+    // Publication layouts (P6-2): pull quote above the principles.
+    expect(screen.getByText("Ongevraagd contact bestaat hier niet.")).toBeDefined();
     expectNoRawKeys(container);
   });
 

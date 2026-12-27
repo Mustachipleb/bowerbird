@@ -6,6 +6,10 @@ import type { Locale } from "@bowerbird/contracts";
 import { isSupportedLocale } from "~/i18n/locales";
 import { PublicPage } from "~/components/public/PublicPage";
 import { CheckMark } from "~/components/ui/CheckMark";
+import { Eyebrow } from "~/components/ui/Eyebrow";
+import { Footnote } from "~/components/ui/Footnote";
+import { PullQuote } from "~/components/ui/PullQuote";
+import { BowerArc } from "~/components/ui/motifs";
 
 /**
  * The Funding & Promises page (spec §8 / §8.1 / §8.2, TODO P4-3) — public,
@@ -34,6 +38,7 @@ export default function FundingPage() {
       locale={locale}
       title={t("funding.title")}
       lede={t("funding.intro")}
+      ledeDropCap
       sections={[
         { id: "funding-structure", label: t("funding.structureTitle") },
         { id: "funding-current", label: t("funding.currentTitle") },
@@ -55,18 +60,25 @@ export default function FundingPage() {
           {t("funding.currentTitle")}
         </h2>
         <p className="leading-relaxed text-ink-muted">{t("funding.currentBody")}</p>
-        {/* The §7 anti-patterns as promises — an olive checklist, not a
-            list of crossed-out red flags (docs/design.md §5). */}
-        <ul className="flex flex-col gap-2 text-body text-ink">
-          {(
-            ["noAds", "noDataSales", "noPayToWin", "noPremiumTier", "noPurchasableInvites"] as const
-          ).map((key) => (
-            <li key={key} className="flex items-start gap-2">
-              <CheckMark className="mt-1 h-4 w-4 shrink-0 text-olive" />
-              <span>{t(`funding.not.${key}`)}</span>
-            </li>
-          ))}
-        </ul>
+        {/* The §7 anti-patterns as promises — an olive checklist on a
+            printed plate, not a list of crossed-out red flags
+            (docs/design.md §5; plate treatment P6-2). */}
+        <div className="plate-panel flex flex-col gap-3 p-5">
+          <Eyebrow motif={<BowerArc className="h-4 w-6 text-clay" />}>
+            {t("funding.not.eyebrow")}
+          </Eyebrow>
+          <ul className="flex flex-col gap-2 text-body text-ink">
+            {(
+              ["noAds", "noDataSales", "noPayToWin", "noPremiumTier", "noPurchasableInvites"] as const
+            ).map((key) => (
+              <li key={key} className="flex items-start gap-2">
+                <CheckMark className="mt-1 h-4 w-4 shrink-0 text-olive" />
+                <span>{t(`funding.not.${key}`)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <PullQuote>{t("funding.pullQuote")}</PullQuote>
       </section>
 
       <section aria-labelledby="funding-financials" className="flex flex-col gap-3">
@@ -90,7 +102,7 @@ export default function FundingPage() {
             </div>
           ))}
         </dl>
-        <p className="text-small text-ink-muted">{t("funding.financials.note")}</p>
+        <Footnote>{t("funding.financials.note")}</Footnote>
       </section>
 
       <section aria-labelledby="funding-dues" className="flex flex-col gap-3">
@@ -98,7 +110,7 @@ export default function FundingPage() {
           {t("funding.duesTitle")}
         </h2>
         <p className="leading-relaxed text-ink-muted">{t("funding.duesIntro")}</p>
-        <ol className="flex list-decimal flex-col gap-2 pl-5 text-body text-ink marker:text-ink-muted">
+        <ol className="steps-serif flex list-decimal flex-col gap-3 pl-6 text-body text-ink marker:text-ink-muted">
           {(
             [
               "publicFinancials",

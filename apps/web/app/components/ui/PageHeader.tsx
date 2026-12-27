@@ -13,10 +13,19 @@ export interface PageHeaderProps {
   lede?: ReactNode;
   /** Label + path of a quiet back/home link rendered above the eyebrow. */
   back?: { label: ReactNode; to: string };
+  /** Extra classes on the lede paragraph (e.g. `drop-cap`). */
+  ledeClassName?: string;
   className?: string;
 }
 
-export function PageHeader({ eyebrow, title, lede, back, className = "" }: PageHeaderProps) {
+export function PageHeader({
+  eyebrow,
+  title,
+  lede,
+  back,
+  ledeClassName,
+  className = "",
+}: PageHeaderProps) {
   return (
     <header className={`flex flex-col gap-3 ${className}`.trim()}>
       {back !== undefined ? (
@@ -33,7 +42,11 @@ export function PageHeader({ eyebrow, title, lede, back, className = "" }: PageH
         </p>
       ) : null}
       <h1 className="font-serif text-h1 text-ink">{title}</h1>
-      {lede !== undefined ? <p className="max-w-prose text-body text-ink-muted">{lede}</p> : null}
+      {lede !== undefined ? (
+        <p className={`max-w-prose text-body text-ink-muted ${ledeClassName ?? ""}`.trim()}>
+          {lede}
+        </p>
+      ) : null}
     </header>
   );
 }

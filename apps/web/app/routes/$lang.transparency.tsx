@@ -35,6 +35,7 @@ export default function TransparencyPage() {
       locale={locale}
       title={t("transparency.title")}
       lede={t("transparency.intro")}
+      ledeDropCap
       // The TOC only lists sections that actually render — the data
       // sections appear once the aggregates load.
       sections={
@@ -61,28 +62,31 @@ export default function TransparencyPage() {
             <h2 id="transparency-moderation" className="font-serif text-h2 text-ink">
               {t("transparency.moderationTitle")}
             </h2>
-            <p className="text-small text-ink-muted">
+            <p className="caption-serif text-small text-ink-muted">
               {t("transparency.period", {
                 start: metrics.periodStart,
                 end: metrics.periodEnd,
               })}
             </p>
+            {/* The figures as oversized serif numerals (P6-2 publication
+                layouts) — the only numbers this page may show, and they
+                are aggregates, never per-member. */}
             <dl className="grid grid-cols-2 gap-3 text-small">
               <div className="rounded-card border border-rule bg-surface p-4">
                 <dt className="text-ink-muted">{t("transparency.reportsReceived")}</dt>
-                <dd className="mt-1 font-serif text-h3 text-ink">{metrics.reportsReceived}</dd>
+                <dd className="numeral-serif mt-1 text-3xl text-clay">{metrics.reportsReceived}</dd>
               </div>
               <div className="rounded-card border border-rule bg-surface p-4">
                 <dt className="text-ink-muted">{t("transparency.reportsResolved")}</dt>
-                <dd className="mt-1 font-serif text-h3 text-ink">{metrics.reportsResolved}</dd>
+                <dd className="numeral-serif mt-1 text-3xl text-clay">{metrics.reportsResolved}</dd>
               </div>
               <div className="rounded-card border border-rule bg-surface p-4">
                 <dt className="text-ink-muted">{t("transparency.reportsDismissed")}</dt>
-                <dd className="mt-1 font-serif text-h3 text-ink">{metrics.reportsDismissed}</dd>
+                <dd className="numeral-serif mt-1 text-3xl text-clay">{metrics.reportsDismissed}</dd>
               </div>
               <div className="rounded-card border border-rule bg-surface p-4">
                 <dt className="text-ink-muted">{t("transparency.medianResponse")}</dt>
-                <dd className="mt-1 font-serif text-h3 text-ink">
+                <dd className="numeral-serif mt-1 text-3xl text-clay">
                   {metrics.medianFirstResponseDays === null
                     ? t("transparency.noData")
                     : metrics.medianFirstResponseDays.toFixed(1)}
@@ -101,9 +105,11 @@ export default function TransparencyPage() {
               role="region"
               aria-labelledby="transparency-actions"
               tabIndex={0}
-              className="overflow-x-auto rounded-card border border-rule bg-surface"
+              className="overflow-x-auto"
             >
-              <table className="w-full min-w-72 text-small">
+              {/* Broadsheet table (P6-2): heavy rules top/bottom, hairlines
+                  between rows and columns; scopes untouched. */}
+              <table className="broadsheet w-full min-w-72 text-small">
                 <tbody>
                   {(
                     [
@@ -114,14 +120,14 @@ export default function TransparencyPage() {
                       ["resumeInvites", metrics.moderationActions.resumeInvites],
                     ] as const
                   ).map(([key, value]) => (
-                    <tr key={key} className="border-b border-rule last:border-b-0">
+                    <tr key={key}>
                       <th
                         scope="row"
                         className="px-4 py-3 text-left font-normal text-ink-muted"
                       >
                         {t(`safety.resolution.${key}`)}
                       </th>
-                      <td className="px-4 py-3 text-right font-medium text-ink">{value}</td>
+                      <td className="numeral-serif px-4 py-3 text-right text-ink">{value}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -153,9 +159,9 @@ export default function TransparencyPage() {
               role="region"
               aria-labelledby="transparency-gender"
               tabIndex={0}
-              className="overflow-x-auto rounded-card border border-rule bg-surface"
+              className="overflow-x-auto"
             >
-              <table className="w-full min-w-72 text-small">
+              <table className="broadsheet w-full min-w-72 text-small">
                 <tbody>
                   {(
                     [
@@ -165,14 +171,14 @@ export default function TransparencyPage() {
                       ["undisclosed", metrics.genderBalance.undisclosed],
                     ] as const
                   ).map(([key, value]) => (
-                    <tr key={key} className="border-b border-rule last:border-b-0">
+                    <tr key={key}>
                       <th
                         scope="row"
                         className="px-4 py-3 text-left font-normal text-ink-muted"
                       >
                         {t(`transparency.gender.${key}`)}
                       </th>
-                      <td className="px-4 py-3 text-right font-medium text-ink">{value}</td>
+                      <td className="numeral-serif px-4 py-3 text-right text-ink">{value}</td>
                     </tr>
                   ))}
                 </tbody>

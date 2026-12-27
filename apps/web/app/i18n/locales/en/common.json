@@ -609,7 +609,8 @@
       "noDataSales": "No data sales — ever.",
       "noPayToWin": "No pay-to-win or pay-to-boost.",
       "noPremiumTier": "No premium tier that affects matching.",
-      "noPurchasableInvites": "No purchasable invites."
+      "noPurchasableInvites": "No purchasable invites.",
+      "eyebrow": "The promises"
     },
     "financialsTitle": "Monthly financials",
     "financialsBody": "We commit to publishing our financials monthly: costs, donations and runway. The figures below are the current state of that publication.",
@@ -639,7 +640,8 @@
     "donationsBody": "Donations are always optional and never gate features or matching. This build has no payment integration wired up: the Funding & Promises page and donation policy are live, while the payment rails themselves (and their consumer-law review) are a deliberate later step.",
     "moreTitle": "Related",
     "moreTransparency": "See the transparency page",
-    "moreGuidelines": "Read the community guidelines"
+    "moreGuidelines": "Read the community guidelines",
+    "pullQuote": "No ads, no data sales, no pay-to-win — the income model is the promise."
   },
   "safetyResources": {
     "title": "Safety & Support",
@@ -651,7 +653,8 @@
       "reportBlockEverywhere": "Report and block are available everywhere a member appears — introduction cards and conversations.",
       "blockIsBilateral": "Blocking is bilateral and quiet: the other person is never told who blocked them.",
       "reportIsPrivate": "Reporting is notice-and-action: your identity is never revealed to the member you report.",
-      "humanModeration": "Human moderation, with published transparency reports and an internal appeals process."
+      "humanModeration": "Human moderation, with published transparency reports and an internal appeals process.",
+      "eyebrow": "The model as built"
     },
     "meetTitle": "Meeting safely",
     "meet": {
@@ -666,7 +669,8 @@
     "resourcesBody": "We are building out a list of external support resources, per language community. For now, the in-app tools above are the primary channels, and your local emergency services come first in an emergency.",
     "moreTitle": "Related",
     "moreGuidelines": "Read the community guidelines",
-    "moreTransparency": "See the transparency page"
+    "moreTransparency": "See the transparency page",
+    "pullQuote": "A block is silent by design — both sides simply stop seeing each other."
   },
   "guidelines": {
     "title": "Community Guidelines",
@@ -707,6 +711,7 @@
     "enforcementTitle": "How we enforce",
     "enforcementBody": "Human moderation (funded by the community, never by ads or data sales), published transparency reports, and an internal complaint-and-appeals process. Report and block are available everywhere a member appears, and every member-affecting decision comes with a written statement of reason.",
     "moreSafety": "Safety & support resources",
-    "moreTransparency": "See the transparency page"
+    "moreTransparency": "See the transparency page",
+    "pullQuote": "Unsolicited contact does not exist here."
   }
 }

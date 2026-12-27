@@ -609,7 +609,8 @@
       "noDataSales": "Pas de vente de données — jamais.",
       "noPayToWin": "Pas de pay-to-win ni de pay-to-boost.",
       "noPremiumTier": "Aucun niveau premium qui influence le matchmaking.",
-      "noPurchasableInvites": "Pas d'invitations achatables."
+      "noPurchasableInvites": "Pas d'invitations achatables.",
+      "eyebrow": "Les promesses"
     },
     "financialsTitle": "Finances mensuelles",
     "financialsBody": "Nous nous engageons à publier nos finances chaque mois : coûts, dons et runway. Les chiffres ci-dessous sont l'état actuel de cette publication.",
@@ -639,7 +640,8 @@
     "donationsBody": "Les dons sont toujours optionnels et ne bloquent jamais les fonctionnalités ni le matchmaking. Cette build n'a aucune intégration de paiement branchée : la page Financement & promesses et la politique de dons sont en ligne, tandis que les rails de paiement eux-mêmes (et leur revue en droit de la consommation) sont une étape ultérieure délibérée.",
     "moreTitle": "Liés",
     "moreTransparency": "Voir la page transparence",
-    "moreGuidelines": "Lire les règles de la communauté"
+    "moreGuidelines": "Lire les règles de la communauté",
+    "pullQuote": "Ni publicité, ni vente de données, ni pay-to-win — le modèle économique est la promesse."
   },
   "safetyResources": {
     "title": "Sécurité & assistance",
@@ -651,7 +653,8 @@
       "reportBlockEverywhere": "Signaler et bloquer sont disponibles partout où un membre apparaît — cartes de présentation et conversations.",
       "blockIsBilateral": "Le blocage est bilatéral et discret : on ne dit jamais à l'autre qui l'a bloqué.",
       "reportIsPrivate": "Le signalement est notice-and-action : votre identité n'est jamais révélée au membre que vous signalez.",
-      "humanModeration": "Une modération humaine, avec des rapports de transparence publiés et une procédure de recours interne."
+      "humanModeration": "Une modération humaine, avec des rapports de transparence publiés et une procédure de recours interne.",
+      "eyebrow": "Le modèle tel qu'il est construit"
     },
     "meetTitle": "Rencontrer en sécurité",
     "meet": {
@@ -666,7 +669,8 @@
     "resourcesBody": "Nous mettons en place une liste de ressources d'assistance externes, par communauté linguistique. Pour l'instant, les outils in-app ci-dessus sont les canaux principaux, et les services d'urgence de votre pays passent en premier en cas d'urgence.",
     "moreTitle": "Liés",
     "moreGuidelines": "Lire les règles de la communauté",
-    "moreTransparency": "Voir la page transparence"
+    "moreTransparency": "Voir la page transparence",
+    "pullQuote": "Un blocage est silencieux par conception — les deux côtés ne se voient tout simplement plus."
   },
   "guidelines": {
     "title": "Règles de la communauté",
@@ -707,6 +711,7 @@
     "enforcementTitle": "Comment nous faisons respecter",
     "enforcementBody": "Une modération humaine (financée par la communauté, jamais par des publicités ou des ventes de données), des rapports de transparence publiés, et une procédure interne de réclamation et de recours. Signaler et bloquer sont disponibles partout où un membre apparaît, et chaque décision touchant un membre s'accompagne d'un énoncé motivé écrit.",
     "moreSafety": "Ressources sécurité & assistance",
-    "moreTransparency": "Voir la page transparence"
+    "moreTransparency": "Voir la page transparence",
+    "pullQuote": "Le contact non sollicité n'existe pas ici."
   }
 }

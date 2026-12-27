@@ -6,6 +6,9 @@ import type { Locale } from "@bowerbird/contracts";
 import { isSupportedLocale } from "~/i18n/locales";
 import { PublicPage } from "~/components/public/PublicPage";
 import { CheckMark } from "~/components/ui/CheckMark";
+import { Eyebrow } from "~/components/ui/Eyebrow";
+import { PullQuote } from "~/components/ui/PullQuote";
+import { PressedLeaf } from "~/components/ui/motifs";
 
 /**
  * The safety & support page (spec §4.6 / §6, TODO P4-3) — public, no session
@@ -30,6 +33,7 @@ export default function SafetyPage() {
       locale={locale}
       title={t("safetyResources.title")}
       lede={t("safetyResources.intro")}
+      ledeDropCap
       sections={[
         { id: "safety-built-in", label: t("safetyResources.builtInTitle") },
         { id: "safety-meet", label: t("safetyResources.meetTitle") },
@@ -42,22 +46,30 @@ export default function SafetyPage() {
           {t("safetyResources.builtInTitle")}
         </h2>
         <p className="leading-relaxed text-ink-muted">{t("safetyResources.builtInBody")}</p>
-        <ul className="flex flex-col gap-2 text-body text-ink">
-          {(
-            [
-              "bilateralOptIn",
-              "reportBlockEverywhere",
-              "blockIsBilateral",
-              "reportIsPrivate",
-              "humanModeration",
-            ] as const
-          ).map((key) => (
-            <li key={key} className="flex items-start gap-2">
-              <CheckMark className="mt-1 h-4 w-4 shrink-0 text-olive" />
-              <span>{t(`safetyResources.builtIn.${key}`)}</span>
-            </li>
-          ))}
-        </ul>
+        {/* The safety model as built — the machinery on a printed plate
+            (plate treatment P6-2), checked off rather than promised. */}
+        <div className="plate-panel flex flex-col gap-3 p-5">
+          <Eyebrow motif={<PressedLeaf className="h-4 w-4 text-olive" />}>
+            {t("safetyResources.builtIn.eyebrow")}
+          </Eyebrow>
+          <ul className="flex flex-col gap-2 text-body text-ink">
+            {(
+              [
+                "bilateralOptIn",
+                "reportBlockEverywhere",
+                "blockIsBilateral",
+                "reportIsPrivate",
+                "humanModeration",
+              ] as const
+            ).map((key) => (
+              <li key={key} className="flex items-start gap-2">
+                <CheckMark className="mt-1 h-4 w-4 shrink-0 text-olive" />
+                <span>{t(`safetyResources.builtIn.${key}`)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <PullQuote>{t("safetyResources.pullQuote")}</PullQuote>
       </section>
 
       <section aria-labelledby="safety-meet" className="flex flex-col gap-3">

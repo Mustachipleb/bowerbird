@@ -5,6 +5,7 @@ import type { Locale } from "@bowerbird/contracts";
 
 import { isSupportedLocale } from "~/i18n/locales";
 import { PublicPage } from "~/components/public/PublicPage";
+import { PullQuote } from "~/components/ui/PullQuote";
 
 /**
  * The community guidelines page (spec §6, TODO P4-3) — public, no session
@@ -28,18 +29,16 @@ export default function GuidelinesPage() {
       locale={locale}
       title={t("guidelines.title")}
       lede={t("guidelines.intro")}
+      ledeDropCap
       sections={[
         { id: "guidelines-cocreation", label: t("guidelines.coCreationTitle") },
         { id: "guidelines-principles", label: t("guidelines.principlesTitle") },
         { id: "guidelines-enforcement", label: t("guidelines.enforcementTitle") },
       ]}
     >
-      {/* The honest co-creation status: a quiet tinted panel, stated
-          plainly — founding-team draft, co-creation still ahead. */}
-      <section
-        aria-labelledby="guidelines-cocreation"
-        className="rounded-card border border-rule bg-panel p-5"
-      >
+      {/* The honest co-creation status: a printed plate, stated plainly —
+          founding-team draft, co-creation still ahead (P6-2). */}
+      <section aria-labelledby="guidelines-cocreation" className="plate-panel p-5">
         <h2 id="guidelines-cocreation" className="font-serif text-h3 text-ink">
           {t("guidelines.coCreationTitle")}
         </h2>
@@ -50,7 +49,8 @@ export default function GuidelinesPage() {
         <h2 id="guidelines-principles" className="font-serif text-h2 text-ink">
           {t("guidelines.principlesTitle")}
         </h2>
-        <ul className="flex flex-col gap-4 text-body text-ink-muted">
+        <PullQuote>{t("guidelines.pullQuote")}</PullQuote>
+        <ul className="principles-list flex flex-col gap-4 text-body text-ink-muted">
           {(
             [
               "respect",

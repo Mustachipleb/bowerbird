@@ -144,3 +144,117 @@
     }
   }
 }
+
+@layer components {
+  /* --------------------------------------------------------------------
+   * Paper as material (HANDOFF §5A, character pass P6-2). Everything here
+   * is built CSS only (CSP: no inline styles), painted with the semantic
+   * tokens above (Dark Reader friendly), and carries no motion at all
+   * (reduced-motion safe by construction).
+   * ------------------------------------------------------------------ */
+
+  /* Printed-plate double hairline rules. */
+  .rule-double-t {
+    border-top: 4px double var(--color-rule);
+  }
+  .rule-double-b {
+    border-bottom: 4px double var(--color-rule);
+  }
+
+  /* Subtle paper grain: two cross-hatched fibre directions at ~2% ink.
+   * Background texture only — never an opacity hack on text (§6). */
+  .paper-grain {
+    background-image: repeating-linear-gradient(
+        0deg,
+        rgb(42 33 27 / 0.02) 0 1px,
+        transparent 1px 4px
+      ),
+      repeating-linear-gradient(90deg, rgb(42 33 27 / 0.015) 0 1px, transparent 1px 5px);
+  }
+
+  /* Field-notebook margin rule: one soft clay hairline down the reading
+   * column, from `md` up (narrower screens are already margin-to-margin). */
+  @media (min-width: 48rem) {
+    .margin-rule {
+      background-image: linear-gradient(
+        to right,
+        transparent 0 2rem,
+        var(--color-clay-soft) 2rem calc(2rem + 1px),
+        transparent calc(2rem + 1px)
+      );
+    }
+  }
+
+  /* Tinted "printed plate": panel tint framed by double rules — promises,
+   * specimens and other things meant to be read as a set piece. */
+  .plate-panel {
+    background-color: var(--color-panel);
+    border-top: 4px double var(--color-rule);
+    border-bottom: 4px double var(--color-rule);
+  }
+
+  /* Italic serif for captions and marginalia. */
+  .caption-serif {
+    font-family: var(--font-serif);
+    font-style: italic;
+  }
+
+  /* Drop cap: the opening paragraph of a public article. */
+  .drop-cap::first-letter {
+    float: left;
+    padding-right: 0.12em;
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: 3.1em;
+    line-height: 0.82;
+    color: var(--color-clay);
+  }
+
+  /* Pull-quote plate: an excerpt set as publication typography. */
+  .pull-quote {
+    border-top: 4px double var(--color-rule);
+    border-bottom: 4px double var(--color-rule);
+    font-family: var(--font-serif);
+    font-style: italic;
+  }
+
+  /* Footnote-style aside: hairline marginalia rule (the sprig marker is
+   * the component's job — see components/ui/Footnote.tsx). */
+  .footnote-aside {
+    border-left: 1px solid var(--color-rule);
+  }
+
+  /* Oversized serif numeral for figures and step numbers. */
+  .numeral-serif {
+    font-family: var(--font-serif);
+    font-weight: 450;
+    letter-spacing: -0.01em;
+  }
+
+  /* Broadsheet table: heavy rules top and bottom, hairlines between rows
+   * and columns — the transparency figures as a newspaper table. */
+  .broadsheet {
+    border-top: 4px double var(--color-rule);
+    border-bottom: 4px double var(--color-rule);
+  }
+  .broadsheet tr + tr {
+    border-top: 1px solid var(--color-rule);
+  }
+  .broadsheet tr > * + * {
+    border-left: 1px solid var(--color-rule);
+  }
+
+  /* Process steps with oversized serif markers (list semantics kept —
+   * only the marker typography changes). */
+  .steps-serif > li::marker {
+    font-family: var(--font-serif);
+    font-size: 1.45em;
+    color: var(--color-clay);
+  }
+
+  /* Principles separated by double hairlines (guidelines list). */
+  .principles-list > li + li {
+    border-top: 4px double var(--color-rule);
+    padding-top: 1rem;
+  }
+}
