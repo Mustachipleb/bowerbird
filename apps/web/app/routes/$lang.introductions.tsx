@@ -55,9 +55,14 @@ function IntroductionsContent({ locale }: { locale: Locale }) {
     onSuccess: () => {
       // The response is identical whether or not the recipient reciprocated
       // (spec §4.3 — no leakage), so the truth is refetched: today's set
-      // (interest-used / pending / closure) and the match list.
+      // (interest-used / pending / closure), the match list, and the
+      // conversations — a mutual yes opens a conversation in the same
+      // transaction, and the matches section links toward it (screenshot
+      // tour, 2026-12-27: without this the "Open gesprek" link never
+      // appeared after an in-place match).
       void queryClient.invalidateQueries({ queryKey: ["introductions/today"] });
       void queryClient.invalidateQueries({ queryKey: ["matches"] });
+      void queryClient.invalidateQueries({ queryKey: ["conversations"] });
     },
   });
 
