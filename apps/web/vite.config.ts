@@ -49,8 +49,8 @@ export default defineConfig({
         // package.json auto-fill and is dropped from the emitted JSON.
         description: undefined,
         lang: undefined,
-        theme_color: "#065f46", // Tailwind emerald-800 — the brand
-        background_color: "#fafaf9", // Tailwind stone-50 — the page background
+        theme_color: "#9c4221", // terracotta primary — the brand (design.md §3.1)
+        background_color: "#faf5ee", // warm paper — the page background
         display: "standalone",
         // "/" is the locale-redirect route (home.tsx → /nl): install entries
         // land on the visitor's default locale, never on a stale deep link.
@@ -67,15 +67,17 @@ export default defineConfig({
           },
         ],
       },
-      workbox: {
+      injectManifest: {
         // React Router writes the client build to build/client (its own
         // outDir convention); glob exactly that directory. Build artefacts
         // only — the SW registers no runtimeCaching, so /api and
-        // /api/photos/* are always network-only.
+        // /api/photos/* are always network-only. NOTE: in injectManifest
+        // mode these glob options live under `injectManifest` (the
+        // `workbox` section belongs to generateSW) — workbox's default
+        // pattern set has no woff2, so fonts would silently drop out of
+        // the precache if left there.
         globDirectory: CLIENT_BUILD_DIR,
         globPatterns: ["**/*.{js,css,html,png,svg,ico,woff2}"],
-      },
-      injectManifest: {
         // The SPA shell. React Router writes index.html only AFTER every
         // plugin's closeBundle has run (its `buildApp` prerender hook), so
         // the build-dir glob above cannot see it — and the navigation
