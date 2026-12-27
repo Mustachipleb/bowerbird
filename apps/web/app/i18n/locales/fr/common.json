@@ -2,6 +2,9 @@
   "language": {
     "label": "Choisis ta langue"
   },
+  "a11y": {
+    "skipToContent": "Aller au contenu"
+  },
   "notFound": {
     "title": "Page introuvable",
     "body": "Cette page n'existe (pas encore).",
@@ -14,9 +17,12 @@
     "goToAccount": "Va à ton compte",
     "doors": "Que veux-tu faire ?",
     "haveInvite": "J'ai une invitation",
+    "haveInviteHint": "Saisis ton code et prépare ton bower.",
     "areMember": "Je suis déjà membre",
+    "areMemberHint": "Connecte-toi avec ton e-mail — nous t'envoyons un lien de connexion.",
     "interestTitle": "Pas encore d'invitation ?",
-    "interestBody": "Fais savoir que ça t'intéresse. Nous sélectionnons par cohorte selon des critères publiés, en priorisant les groupes sous-représentés pour l'équilibre. Il n'y a pas de position dans une file d'attente ni de numéro à suivre — juste de la patience."
+    "interestBody": "Fais savoir que ça t'intéresse. Nous sélectionnons par cohorte selon des critères publiés, en priorisant les groupes sous-représentés pour l'équilibre. Il n'y a pas de position dans une file d'attente ni de numéro à suivre — juste de la patience.",
+    "interestNotice": "Pas de numéro dans la file, pas de compte à rebours : ton intérêt attend simplement la prochaine cohorte."
   },
   "join": {
     "title": "Connexion des membres",

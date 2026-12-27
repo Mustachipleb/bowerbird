@@ -2,6 +2,9 @@
   "language": {
     "label": "Choose your language"
   },
+  "a11y": {
+    "skipToContent": "Skip to content"
+  },
   "notFound": {
     "title": "Page not found",
     "body": "This page doesn't exist (yet).",
@@ -14,9 +17,12 @@
     "goToAccount": "Go to your account",
     "doors": "What would you like to do?",
     "haveInvite": "I have an invite",
+    "haveInviteHint": "Enter your code and set up your bower.",
     "areMember": "I'm already a member",
+    "areMemberHint": "Sign in with your email — we'll send you a magic link.",
     "interestTitle": "No invite yet?",
-    "interestBody": "Let us know you're interested. We select per cohort on published criteria, prioritising under-represented groups for balance. There is no queue position and no number to track — just patience."
+    "interestBody": "Let us know you're interested. We select per cohort on published criteria, prioritising under-represented groups for balance. There is no queue position and no number to track — just patience.",
+    "interestNotice": "No queue number, no countdown: your interest simply waits for the next cohort."
   },
   "join": {
     "title": "Member sign-in",

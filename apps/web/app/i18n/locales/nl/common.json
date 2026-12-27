@@ -2,6 +2,9 @@
   "language": {
     "label": "Kies je taal"
   },
+  "a11y": {
+    "skipToContent": "Naar de inhoud"
+  },
   "notFound": {
     "title": "Pagina niet gevonden",
     "body": "Deze pagina bestaat (nog) niet.",
@@ -14,9 +17,12 @@
     "goToAccount": "Naar je account",
     "doors": "Wat wil je doen?",
     "haveInvite": "Ik heb een uitnodiging",
+    "haveInviteHint": "Vul je code in en stel je bower in.",
     "areMember": "Ik ben al lid",
+    "areMemberHint": "Log in met je e-mailadres — we sturen je een inloglink.",
     "interestTitle": "Nog geen uitnodiging?",
-    "interestBody": "Laat weten dat je interesse hebt. We selecteren per reeks op openbaar gepubliceerde criteria, met prioriteit voor ondervertegenwoordigde groepen voor de balans. Er is geen positie in een wachtrij en geen nummer dat je kunt volgen — alleen geduld."
+    "interestBody": "Laat weten dat je interesse hebt. We selecteren per reeks op openbaar gepubliceerde criteria, met prioriteit voor ondervertegenwoordigde groepen voor de balans. Er is geen positie in een wachtrij en geen nummer dat je kunt volgen — alleen geduld.",
+    "interestNotice": "Geen wachtrijnummer, geen aftelklok: je interesse wacht gewoon op de volgende reeks."
   },
   "join": {
     "title": "Inloggen als lid",
