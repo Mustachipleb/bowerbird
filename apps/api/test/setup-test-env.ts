@@ -29,3 +29,9 @@ process.env.LOG_LEVEL = "silent";
 // run so parallel suites never see each other's artifacts.
 process.env.STORAGE_DRIVER = "local";
 process.env.STORAGE_LOCAL_DIR = join(tmpdir(), `bowerbird-photos-test-${randomUUID()}`);
+
+// JOBS_ENABLED=false: the pg-boss scheduler must not race the tests — they
+// drive daily-set generation directly (DailySetsService.generateForDay) and
+// assert idempotency themselves. Forced, like MAIL_MODE, so a surrounding
+// shell export cannot re-enable background jobs mid-suite.
+process.env.JOBS_ENABLED = "false";

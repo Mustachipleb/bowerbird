@@ -4,14 +4,15 @@ import { ConfigService } from "@nestjs/config";
 import { AuthModule } from "../auth/auth.module.js";
 import type { Env } from "../config/env.js";
 
-import { PhotosController } from "./photos.controller.js";
+import { PhotoAccessController, PhotosController } from "./photos.controller.js";
 import { PhotosService } from "./photos.service.js";
 import { STORAGE_DRIVER, createStorageDriver, type StorageDriver } from "./storage.js";
 
-/** Member photos: sharp pipeline, storage drivers (local | S3), owner-only API. */
+/** Member photos: sharp pipeline, storage drivers (local | S3), owner API +
+ *  M3 cross-member byte access (gated on today's introductions/matches). */
 @Module({
   imports: [AuthModule],
-  controllers: [PhotosController],
+  controllers: [PhotosController, PhotoAccessController],
   providers: [
     PhotosService,
     {

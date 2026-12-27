@@ -150,6 +150,8 @@ export const interestRequestSchema = z.object({
   toUserId: z.uuid(),
 });
 
+export type InterestRequest = z.infer<typeof interestRequestSchema>;
+
 /**
  * The only success response: acceptance of the request. The response is
  * identical whether or not the recipient has seen the sender today, and

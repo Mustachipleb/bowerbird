@@ -72,6 +72,22 @@ export const envSchema = z
     S3_ACCESS_KEY_ID: optionalText,
     S3_SECRET_ACCESS_KEY: optionalText,
 
+    // --- Matching (M3, spec §4.2/§4.3) ------------------------------------------
+    /** Daily set size target. Product clamp 3..5 (contracts
+     *  DAILY_SET_SIZE_MIN/MAX); fewer eligible candidates → show all, never
+     *  padded. Validated here so a misconfiguration fails fast at startup. */
+    DAILY_SET_SIZE: z.coerce.number().int().min(3).max(5).default(5),
+    /** Pending-interest lifetime in days (product decision 2026-12-26: 7,
+     *  configurable). The contracts' INTEREST_TTL_DAYS is the default. */
+    INTEREST_TTL_DAYS: z.coerce.number().int().positive().default(7),
+    /** pg-boss job runner (daily set scheduling, round closures). Integration
+     *  tests set false — they drive generation directly and must not race a
+     *  background scheduler. */
+    JOBS_ENABLED: z
+      .enum(["true", "false"])
+      .default("true")
+      .transform((value) => value === "true"),
+
     // --- Logging (audit F8) ------------------------------------------------------
     /** Pino level override; per-NODE_ENV defaults apply when unset (test:
      *  silent, production: info, development: debug). */

@@ -483,7 +483,7 @@ _Done 2026-12-27 (local commit)._
 - Gates at this commit: API tsc + lint + 170 unit (92 + 78); contracts
   gained a `PaceCard` type export (types only).
 
-### [ ] P1-3 — Daily set generation job + API
+### [x] P1-3 — Daily set generation job + API
 
 - Add pg-boss with Postgres queue/worker setup (`apps/api/src/jobs/` or
   matching module); schedule daily generation at 04:00 `Europe/Brussels`
@@ -508,6 +508,57 @@ _Done 2026-12-27 (local commit)._
   interest via response timing/data; session guards; ownership.
 - Acceptance: integration tests green; job idempotent; no endpoint exposes
   email or private data; contracts validated client-side.
+
+*Done 2026-12-27 (local commit).*
+- **pg-boss** (`src/jobs/`): `PgBossService` owns the lifecycle (lazy
+  start, one instance per process, stopped on shutdown; `JOBS_ENABLED`
+  env gate — integration/e2e suites force `false` so no background
+  scheduler can race assertions). `MatchingJobsService` registers the
+  `matching:daily-sets` schedule at `0 4 * * *` with `tz:
+  Europe/Brussels` (product decision) and an idempotent work handler;
+  M4's archive job will reuse `JobsModule`. Operator script
+  `src/scripts/generate-daily-sets.ts` (`node
+  dist/scripts/generate-daily-sets.js [--day YYYY-MM-DD]`) generates for
+  any date — re-runs are always safe.
+- **`DailySetsService`**: generation loads declarations (active,
+  non-deleted; missing profile = fully undeclared — never fake
+  candidates), exposure counts (`daily_introductions` IS the ledger),
+  matched pairs and pending yeses, then runs the pure domain scheduler.
+  Idempotent per member/day: a member with a set is never recomputed
+  (what was shown stays shown), unique viewer+candidate+day rejects
+  concurrent duplicates. `GET today` generates on demand (the resolved
+  "safe idempotent fallback" decision). Reads drop ghost cards (erased
+  candidates) and return only the privacy-floor candidate view.
+- **`InterestsService`**: `expressInterest` runs one transaction —
+  advisory xact lock on the pair (concurrent reciprocal "yes" is exact),
+  recipient-exists+active, recipient-in-today's-set, not-matched,
+  no-earlier-interest, insert (unique from+day is the hard one/day
+  guarantee; 23505 → 409), then the reciprocal-pending-yes check forms
+  the match (ordered pair, both rows linked). Every envelope is generic:
+  no rejection, no recipient state, no enumeration. `history` derives
+  matched/closed entries (pending never appear); closure is derived at
+  read time — no expiry job mutates rows. `listMatches` returns the
+  counterpart behind the same privacy floor.
+- **Endpoints** (`MatchingController`, all session-guarded):
+  `GET /api/me/introductions/today`, `GET /api/me/introductions/history`,
+  `POST /api/me/interests` (201 `{accepted:true}` — identical body
+  whether or not the recipient reciprocated), `GET /api/me/matches`.
+- **Photos**: owner-only lifted safely — new `GET /api/photos/:id`
+  serves bytes to the owner (active account) or a member whose *today's*
+  set includes the owner or with whom they have an active match;
+  "not allowed" and "no such photo" share one 404 envelope. Management
+  routes stay owner-only.
+- **Config**: `DAILY_SET_SIZE` (validated 3–5, default 5),
+  `INTEREST_TTL_DAYS` (default 7), `JOBS_ENABLED` (default true).
+  Contracts gained the `InterestRequest` type export.
+- Tests: 18 integration (full bilateral flow → match; one-per-day incl.
+  DB-unique 23505 → 409; expiry closure sender-only; no pending
+  leakage; matched pairs never re-introduced next day; photo access
+  rules incl. erased owner + ghost-card drop; privacy-floor deep scan
+  on every endpoint; session guards; generation idempotency) +
+  brussels-day DST cases + script parseArgs.
+- Gates: API tsc + lint + 183 unit + 70 integration + 3 e2e; contracts
+  72.
 
 ### [ ] P1-4 — Introductions UI + i18n + accessibility
 

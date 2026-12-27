@@ -27,8 +27,10 @@ const photoIdSchema = z.uuid();
 const photoListSchema = z.array(photoSchema);
 
 /**
- * Member photos (M2). Every endpoint is session-guarded and owner-scoped —
- * M2 has no cross-member photo exposure (that arrives with M3/M4 matching).
+ * Member photos (M2). Management endpoints are session-guarded and
+ * owner-scoped; cross-member byte access (M3) lives in
+ * {@link PhotoAccessController} below and is gated on the viewer's current
+ * introductions/matches.
  */
 @Controller("me/photos")
 @UseGuards(SessionGuard)
@@ -92,5 +94,35 @@ export class PhotosController {
         message: "Photo not found",
       });
     }
+  }
+}
+
+/**
+ * Cross-member photo bytes (M3, TODO P1-3): session-guarded, gated on the
+ * viewer's *today's* daily set or an active match with the owner (see
+ * {@link PhotosService.getForViewer}). "Not allowed" and "no such photo"
+ * share one 404 envelope — access never leaks existence.
+ */
+@Controller("photos")
+@UseGuards(SessionGuard)
+export class PhotoAccessController {
+  constructor(private readonly photos: PhotosService) {}
+
+  /** The photo bytes — authenticated, introductions/matches-gated. */
+  @Get(":id")
+  async file(
+    @CurrentUser() user: User,
+    @Param("id", new ZodPipe(photoIdSchema)) id: string,
+  ): Promise<StreamableFile> {
+    const found = await this.photos.getForViewer(user.id, id);
+    if (found === null) {
+      throw new NotFoundException({
+        code: ErrorCodes.NOT_FOUND,
+        message: "Photo not found",
+      });
+    }
+    // StreamableFile is Nest's binary path: the bytes go out as-is (a raw
+    // Buffer return would be JSON-serialized) with the declared type.
+    return new StreamableFile(found.body, { type: PHOTO_OUTPUT_CONTENT_TYPE });
   }
 }

@@ -11,11 +11,18 @@ import {
   ServiceUnavailableException,
   UnsupportedMediaTypeException,
 } from "@nestjs/common";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull, or } from "drizzle-orm";
 import { ErrorCodes, photoSchema, type Photo } from "@bowerbird/contracts";
 
+import { brusselsDay } from "../matching/brussels-day.js";
 import { DB, type Database } from "../db/db.module.js";
-import { photos, users, type Photo as PhotoRow } from "../db/schema.js";
+import {
+  dailyIntroductions,
+  matches,
+  photos,
+  users,
+  type Photo as PhotoRow,
+} from "../db/schema.js";
 
 import {
   MAX_PHOTOS_PER_MEMBER,
@@ -176,6 +183,66 @@ export class PhotosService {
       .where(and(eq(photos.id, photoId), eq(photos.userId, userId)))
       .limit(1);
     if (row === undefined) return null;
+    return this.loadBytes(row);
+  }
+
+  /**
+   * The photo bytes for a viewer (M3, TODO P1-3): the owner — or a member
+   * whose **today's** daily set includes the owner, or with whom the viewer
+   * has an active match. Everyone else gets null; the controller maps that
+   * to the same 404 envelope as "no such photo", so access never leaks
+   * existence.
+   *
+   * The owner's account must be active: an erased member's photo is served
+   * to no one (the row outlives soft deletion until M5 hard-deletes).
+   */
+  async getForViewer(
+    viewerId: string,
+    photoId: string,
+  ): Promise<{ photo: Photo; body: Buffer } | null> {
+    const [row] = await this.db.select().from(photos).where(eq(photos.id, photoId)).limit(1);
+    if (row === undefined) return null;
+
+    const [owner] = await this.db
+      .select({ id: users.id })
+      .from(users)
+      .where(and(eq(users.id, row.userId), isNull(users.deletedAt)))
+      .limit(1);
+    if (owner === undefined) return null;
+
+    if (row.userId !== viewerId) {
+      const [inTodaySet] = await this.db
+        .select({ id: dailyIntroductions.id })
+        .from(dailyIntroductions)
+        .where(
+          and(
+            eq(dailyIntroductions.viewerUserId, viewerId),
+            eq(dailyIntroductions.candidateUserId, row.userId),
+            eq(dailyIntroductions.day, brusselsDay()),
+          ),
+        )
+        .limit(1);
+      const [matched] = await this.db
+        .select({ id: matches.id })
+        .from(matches)
+        .where(
+          and(
+            eq(matches.status, "active"),
+            or(
+              and(eq(matches.userLowId, viewerId), eq(matches.userHighId, row.userId)),
+              and(eq(matches.userLowId, row.userId), eq(matches.userHighId, viewerId)),
+            ),
+          ),
+        )
+        .limit(1);
+      if (inTodaySet === undefined && matched === undefined) return null;
+    }
+
+    return this.loadBytes(row);
+  }
+
+  /** Fetch the stored bytes for a photo row (metadata/bytes consistency). */
+  private async loadBytes(row: PhotoRow): Promise<{ photo: Photo; body: Buffer }> {
     const body = await this.storage.get(row.storageKey);
     if (body === null) {
       // Metadata without bytes — inconsistent state; surface it, don't hide it.
@@ -225,9 +292,7 @@ export class PhotosService {
     // Artifact is gone; if this delete fails the member can simply retry —
     // a retry finds the row, re-deletes the (idempotent) artifact, and
     // finishes. The 500 it raises is envelope-covered by the global filter.
-    await this.db
-      .delete(photos)
-      .where(and(eq(photos.id, row.id), eq(photos.userId, userId)));
+    await this.db.delete(photos).where(and(eq(photos.id, row.id), eq(photos.userId, userId)));
     return true;
   }
 }
