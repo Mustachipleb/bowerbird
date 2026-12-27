@@ -151,6 +151,11 @@ describe("fieldIssueMessage (audit F3)", () => {
       message: "ageRangeMin must not exceed ageRangeMax",
       params: { rule: "ageRangeOrder" },
     },
+    birthYearAdult: {
+      code: "custom",
+      message: "birthYear must be at least 18 years ago",
+      params: { rule: "birthYearAdult" },
+    },
     unknownRule: { code: "custom", message: "some rule", params: { rule: "noSuchRule" } },
     unknownCode: { code: "some_future_zod_code", message: "who knows" },
   } as const;
@@ -165,6 +170,9 @@ describe("fieldIssueMessage (audit F3)", () => {
     expect(fieldIssueMessage(ISSUES.ageOrder, t)).toBe(
       "De minimumleeftijd mag niet hoger zijn dan de maximumleeftijd.",
     );
+    expect(fieldIssueMessage(ISSUES.birthYearAdult, t)).toBe(
+      "Voer een geboortejaar in dat minstens 18 jaar geleden ligt.",
+    );
   });
 
   it("translates the common issue shapes into French", async () => {
@@ -177,6 +185,9 @@ describe("fieldIssueMessage (audit F3)", () => {
     expect(fieldIssueMessage(ISSUES.ageOrder, t)).toBe(
       "L'âge minimum ne doit pas dépasser l'âge maximum.",
     );
+    expect(fieldIssueMessage(ISSUES.birthYearAdult, t)).toBe(
+      "Indique une année de naissance remontant à au moins 18 ans.",
+    );
   });
 
   it("translates the common issue shapes into English", async () => {
@@ -188,6 +199,9 @@ describe("fieldIssueMessage (audit F3)", () => {
     expect(fieldIssueMessage(ISSUES.notAnInt, t)).toBe("Enter a valid number.");
     expect(fieldIssueMessage(ISSUES.ageOrder, t)).toBe(
       "The minimum age must not exceed the maximum age.",
+    );
+    expect(fieldIssueMessage(ISSUES.birthYearAdult, t)).toBe(
+      "Enter a birth year from at least 18 years ago.",
     );
   });
 

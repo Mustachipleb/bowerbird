@@ -14,6 +14,7 @@ interface TemplateContent {
   heading: string;
   intro: string;
   cta: string;
+  /** May contain the `{{minutes}}` placeholder (the configured TTL). */
   outro: string;
 }
 
@@ -26,7 +27,7 @@ const TEMPLATES: Record<MagicLinkKind, Record<Locale, TemplateContent>> = {
         "Je hebt een uitnodiging ingewisseld. Klik op de knop hieronder om je account te activeren.",
       cta: "Activeer je account",
       outro:
-        "Deze link is 15 minuten geldig en één keer bruikbaar. Je kunt de link altijd opnieuw aanvragen met je uitnodigingscode.",
+        "Deze link is {{minutes}} minuten geldig en één keer bruikbaar. Je kunt de link altijd opnieuw aanvragen met je uitnodigingscode.",
     },
     fr: {
       subject: "Votre invitation Bowerbird",
@@ -35,7 +36,7 @@ const TEMPLATES: Record<MagicLinkKind, Record<Locale, TemplateContent>> = {
         "Vous avez échangé une invitation. Cliquez sur le bouton ci-dessous pour activer votre compte.",
       cta: "Activez votre compte",
       outro:
-        "Ce lien est valable 15 minutes et utilisable une seule fois. Vous pouvez toujours redemander un lien avec votre code d'invitation.",
+        "Ce lien est valable {{minutes}} minutes et utilisable une seule fois. Vous pouvez toujours redemander un lien avec votre code d'invitation.",
     },
     en: {
       subject: "Your Bowerbird invitation",
@@ -43,7 +44,7 @@ const TEMPLATES: Record<MagicLinkKind, Record<Locale, TemplateContent>> = {
       intro: "You redeemed an invitation. Click the button below to activate your account.",
       cta: "Activate your account",
       outro:
-        "This link is valid for 15 minutes and works once. You can always request a new link with your invite code.",
+        "This link is valid for {{minutes}} minutes and works once. You can always request a new link with your invite code.",
     },
   },
   login: {
@@ -53,7 +54,7 @@ const TEMPLATES: Record<MagicLinkKind, Record<Locale, TemplateContent>> = {
       intro: "Klik op de knop hieronder om in te loggen.",
       cta: "Log in",
       outro:
-        "Deze link is 15 minuten geldig en één keer bruikbaar. Log je niet zelf in? Negeer dan dit bericht — er is niets mis.",
+        "Deze link is {{minutes}} minuten geldig en één keer bruikbaar. Log je niet zelf in? Negeer dan dit bericht — er is niets mis.",
     },
     fr: {
       subject: "Votre lien de connexion Bowerbird",
@@ -61,7 +62,7 @@ const TEMPLATES: Record<MagicLinkKind, Record<Locale, TemplateContent>> = {
       intro: "Cliquez sur le bouton ci-dessous pour vous connecter.",
       cta: "Se connecter",
       outro:
-        "Ce lien est valable 15 minutes et utilisable une seule fois. Vous n'essayez pas de vous connecter ? Ignorez ce message — rien n'est grave.",
+        "Ce lien est valable {{minutes}} minutes et utilisable une seule fois. Vous n'essayez pas de vous connecter ? Ignorez ce message — rien n'est grave.",
     },
     en: {
       subject: "Your Bowerbird sign-in link",
@@ -69,7 +70,7 @@ const TEMPLATES: Record<MagicLinkKind, Record<Locale, TemplateContent>> = {
       intro: "Click the button below to sign in.",
       cta: "Sign in",
       outro:
-        "This link is valid for 15 minutes and works once. Not trying to sign in? Ignore this message — nothing is wrong.",
+        "This link is valid for {{minutes}} minutes and works once. Not trying to sign in? Ignore this message — nothing is wrong.",
     },
   },
 };
@@ -85,9 +86,13 @@ export function renderMagicLinkEmail(
   kind: MagicLinkKind,
   locale: Locale,
   url: string,
+  ttlMinutes: number,
 ): RenderedEmail {
   const t = TEMPLATES[kind][locale];
-  const text = [t.heading, "", t.intro, "", url, "", t.outro].join("\n");
+  // The configured TTL is interpolated, never hardcoded (audit F6): the
+  // email must say what the links actually do.
+  const outro = t.outro.replaceAll("{{minutes}}", String(ttlMinutes));
+  const text = [t.heading, "", t.intro, "", url, "", outro].join("\n");
   const html = `<!doctype html>
 <html lang="${locale}">
   <body style="margin:0;padding:24px;background:#fafaf9;font-family:system-ui,sans-serif;color:#1c1917">
@@ -98,7 +103,7 @@ export function renderMagicLinkEmail(
       <p style="margin:0 0 24px">
         <a href="${url}" style="display:inline-block;background:#065f46;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:500">${t.cta}</a>
       </p>
-      <p style="font-size:0.875rem;line-height:1.6;color:#57534e;margin:0">${t.outro}</p>
+      <p style="font-size:0.875rem;line-height:1.6;color:#57534e;margin:0">${outro}</p>
     </main>
   </body>
 </html>`;

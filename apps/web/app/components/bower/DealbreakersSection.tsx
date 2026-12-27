@@ -15,6 +15,11 @@ import { CheckboxField, Field, SelectInput } from "~/components/ui/Field";
  * The smoking topic carries the conditional deep-dive: "would you quit
  * entirely?" is only asked — and only sent — for occasional smokers
  * (product review 2026-12-26; the server rejects it otherwise).
+ *
+ * Partner declarations ("non-smokers only", "shares my faith", …) only
+ * travel with their own topic — the save drops them without one — so their
+ * controls only appear once the topic is declared, and clearing the topic
+ * clears the partner too (audit F7: no silent drops).
  */
 
 const CHILDREN_POSITIONS = ["want", "dont_want", "unsure"] as const;
@@ -170,7 +175,12 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
             id="bower-smoking-habit"
             error={fieldError(mutation, "dealbreakers.smoking.habit")}
             value={state.smokingHabit}
-            onChange={(event) => set("smokingHabit", event.target.value)}
+            onChange={(event) => {
+              const habit = event.target.value;
+              set("smokingHabit", habit);
+              // Clearing the topic clears its partner declaration with it.
+              if (habit === "") set("smokingPartner", "");
+            }}
             disabled={mutation.isPending}
           >
             <option value="">{t("bower.dealbreakers.notDeclared")}</option>
@@ -196,26 +206,28 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
           </div>
         ) : null}
 
-        <Field
-          label={t("bower.dealbreakers.smokingPartner")}
-          htmlFor="bower-smoking-partner"
-          error={fieldError(mutation, "dealbreakers.smoking.partner")}
-        >
-          <SelectInput
-            id="bower-smoking-partner"
+        {state.smokingHabit !== "" ? (
+          <Field
+            label={t("bower.dealbreakers.smokingPartner")}
+            htmlFor="bower-smoking-partner"
             error={fieldError(mutation, "dealbreakers.smoking.partner")}
-            value={state.smokingPartner}
-            onChange={(event) => set("smokingPartner", event.target.value)}
-            disabled={mutation.isPending}
           >
-            <option value="">{t("bower.dealbreakers.notDeclared")}</option>
-            {SMOKING_PARTNERS.map((option) => (
-              <option key={option} value={option}>
-                {t(`bower.dealbreakers.smokingPartner${cap(option)}`)}
-              </option>
-            ))}
-          </SelectInput>
-        </Field>
+            <SelectInput
+              id="bower-smoking-partner"
+              error={fieldError(mutation, "dealbreakers.smoking.partner")}
+              value={state.smokingPartner}
+              onChange={(event) => set("smokingPartner", event.target.value)}
+              disabled={mutation.isPending}
+            >
+              <option value="">{t("bower.dealbreakers.notDeclared")}</option>
+              {SMOKING_PARTNERS.map((option) => (
+                <option key={option} value={option}>
+                  {t(`bower.dealbreakers.smokingPartner${cap(option)}`)}
+                </option>
+              ))}
+            </SelectInput>
+          </Field>
+        ) : null}
       </fieldset>
 
       <fieldset className="flex flex-col gap-4">
@@ -229,7 +241,12 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
             id="bower-faith-practice"
             error={fieldError(mutation, "dealbreakers.faith.practice")}
             value={state.faithPractice}
-            onChange={(event) => set("faithPractice", event.target.value)}
+            onChange={(event) => {
+              const practice = event.target.value;
+              set("faithPractice", practice);
+              // Clearing the topic clears its partner declaration with it.
+              if (practice === "") set("faithPartner", "");
+            }}
             disabled={mutation.isPending}
           >
             <option value="">{t("bower.dealbreakers.notDeclared")}</option>
@@ -240,26 +257,28 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
             ))}
           </SelectInput>
         </Field>
-        <Field
-          label={t("bower.dealbreakers.faithPartner")}
-          htmlFor="bower-faith-partner"
-          error={fieldError(mutation, "dealbreakers.faith.partner")}
-        >
-          <SelectInput
-            id="bower-faith-partner"
+        {state.faithPractice !== "" ? (
+          <Field
+            label={t("bower.dealbreakers.faithPartner")}
+            htmlFor="bower-faith-partner"
             error={fieldError(mutation, "dealbreakers.faith.partner")}
-            value={state.faithPartner}
-            onChange={(event) => set("faithPartner", event.target.value)}
-            disabled={mutation.isPending}
           >
-            <option value="">{t("bower.dealbreakers.notDeclared")}</option>
-            {FAITH_PARTNERS.map((option) => (
-              <option key={option} value={option}>
-                {t(`bower.dealbreakers.faithPartner${cap(option)}`)}
-              </option>
-            ))}
-          </SelectInput>
-        </Field>
+            <SelectInput
+              id="bower-faith-partner"
+              error={fieldError(mutation, "dealbreakers.faith.partner")}
+              value={state.faithPartner}
+              onChange={(event) => set("faithPartner", event.target.value)}
+              disabled={mutation.isPending}
+            >
+              <option value="">{t("bower.dealbreakers.notDeclared")}</option>
+              {FAITH_PARTNERS.map((option) => (
+                <option key={option} value={option}>
+                  {t(`bower.dealbreakers.faithPartner${cap(option)}`)}
+                </option>
+              ))}
+            </SelectInput>
+          </Field>
+        ) : null}
       </fieldset>
 
       <fieldset className="flex flex-col gap-4">
@@ -275,7 +294,12 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
             id="bower-politics-engagement"
             error={fieldError(mutation, "dealbreakers.politics.engagement")}
             value={state.politicsEngagement}
-            onChange={(event) => set("politicsEngagement", event.target.value)}
+            onChange={(event) => {
+              const engagement = event.target.value;
+              set("politicsEngagement", engagement);
+              // Clearing the topic clears its partner declaration with it.
+              if (engagement === "") set("politicsPartner", "");
+            }}
             disabled={mutation.isPending}
           >
             <option value="">{t("bower.dealbreakers.notDeclared")}</option>
@@ -286,26 +310,28 @@ export function DealbreakersSection({ profile }: { profile: Profile }) {
             ))}
           </SelectInput>
         </Field>
-        <Field
-          label={t("bower.dealbreakers.politicsPartner")}
-          htmlFor="bower-politics-partner"
-          error={fieldError(mutation, "dealbreakers.politics.partner")}
-        >
-          <SelectInput
-            id="bower-politics-partner"
+        {state.politicsEngagement !== "" ? (
+          <Field
+            label={t("bower.dealbreakers.politicsPartner")}
+            htmlFor="bower-politics-partner"
             error={fieldError(mutation, "dealbreakers.politics.partner")}
-            value={state.politicsPartner}
-            onChange={(event) => set("politicsPartner", event.target.value)}
-            disabled={mutation.isPending}
           >
-            <option value="">{t("bower.dealbreakers.notDeclared")}</option>
-            {POLITICS_PARTNERS.map((option) => (
-              <option key={option} value={option}>
-                {t(`bower.dealbreakers.politicsPartner${cap(option)}`)}
-              </option>
-            ))}
-          </SelectInput>
-        </Field>
+            <SelectInput
+              id="bower-politics-partner"
+              error={fieldError(mutation, "dealbreakers.politics.partner")}
+              value={state.politicsPartner}
+              onChange={(event) => set("politicsPartner", event.target.value)}
+              disabled={mutation.isPending}
+            >
+              <option value="">{t("bower.dealbreakers.notDeclared")}</option>
+              {POLITICS_PARTNERS.map((option) => (
+                <option key={option} value={option}>
+                  {t(`bower.dealbreakers.politicsPartner${cap(option)}`)}
+                </option>
+              ))}
+            </SelectInput>
+          </Field>
+        ) : null}
       </fieldset>
 
       <Field

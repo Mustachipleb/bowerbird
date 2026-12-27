@@ -259,6 +259,29 @@ describe("Bower: profiles + photos (integration)", () => {
     expect(res.body.code).toBe("validation_failed");
   });
 
+  it("rejects an inversion created across partial PUTs (merged check, audit F6)", async () => {
+    // Start from a clean pair, then store only the max…
+    await withSession(alice.cookie)
+      .put("/api/me/profile")
+      .send({ ageRangeMin: null, ageRangeMax: 30 })
+      .expect(200);
+
+    // …and invert it with a second, partial PUT: the schema only sees one
+    // bound here, so the service validates the merged state against the
+    // stored row and answers the same field-scoped envelope.
+    const res = await withSession(alice.cookie)
+      .put("/api/me/profile")
+      .send({ ageRangeMin: 40 })
+      .expect(400);
+    expect(res.body.code).toBe("validation_failed");
+    expect(res.body.fields.ageRangeMin[0].params.rule).toBe("ageRangeOrder");
+
+    // The rejected partial PUT never landed: the stored pair is untouched.
+    const profile = await withSession(alice.cookie).get("/api/me/profile").expect(200);
+    expect(profile.body.ageRangeMin).toBeNull();
+    expect(profile.body.ageRangeMax).toBe(30);
+  });
+
   it("rejects willingToQuit for non-occasional smokers (conditional rule)", async () => {
     const res = await withSession(alice.cookie)
       .put("/api/me/profile")

@@ -53,11 +53,23 @@ export const relationshipStyleSchema = z.enum(["monogamous", "open", "polyamorou
 export type RelationshipStyle = z.infer<typeof relationshipStyleSchema>;
 
 /** Declaration data for mutual age-range matching (spec §4.2 layer 1). */
+export const BIRTH_YEAR_EARLIEST = 1900;
+
+/**
+ * Birth year is declaration data for matching only. The "at least 18 years
+ * ago" bound is evaluated at parse time, not once at import: the schema
+ * stays correct across a year boundary without a deploy (audit F6), and the
+ * bound rides a stable rule param so the web can localise it
+ * (`errors.rules.birthYearAdult`).
+ */
 export const birthYearSchema = z
   .number()
   .int()
-  .min(1900)
-  .max(new Date().getFullYear() - 18);
+  .min(BIRTH_YEAR_EARLIEST)
+  .refine((year) => year <= new Date().getFullYear() - 18, {
+    message: "birthYear must be at least 18 years ago",
+    params: { rule: "birthYearAdult" },
+  });
 
 /** Coarse, self-declared — never precise geolocation (spec §3). */
 export const citySchema = z.string().trim().min(2).max(80);
@@ -172,9 +184,11 @@ export const QUESTIONNAIRE_VALUES = [
 ] as const;
 
 /** Pick up to 5 — no ranking within the picks; they are all "yours". */
+export const QUESTIONNAIRE_MAX_VALUES = 5;
+
 export const questionnaireValuesSchema = z
   .array(z.enum(QUESTIONNAIRE_VALUES))
-  .max(5)
+  .max(QUESTIONNAIRE_MAX_VALUES)
   .refine((values) => new Set(values).size === values.length, {
     message: "Values must be unique",
     params: { rule: "valuesUnique" },
@@ -203,6 +217,13 @@ export type Questionnaire = z.infer<typeof questionnaireSchema>;
  * PUT /api/me/profile sends only the sections being saved — every field is
  * optional, and omitted fields are left untouched (the editor saves section
  * by section; spec §4.1: built up over weeks, never all at once).
+ *
+ * Clearing semantics are uniform: scalar fields accept `null` ("not declared
+ * (yet)"); the structured `dealbreakers`/`questionnaire` are never nullable —
+ * clearing one means sending the empty object `{}` (omitted topics are
+ * dropped), and the service normalises a `null` attraction to the empty set
+ * `[]`. The stored/wire shape is always an object/array for these, never
+ * NULL (profileSchema enforces it).
  */
 export const profileUpdateSchema = z
   .object({

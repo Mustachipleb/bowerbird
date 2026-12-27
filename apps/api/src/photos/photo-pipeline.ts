@@ -1,18 +1,24 @@
 import sharp from "sharp";
 
+import { PHOTO_LIMITS } from "@bowerbird/contracts";
+
 /**
  * The photo pipeline (architecture §4): every upload is re-encoded with
  * sharp — EXIF/GPS metadata is dropped, orientation is applied, dimensions
  * are capped, and the output is always JPEG. The original bytes never reach
  * storage, so neither location data nor camera fingerprints survive an upload.
+ *
+ * The limits themselves live in `packages/contracts` (PHOTO_LIMITS) so the
+ * API's enforcement and the web's display share one source (audit F4/F6);
+ * the names below are the pipeline's internal vocabulary.
  */
 
 /** Reject anything larger before decoding (multer enforces the same cap). */
-export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+export const MAX_UPLOAD_BYTES = PHOTO_LIMITS.maxUploadBytes;
 /** Longest edge of the stored artifact. */
-export const MAX_PHOTO_EDGE_PX = 1600;
+export const MAX_PHOTO_EDGE_PX = PHOTO_LIMITS.maxEdgePx;
 /** M2 cap; enforced in PhotosService (spec §4.1: a few good photos, not a gallery). */
-export const MAX_PHOTOS_PER_MEMBER = 6;
+export const MAX_PHOTOS_PER_MEMBER = PHOTO_LIMITS.maxPerMember;
 
 export const PHOTO_OUTPUT_CONTENT_TYPE = "image/jpeg";
 

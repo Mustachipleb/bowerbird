@@ -10,7 +10,8 @@ import NotFoundPage from "~/components/NotFoundPage";
  * instance and <html lang> in sync with it, and renders the locale's pages.
  *
  * In SPA mode only the root route may carry a loader, so locale handling is
- * necessarily client-side. TODO(M1): per-locale pre-rendering for landing pages.
+ * necessarily client-side; per-locale pre-rendering of the landing pages is a
+ * candidate for M6 launch readiness (architecture §3), not a current gap.
  */
 
 /** Localized document title + meta description per locale (audit F3). */

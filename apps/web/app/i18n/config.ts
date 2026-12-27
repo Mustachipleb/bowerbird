@@ -21,7 +21,9 @@ const resources = Object.fromEntries(
  * translations are available synchronously after init. That keeps it safe for
  * React Router's build-time root render in SPA mode and for Vitest.
  *
- * TODO(M2): per-locale lazy loading + server-side translated emails.
+ * The catalogues are small (a few hundred keys), so per-locale lazy loading
+ * is deliberately not done; revisit if they grow. Server-side emails are
+ * translated too (apps/api `email-templates.ts`).
  */
 void i18n.use(initReactI18next).init({
   resources,

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ChangeEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { Profile } from "@bowerbird/contracts";
 
@@ -15,11 +15,19 @@ import { Field, SelectInput, TextInput } from "~/components/ui/Field";
 const INTENTS = ["relationship", "friends", "open_ended"] as const;
 const STYLES = ["monogamous", "open", "polyamorous", "exploring"] as const;
 
-function numberOrNull(value: string): number | null {
+type NumberField = "birthYear" | "ageRangeMin" | "ageRangeMax";
+
+/**
+ * Parse a numeric input: empty clears the field (null); anything that is not
+ * a whole number is *invalid*, not silently cleared (audit F6: the old
+ * numberOrNull turned "2.5" into null and lost the member's input without a
+ * word). Invalid fields block the save and get a localized error.
+ */
+function parseInteger(value: string): { ok: true; value: number | null } | { ok: false } {
   const trimmed = value.trim();
-  if (trimmed === "") return null;
+  if (trimmed === "") return { ok: true, value: null };
   const parsed = Number(trimmed);
-  return Number.isInteger(parsed) ? parsed : null;
+  return Number.isInteger(parsed) ? { ok: true, value: parsed } : { ok: false };
 }
 
 export function LookingForSection({ profile }: { profile: Profile }) {
@@ -40,20 +48,55 @@ export function LookingForSection({ profile }: { profile: Profile }) {
   const [ageMax, setAgeMax] = useState(
     profile.ageRangeMax === null ? "" : String(profile.ageRangeMax),
   );
+  const [invalid, setInvalid] = useState<Partial<Record<NumberField, boolean>>>({});
 
   // The order rule is validated server-side (shared schema); surface it under
   // the minimum-age control — the refine carries no single field path.
   const ageError =
     fieldError(mutation, "ageRangeMin") ?? fieldError(mutation, "ageRangeMax") ?? fieldError(mutation, "_");
+  const invalidNumber = t("errors.invalidNumber");
+  const birthYearError =
+    fieldError(mutation, "birthYear") ?? (invalid.birthYear === true ? invalidNumber : undefined);
+  const ageMinError = ageError ?? (invalid.ageRangeMin === true ? invalidNumber : undefined);
+  const ageMaxError =
+    fieldError(mutation, "ageRangeMax") ?? (invalid.ageRangeMax === true ? invalidNumber : undefined);
+
+  /** Typing in an invalid field clears its error — the member is fixing it. */
+  function onNumberChange(
+    set: (value: string) => void,
+    field: NumberField,
+  ): (event: ChangeEvent<HTMLInputElement>) => void {
+    return (event) => {
+      set(event.target.value);
+      if (invalid[field] === true) {
+        setInvalid((current) => ({ ...current, [field]: false }));
+      }
+    };
+  }
 
   function handleSave(): void {
+    const by = parseInteger(birthYear);
+    const min = parseInteger(ageMin);
+    const max = parseInteger(ageMax);
+
+    const nextInvalid: Partial<Record<NumberField, boolean>> = {};
+    if (!by.ok) nextInvalid.birthYear = true;
+    if (!min.ok) nextInvalid.ageRangeMin = true;
+    if (!max.ok) nextInvalid.ageRangeMax = true;
+    setInvalid(nextInvalid);
+    // Invalid input surfaces below instead of being sent (or silently
+    // cleared) — nothing travels until every numeric field parses.
+    if (!by.ok || !min.ok || !max.ok) {
+      return;
+    }
+
     mutation.mutate({
       intent: intent === "" ? null : (intent as Profile["intent"]),
       relationshipStyle: relationshipStyle === "" ? null : (relationshipStyle as Profile["relationshipStyle"]),
-      birthYear: numberOrNull(birthYear),
+      birthYear: by.value,
       city: city.trim() === "" ? null : city.trim(),
-      ageRangeMin: numberOrNull(ageMin),
-      ageRangeMax: numberOrNull(ageMax),
+      ageRangeMin: min.value,
+      ageRangeMax: max.value,
     });
   }
 
@@ -116,7 +159,7 @@ export function LookingForSection({ profile }: { profile: Profile }) {
           label={t("bower.lookingFor.birthYear")}
           htmlFor="bower-birth-year"
           hint={t("bower.lookingFor.birthYearHint")}
-          error={fieldError(mutation, "birthYear")}
+          error={birthYearError}
         >
           <TextInput
             id="bower-birth-year"
@@ -126,8 +169,8 @@ export function LookingForSection({ profile }: { profile: Profile }) {
             max={new Date().getFullYear() - 18}
             step={1}
             value={birthYear}
-            onChange={(event) => setBirthYear(event.target.value)}
-            error={fieldError(mutation, "birthYear")}
+            onChange={onNumberChange(setBirthYear, "birthYear")}
+            error={birthYearError}
             disabled={mutation.isPending}
           />
         </Field>
@@ -157,7 +200,7 @@ export function LookingForSection({ profile }: { profile: Profile }) {
           <Field
             label={t("bower.lookingFor.ageRangeMin")}
             htmlFor="bower-age-min"
-            error={ageError}
+            error={ageMinError}
           >
             <TextInput
               id="bower-age-min"
@@ -167,15 +210,15 @@ export function LookingForSection({ profile }: { profile: Profile }) {
               max={99}
               step={1}
               value={ageMin}
-              onChange={(event) => setAgeMin(event.target.value)}
-              error={ageError}
+              onChange={onNumberChange(setAgeMin, "ageRangeMin")}
+              error={ageMinError}
               disabled={mutation.isPending}
             />
           </Field>
           <Field
             label={t("bower.lookingFor.ageRangeMax")}
             htmlFor="bower-age-max"
-            error={undefined}
+            error={ageMaxError}
           >
             <TextInput
               id="bower-age-max"
@@ -185,7 +228,8 @@ export function LookingForSection({ profile }: { profile: Profile }) {
               max={99}
               step={1}
               value={ageMax}
-              onChange={(event) => setAgeMax(event.target.value)}
+              onChange={onNumberChange(setAgeMax, "ageRangeMax")}
+              error={ageMaxError}
               disabled={mutation.isPending}
             />
           </Field>

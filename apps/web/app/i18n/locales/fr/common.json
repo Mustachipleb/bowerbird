@@ -119,7 +119,8 @@
       "valuesUnique": "Ne choisis chaque valeur qu'une seule fois.",
       "ageRangeOrder": "L'âge minimum ne doit pas dépasser l'âge maximum.",
       "willingToQuitOccasionalOnly": "Cela ne s'applique qu'aux fumeurs occasionnels.",
-      "inviteCodeFormat": "Un code d'invitation compte 16 lettres et chiffres."
+      "inviteCodeFormat": "Un code d'invitation compte 16 lettres et chiffres.",
+      "birthYearAdult": "Indique une année de naissance remontant à au moins 18 ans."
     }
   },
   "errorBoundary": {
@@ -195,8 +196,8 @@
       "uploading": "Envoi…",
       "delete": "Supprimer",
       "removing": "Suppression…",
-      "limitReached": "C'est le maximum (6 photos). Supprimez-en une pour en ajouter une autre.",
-      "uploadError": "Cette photo n'a pas été envoyée. Elle doit être un JPEG, PNG ou WebP de moins de 10 Mo.",
+      "limitReached": "C'est le maximum ({{max}} photos). Supprimez-en une pour en ajouter une autre.",
+      "uploadError": "Cette photo n'a pas été envoyée. Elle doit être un JPEG, PNG ou WebP de moins de {{mb}} Mo.",
       "deleteError": "La suppression a échoué. Réessayez.",
       "empty": "Pas encore de photos.",
       "photoAlt": "Photo {{number}}"
@@ -250,7 +251,7 @@
       "intro": "Des déclarations, pas un quiz noté : rien n'est classé ici, rien n'est mesuré contre qui que ce soit.",
       "valuesTitle": "Vos valeurs",
       "valuesHint": "Choisissez-en cinq maximum — elles restent non classées ; elles sont toutes à vous.",
-      "valuesSelected": "{{selected}} sur 5 choisies",
+      "valuesSelected": "{{selected}} sur {{max}} choisies",
       "paceTitle": "Votre rythme",
       "meetingPace": "Rencontre",
       "meetingPacePlaceholder": "Peu importe",

@@ -221,7 +221,7 @@ bowerbird/
 │   ├── web/                  # React Router v7 framework mode, Vite, PWA
 │   └── api/                  # NestJS
 ├── packages/
-│   ├── contracts/            # Zod schemas, shared types, generated OpenAPI client types
+│   ├── contracts/            # Zod schemas + shared types (wire contract for API and web)
 │   └── config/               # shared tsconfig, eslint, prettier presets
 ├── deploy/
 │   ├── compose.yml           # production stack
@@ -249,7 +249,7 @@ bowerbird/
 - **PWA:** `vite-plugin-pwa` + Workbox; installable, mobile-first layout; Web Push via VAPID (note: iOS requires installation to receive push). Planned for M6.
 - **i18n:** `/nl` `/fr` `/en` URL prefixes, language negotiation, translated emails server-side too. **react-i18next** with bundled catalogues in-repo (`app/i18n/locales/{nl,fr,en}/common.json`); CI checks key parity across the three languages (`pnpm i18n:check`, §0.5).
 - **Styling:** Tailwind CSS v4 via `@tailwindcss/vite` (§0.6); accessible headless components; target WCAG 2.2 AA. Component-library pick at M1.
-- **API client:** OpenAPI schema generated from NestJS → typed client (`openapi-typescript` + `openapi-fetch` or orval). No hand-written fetch types.
+- **API client:** a hand-written, fully typed `fetch` layer (`app/lib/api.ts`) over the `packages/contracts` Zod schemas — the same schemas the API validates requests with (ZodPipe) and the web parses responses with, so wire types have one source of truth and there is no codegen step. The OpenAPI 3 document is still generated from NestJS and served (`/api/docs`, `/api/docs-json`) for operators and external inspection. Decision recorded in §9.7.
 - **State/data:** server state via TanStack Query; forms with React Router actions + Zod validation from `packages/contracts`. One shared `["session"]` query (`sessionQueryFn`: the API's clean 401 → `null` = signed out; only transport/server failures propagate) feeds the `RequireSession` guard on signed-in routes — it separates signed-out from a failed check (localized error + retry, never a redirect on network failure) — and `clearUserScopedQueries` drops the member's cached queries on sign-out and passkey identity change, so one member's profile/photos can never be served to the next person on the same tab (audit F5).
 
 ---
@@ -369,3 +369,10 @@ Hetzner Object Storage: photos (S3-compatible, EU)
    deployed stack needs real outbound email.
 5. **Donation rails** — Stripe assumed; decide whether donations open at beta launch or later.
 6. **Sentry vs self-hosted GlitchTip** — Sentry EU is less ops; GlitchTip is fully self-hosted.
+7. ~~**Web API client: OpenAPI codegen vs shared contracts**~~ — recorded
+   (2026-12-27, audit follow-up; the plan predates the code): the web client
+   is a hand-written typed `fetch` layer over `packages/contracts` Zod
+   schemas — the same schemas the API validates with — not a client generated
+   from the OpenAPI document. One source of truth for wire types, no codegen
+   step; the OpenAPI document remains served for operators and external
+   inspection. See §3 (Frontend, API client).

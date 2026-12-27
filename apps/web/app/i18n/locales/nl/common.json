@@ -119,7 +119,8 @@
       "valuesUnique": "Kies elke waarde maar één keer.",
       "ageRangeOrder": "De minimumleeftijd mag niet hoger zijn dan de maximumleeftijd.",
       "willingToQuitOccasionalOnly": "Dit geldt alleen voor mensen die af en toe roken.",
-      "inviteCodeFormat": "Een uitnodigingscode bestaat uit 16 letters en cijfers."
+      "inviteCodeFormat": "Een uitnodigingscode bestaat uit 16 letters en cijfers.",
+      "birthYearAdult": "Voer een geboortejaar in dat minstens 18 jaar geleden ligt."
     }
   },
   "errorBoundary": {
@@ -195,8 +196,8 @@
       "uploading": "Uploaden…",
       "delete": "Verwijderen",
       "removing": "Verwijderen…",
-      "limitReached": "Dat is het maximum (6 foto's). Verwijder er één om een andere toe te voegen.",
-      "uploadError": "Die foto is niet geüpload. Het moet een JPEG, PNG of WebP zijn onder de 10 MB.",
+      "limitReached": "Dat is het maximum ({{max}} foto's). Verwijder er één om een andere toe te voegen.",
+      "uploadError": "Die foto is niet geüpload. Het moet een JPEG, PNG of WebP zijn onder de {{mb}} MB.",
       "deleteError": "Verwijderen lukte niet. Probeer het opnieuw.",
       "empty": "Nog geen foto's.",
       "photoAlt": "Foto {{number}}"
@@ -250,7 +251,7 @@
       "intro": "Verklaringen, geen getoetste quiz: niets wordt hier gerangschikt en niets tegen iemand gemeten.",
       "valuesTitle": "Jouw waarden",
       "valuesHint": "Kies maximaal vijf — ze blijven ongeordend; ze zijn alle van jou.",
-      "valuesSelected": "{{selected}} van 5 gekozen",
+      "valuesSelected": "{{selected}} van {{max}} gekozen",
       "paceTitle": "Jouw tempo",
       "meetingPace": "Afspaken",
       "meetingPacePlaceholder": "Geen voorkeur",

@@ -10,6 +10,7 @@ import { createQueryClient } from "~/lib/session";
 import BowerPage from "~/routes/$lang.bower";
 import { DealbreakersSection } from "~/components/bower/DealbreakersSection";
 import { IdentitySection } from "~/components/bower/IdentitySection";
+import { LookingForSection } from "~/components/bower/LookingForSection";
 import { PhotosSection } from "~/components/bower/PhotosSection";
 import { QuestionnaireSection } from "~/components/bower/QuestionnaireSection";
 
@@ -206,6 +207,30 @@ describe("IdentitySection", () => {
   });
 });
 
+describe("LookingForSection", () => {
+  it("surfaces non-integer numeric input instead of silently clearing it (audit F6)", async () => {
+    const api = stubBowerApi();
+    await i18n.changeLanguage("nl");
+    withProviders(<LookingForSection profile={PROFILE} />);
+
+    const birthYear = document.getElementById("bower-birth-year") as HTMLInputElement;
+    fireEvent.change(birthYear, { target: { value: "1990.5" } });
+    fireEvent.click(screen.getByRole("button", { name: "Deel opslaan" }));
+
+    // The invalid value is surfaced with a localized message and nothing is
+    // sent — the old numberOrNull turned it into null and lost the input.
+    expect(await screen.findByText("Vul een geldig getal in.")).toBeDefined();
+    expect(api.puts).toHaveLength(0);
+
+    // Typing a valid value clears the error; the save now travels.
+    fireEvent.change(birthYear, { target: { value: "1990" } });
+    expect(screen.queryByText("Vul een geldig getal in.")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Deel opslaan" }));
+    await waitFor(() => expect(api.puts).toHaveLength(1));
+    expect(api.puts[0]).toMatchObject({ birthYear: 1990 });
+  });
+});
+
 describe("QuestionnaireSection", () => {
   it("caps the value picks at five and keeps them unranked", async () => {
     const api = stubBowerApi();
@@ -245,6 +270,40 @@ describe("QuestionnaireSection", () => {
 });
 
 describe("DealbreakersSection", () => {
+  it("only offers partner declarations once their topic is declared (no silent drop, audit F7)", async () => {
+    const api = stubBowerApi();
+    await i18n.changeLanguage("nl");
+    withProviders(<DealbreakersSection profile={PROFILE} />);
+
+    // No topic declared yet: the partner selects are not offered at all —
+    // a choice that cannot be made cannot be silently dropped on save.
+    expect(document.getElementById("bower-smoking-partner")).toBeNull();
+    expect(document.getElementById("bower-faith-partner")).toBeNull();
+    expect(document.getElementById("bower-politics-partner")).toBeNull();
+
+    // Declare the topic, then the partner preference: both travel together.
+    const habit = document.getElementById("bower-smoking-habit") as HTMLSelectElement;
+    fireEvent.change(habit, { target: { value: "non_smoker" } });
+    const partner = document.getElementById("bower-smoking-partner") as HTMLSelectElement;
+    expect(partner).not.toBeNull();
+    fireEvent.change(partner, { target: { value: "non_smoker_only" } });
+
+    fireEvent.click(screen.getByRole("button", { name: "Deel opslaan" }));
+    await waitFor(() => expect(api.puts).toHaveLength(1));
+    expect((api.puts[0] as { dealbreakers: { smoking: unknown } }).dealbreakers.smoking).toEqual({
+      habit: "non_smoker",
+      partner: "non_smoker_only",
+    });
+
+    // Clearing the topic removes the partner choice with it — the payload
+    // never carries a partner declaration without its topic.
+    fireEvent.change(habit, { target: { value: "" } });
+    expect(document.getElementById("bower-smoking-partner")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Deel opslaan" }));
+    await waitFor(() => expect(api.puts).toHaveLength(2));
+    expect((api.puts[1] as { dealbreakers: unknown }).dealbreakers).toEqual({});
+  });
+
   it("asks the quit-entirely follow-up only for occasional smokers, and drops it otherwise", async () => {
     const api = stubBowerApi();
     await i18n.changeLanguage("nl");

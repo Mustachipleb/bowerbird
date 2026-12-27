@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  QUESTIONNAIRE_MAX_VALUES,
   QUESTIONNAIRE_VALUES,
   dealbreakersSchema,
   profileSchema,
@@ -72,6 +73,20 @@ describe("profileUpdateSchema (the bower, spec §4.1/§4.2)", () => {
     expect(profileUpdateSchema.safeParse({ birthYear: "twenty" }).success).toBe(false);
   });
 
+  it("flags the birth-year bound with a stable rule, evaluated per parse (audit F6)", () => {
+    const thisYear = new Date().getFullYear();
+    const result = profileUpdateSchema.safeParse({ birthYear: thisYear - 17 });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      const issue = result.error.issues[0];
+      expect(issue.code).toBe("custom");
+      expect((issue.params as { rule?: string } | undefined)?.rule).toBe("birthYearAdult");
+    }
+    // The bound follows the current year at parse time — not a value baked
+    // into the schema once at import.
+    expect(profileUpdateSchema.safeParse({ birthYear: thisYear - 18 }).success).toBe(true);
+  });
+
   it("trims the coarse city and the free-text identity fields", () => {
     const parsed = profileUpdateSchema.parse({ city: "  Gent  ", pronouns: " she/her " });
     expect(parsed.city).toBe("Gent");
@@ -140,6 +155,13 @@ describe("questionnaire (declarations, never a scored quiz — spec §4.2)", () 
     expect(questionnaireSchema.safeParse({ values: [...five, "nature"] }).success).toBe(false);
     expect(questionnaireSchema.safeParse({ values: ["honesty", "honesty"] }).success).toBe(false);
     expect(questionnaireSchema.safeParse({ values: ["kind_of_honest"] }).success).toBe(false);
+  });
+
+  it("exposes the cap as a shared constant (single source for API + web)", () => {
+    expect(QUESTIONNAIRE_MAX_VALUES).toBe(5);
+    const max = QUESTIONNAIRE_VALUES.slice(0, QUESTIONNAIRE_MAX_VALUES);
+    expect(questionnaireSchema.safeParse({ values: max }).success).toBe(true);
+    expect(questionnaireSchema.safeParse({ values: [...max, "nature"] }).success).toBe(false);
   });
 
   it("accepts the pace card dimensions independently", () => {

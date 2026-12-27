@@ -22,7 +22,9 @@ import { UsersModule } from "./users/users.module.js";
  * the Origin allow-list for cookie-authenticated state changes (CSRF
  * defense-in-depth on top of SameSite=Lax).
  *
- * TODO(M2): pino structured logging (nestjs-pino) with redaction.
+ * Structured logging (pino via nestjs-pino, with redaction and request ids)
+ * is still pending — tracked as audit F8 (TODO.md P0-7); Nest's Logger is
+ * used meanwhile and carries no PII.
  */
 @Module({
   imports: [

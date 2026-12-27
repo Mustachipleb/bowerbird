@@ -1,6 +1,11 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { QUESTIONNAIRE_VALUES, type Profile, type Questionnaire } from "@bowerbird/contracts";
+import {
+  QUESTIONNAIRE_MAX_VALUES,
+  QUESTIONNAIRE_VALUES,
+  type Profile,
+  type Questionnaire,
+} from "@bowerbird/contracts";
 
 import { ChipGroup, type ChipOption } from "~/components/bower/ChipGroup";
 import { SectionCard, fieldError } from "~/components/bower/SectionCard";
@@ -73,7 +78,11 @@ export function QuestionnaireSection({ profile }: { profile: Profile }) {
       <div className="flex flex-col gap-1.5">
         <p className="text-sm font-medium text-stone-700">{t("bower.questionnaire.valuesTitle")}</p>
         <p className="text-sm text-stone-500">
-          {t("bower.questionnaire.valuesSelected", { selected: values.length })} —{" "}
+          {t("bower.questionnaire.valuesSelected", {
+            selected: values.length,
+            max: QUESTIONNAIRE_MAX_VALUES,
+          })}{" "}
+          —{" "}
           {t("bower.questionnaire.valuesHint")}
         </p>
         <ChipGroup
@@ -81,7 +90,7 @@ export function QuestionnaireSection({ profile }: { profile: Profile }) {
           options={valueOptions}
           selected={values}
           onToggle={toggleValue}
-          max={5}
+          max={QUESTIONNAIRE_MAX_VALUES}
           // Values are a pathless set: cap violations key under
           // "questionnaire.values", the uniqueness refine is pathless ("_").
           error={

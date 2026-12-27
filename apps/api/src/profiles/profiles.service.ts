@@ -1,6 +1,12 @@
-import { Inject, Injectable } from "@nestjs/common";
+import { BadRequestException, Inject, Injectable } from "@nestjs/common";
 import { eq } from "drizzle-orm";
-import { profileSchema, type Profile, type ProfileUpdate } from "@bowerbird/contracts";
+import {
+  ErrorCodes,
+  profileSchema,
+  type FieldIssue,
+  type Profile,
+  type ProfileUpdate,
+} from "@bowerbird/contracts";
 
 import { DB, type Database } from "../db/db.module.js";
 import { profiles, type Profile as ProfileRow } from "../db/schema.js";
@@ -60,6 +66,33 @@ export class ProfilesService {
   }
 
   async update(userId: string, patch: ProfileUpdate): Promise<Profile> {
+    // The age-range order rule in profileUpdateSchema only sees both bounds
+    // when a single PUT carries them; a partial PUT can still invert the
+    // stored pair (store max 30, then PUT min 40 — audit F6). Validate the
+    // merged state against the stored row and answer the same field-scoped
+    // validation envelope the schema produces for same-request inversions.
+    const [existing] = await this.db
+      .select({ ageRangeMin: profiles.ageRangeMin, ageRangeMax: profiles.ageRangeMax })
+      .from(profiles)
+      .where(eq(profiles.userId, userId))
+      .limit(1);
+    const storedMin = existing?.ageRangeMin ?? null;
+    const storedMax = existing?.ageRangeMax ?? null;
+    const mergedMin = patch.ageRangeMin !== undefined ? patch.ageRangeMin : storedMin;
+    const mergedMax = patch.ageRangeMax !== undefined ? patch.ageRangeMax : storedMax;
+    if (mergedMin !== null && mergedMax !== null && mergedMin > mergedMax) {
+      const issue: FieldIssue = {
+        code: "custom",
+        message: "ageRangeMin must not exceed ageRangeMax",
+        params: { rule: "ageRangeOrder" },
+      };
+      throw new BadRequestException({
+        code: ErrorCodes.VALIDATION_FAILED,
+        message: "Validation failed",
+        fields: { ageRangeMin: [issue] },
+      });
+    }
+
     // Section-wise merge: only fields present in the request are written.
     const entries = Object.entries(patch).filter(([, value]) => value !== undefined);
     const set: Record<string, unknown> = { updatedAt: new Date() };

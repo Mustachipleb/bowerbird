@@ -119,7 +119,8 @@
       "valuesUnique": "Pick each value only once.",
       "ageRangeOrder": "The minimum age must not exceed the maximum age.",
       "willingToQuitOccasionalOnly": "This only applies to occasional smokers.",
-      "inviteCodeFormat": "An invite code is 16 letters and digits."
+      "inviteCodeFormat": "An invite code is 16 letters and digits.",
+      "birthYearAdult": "Enter a birth year from at least 18 years ago."
     }
   },
   "errorBoundary": {
@@ -195,8 +196,8 @@
       "uploading": "Uploading…",
       "delete": "Remove",
       "removing": "Removing…",
-      "limitReached": "That's the maximum (6 photos). Remove one to add another.",
-      "uploadError": "That photo didn't upload. It must be a JPEG, PNG or WebP under 10 MB.",
+      "limitReached": "That's the maximum ({{max}} photos). Remove one to add another.",
+      "uploadError": "That photo didn't upload. It must be a JPEG, PNG or WebP under {{mb}} MB.",
       "deleteError": "Removing it didn't work. Try again.",
       "empty": "No photos yet.",
       "photoAlt": "Photo {{number}}"
@@ -250,7 +251,7 @@
       "intro": "Declarations, not a scored quiz: nothing here is ranked and nothing is measured against anyone.",
       "valuesTitle": "Your values",
       "valuesHint": "Pick up to five — they stay unranked; they're all yours.",
-      "valuesSelected": "{{selected}} of 5 selected",
+      "valuesSelected": "{{selected}} of {{max}} selected",
       "paceTitle": "Your pace",
       "meetingPace": "Meeting in person",
       "meetingPacePlaceholder": "No preference",

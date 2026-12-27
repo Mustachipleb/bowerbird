@@ -8,7 +8,7 @@ describe("magic-link email templates", () => {
   it("renders every locale × kind combination with the URL embedded", () => {
     for (const locale of LOCALES) {
       for (const kind of ["signup", "login"] as const) {
-        const email = renderMagicLinkEmail(kind, locale, url);
+        const email = renderMagicLinkEmail(kind, locale, url, 15);
         expect(email.subject.length).toBeGreaterThan(0);
         expect(email.text).toContain(url);
         expect(email.html).toContain(url);
@@ -19,10 +19,24 @@ describe("magic-link email templates", () => {
 
   it("signup and login copy differ in every locale (no placeholder reuse)", () => {
     for (const locale of LOCALES) {
-      const signup = renderMagicLinkEmail("signup", locale, url);
-      const login = renderMagicLinkEmail("login", locale, url);
+      const signup = renderMagicLinkEmail("signup", locale, url, 15);
+      const login = renderMagicLinkEmail("login", locale, url, 15);
       expect(signup.subject).not.toBe(login.subject);
       expect(signup.text).not.toBe(login.text);
+    }
+  });
+
+  it("interpolates the configured TTL, never a hardcoded one (audit F6)", () => {
+    for (const locale of LOCALES) {
+      for (const kind of ["signup", "login"] as const) {
+        const email = renderMagicLinkEmail(kind, locale, url, 42);
+        // The configured value shows up …
+        expect(email.text).toContain("42");
+        expect(email.html).toContain("42");
+        // … and the raw placeholder never leaks into either rendering.
+        expect(email.text).not.toContain("{{minutes}}");
+        expect(email.html).not.toContain("{{minutes}}");
+      }
     }
   });
 
@@ -39,7 +53,7 @@ describe("magic-link email templates", () => {
     ];
     for (const locale of LOCALES) {
       for (const kind of ["signup", "login"] as const) {
-        const email = renderMagicLinkEmail(kind, locale, url);
+        const email = renderMagicLinkEmail(kind, locale, url, 15);
         const combined = `${email.subject} ${email.text}`.toLowerCase();
         for (const phrase of banned) {
           expect(combined).not.toContain(phrase);
@@ -51,7 +65,7 @@ describe("magic-link email templates", () => {
   it("HTML-escapes nothing dangerous: the URL is inserted verbatim (caller-built)", () => {
     // The URL is generated server-side from a random token; assert the
     // template does not mangle it.
-    const email = renderMagicLinkEmail("login", "en", url);
+    const email = renderMagicLinkEmail("login", "en", url, 15);
     expect(email.html).toContain(url);
   });
 });

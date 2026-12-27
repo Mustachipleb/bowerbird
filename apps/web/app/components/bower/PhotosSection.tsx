@@ -2,6 +2,8 @@ import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { PHOTO_LIMITS } from "@bowerbird/contracts";
+
 import { api } from "~/lib/api";
 
 /**
@@ -12,9 +14,13 @@ import { api } from "~/lib/api";
  * Owner-only in M2: the bytes are served through the authenticated photo
  * endpoint, which the <img> tags below use directly (same-origin, session
  * cookie included automatically).
+ *
+ * The cap and the size display come from the shared contracts
+ * (PHOTO_LIMITS), the same numbers the API enforces (audit F4/F6).
  */
 
-const MAX_PHOTOS = 6;
+const MAX_PHOTOS = PHOTO_LIMITS.maxPerMember;
+const MAX_UPLOAD_MB = Math.round(PHOTO_LIMITS.maxUploadBytes / (1024 * 1024));
 
 export function PhotosSection() {
   const { t } = useTranslation();
@@ -49,7 +55,9 @@ export function PhotosSection() {
   // Any failure — API envelope, network error, unknown exception — gets the
   // localized message (audit F4: previously only ApiError showed anything,
   // so a fetch failure was silent).
-  const uploadError = uploadMutation.isError ? t("bower.photos.uploadError") : undefined;
+  const uploadError = uploadMutation.isError
+    ? t("bower.photos.uploadError", { mb: MAX_UPLOAD_MB })
+    : undefined;
   const deleteError = deleteMutation.isError ? t("bower.photos.deleteError") : undefined;
 
   return (
@@ -111,7 +119,11 @@ export function PhotosSection() {
             {t("bower.photos.uploading")}
           </p>
         ) : null}
-        {atCap ? <p className="text-sm text-stone-500">{t("bower.photos.limitReached")}</p> : null}
+        {atCap ? (
+          <p className="text-sm text-stone-500">
+            {t("bower.photos.limitReached", { max: MAX_PHOTOS })}
+          </p>
+        ) : null}
         {uploadError !== undefined ? (
           <p role="alert" className="text-sm text-red-700">
             {uploadError}

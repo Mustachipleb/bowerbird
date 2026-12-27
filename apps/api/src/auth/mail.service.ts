@@ -56,7 +56,13 @@ export class MailService implements OnModuleInit {
     url: string;
     kind: MagicLinkKind;
   }): Promise<void> {
-    const rendered = renderMagicLinkEmail(opts.kind, opts.locale, opts.url);
+    // The email states the configured TTL, not a hardcoded one (audit F6).
+    const rendered = renderMagicLinkEmail(
+      opts.kind,
+      opts.locale,
+      opts.url,
+      this.config.get("MAGIC_LINK_TTL_MINUTES", { infer: true }),
+    );
     const message: SentEmail = { to: opts.to, ...rendered };
     if (this.transporter === null) {
       this.captured.push(message);

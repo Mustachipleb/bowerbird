@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { photoSchema } from "./photo.js";
+import { PHOTO_LIMITS, photoSchema } from "./photo.js";
 
 const valid = {
   id: "00000000-0000-0000-0000-000000000000",
@@ -10,6 +10,14 @@ const valid = {
   sizeBytes: 204_800,
   createdAt: "2026-12-26T20:00:00.000Z",
 };
+
+describe("PHOTO_LIMITS (shared with API enforcement + web display)", () => {
+  it("carries the reviewed M2 limits", () => {
+    expect(PHOTO_LIMITS.maxPerMember).toBe(6);
+    expect(PHOTO_LIMITS.maxUploadBytes).toBe(10 * 1024 * 1024);
+    expect(PHOTO_LIMITS.maxEdgePx).toBe(1600);
+  });
+});
 
 describe("photoSchema", () => {
   it("accepts a stored-photo metadata row", () => {

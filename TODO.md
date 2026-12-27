@@ -247,7 +247,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
 - Acceptance: test switching sessions in one tab never shows previous
   member's profile/photos; session error state is handled gracefully.
 
-### [ ] P0-6 — Profile validation/consistency cleanup (Audit F6/F7/low items)
+### [x] P0-6 — Profile validation/consistency cleanup (Audit F6/F7/low items)
 - Validate merged age range against stored row on partial PUT; add test.
 - Export shared limits/constants from contracts (`MAX_PHOTOS`,
   questionnaire max, upload size display) and consume in API/web;
