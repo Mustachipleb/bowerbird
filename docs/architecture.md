@@ -314,6 +314,69 @@ section records how the implementation realises them.
     CTA. Accessibility: axe-core in the web component tests (happy-dom) and
     the committed browser suite's axe gate extended to the new route.
 
+### M4 (2026-12-27)
+
+Decisions made while building M4 (conversation). The binding product
+decisions live in `TODO.md` "Resolved questions & decisions" (do not
+re-ask); this section records how the implementation realises them.
+
+1. **Scope**: one conversation per match, opened automatically when the
+   match forms; a deterministic shared-prompt opener; plain-text messages
+   with a length cap; the one-tap graceful close; gentle archiving after
+   30 days of dormancy; a 180-day retention purge; opt-in notifications
+   (default **off**). The anti-gamification rules are structural, not
+   policy: the protocol has **no read receipts, no online status, no
+   typing indicators, no message previews or counts** — not a field that
+   could carry them (the contracts strip unknown keys, so even a buggy
+   service cannot attach them).
+2. **Auto-open + lazy ensure** (`ConversationsService`): `openForMatch`
+   runs *inside* the interest transaction (unique `match_id` +
+   on-conflict-do-nothing — a match never exists without its conversation
+   and never gets two); lazy ensure-on-read covers matches that predate
+   M4.
+3. **Shared prompt** (`conversations/domain/prompt.ts`): pure and
+   deterministic, reusing the matching alignment computation (the same
+   inputs as the why bullets): shared intent → shared values → shared
+   language (locale fallback counts) → `null`. The opener never invents a
+   declaration; the web localizes `key` + `params` through the bower
+   catalogues, exactly like the introduction bullets.
+4. **Endpoints** (`/api/me/conversations…`): list (`?status=` filter),
+   detail, thread (oldest first), send (trimmed, 1–2000 chars;
+   closed/archived → one neutral 409), one-tap close (no body, neutral
+   for both, no "who closed" field on the wire or in the record),
+   restore. Ownership failures share one 404 envelope — the
+   no-enumeration posture of photos/interests.
+5. **Retention jobs** (pg-boss, the M3 registration lifecycle —
+   `createQueue()` → `work()` → `schedule()`, dot names, pinned by
+   `conversation-jobs.service.spec.ts`): `conversations.archive` (daily
+   04:30 Europe/Brussels — 30-day dormancy, **no nag notification**) and
+   `conversations.purge` (05:00 — 180-day retention, messages cascade).
+   The windows are contracts constants
+   (`CONVERSATION_ARCHIVE_AFTER_DAYS` 30, `CONVERSATION_RETENTION_DAYS`
+   180); M5 publishes the public schedule page and reviews the window.
+6. **Member-directory extraction** (`MembersModule`): `loadDeclarations`/
+   `loadCandidateViews` moved out of the matching services into one leaf
+   module — a single privacy floor for introductions, matches and
+   conversations, with no module cycle (matching → conversations →
+   members).
+7. **Notifications** (opt-in only, default off, per event type):
+   `MailService.sendNotification` + nl/fr/en templates. Exactly two event
+   kinds exist in the code — `newMatch` and `newMessage` — so the template
+   table *cannot* carry a "liked you" or re-engagement kind. Emails never
+   quote a message body or a name and always say how to turn notifications
+   off; every failure is logged (redacted) and swallowed — a match or a
+   send never fails on email. The account page carries the two toggles.
+8. **Web** (`/:lang/conversations`, `/archived`, `/:id`): a quiet list
+   (closed endings show inline as a state, never a deletion; the archive
+   is explained as cleanup, not punishment), the thread (opener banner,
+   messages, composer, two-step inline close confirm — a stray tap can't
+   end a conversation — and one-tap restore), polling only (10 s while
+   active). Account page: conversations CTA + `NotificationSettings`
+   (exactly two toggles). Matched introduction entries link to their
+   conversation. fr stays formal ("vous"). Accessibility: component axe
+   (list/thread/settings) + the browser suite's axe gate extended to
+   `/nl/conversations`.
+
 ---
 
 ## 1. Decisions at a glance
@@ -469,7 +532,7 @@ Hetzner Object Storage: photos (S3-compatible, EU)
   proof on the served bytes, the six-photo cap, the conditional smoking
   follow-up, the questionnaire cap, fr/en surfaces) → daily introductions
   (the account CTA, the settled daily set, no raw keys, no percentage) —
-  26 checks, CI job `browser-e2e`. Not Playwright: the development machines
+  27 checks, CI job `browser-e2e`. Not Playwright: the development machines
   are NixOS, where Playwright's downloaded browsers cannot run (stub loader
   refuses generic ELF binaries) while nix-built Firefox + geckodriver work;
   CI uses the runner's preinstalled Firefox + a pinned geckodriver download.
@@ -477,12 +540,13 @@ Hetzner Object Storage: photos (S3-compatible, EU)
   sink, API, built SPA with an /api proxy) and never truncates the database
   — a fresh invite code and a timestamped member per run.
 - **i18n:** CI fails on missing nl/fr/en keys.
-- **Accessibility:** axe-core in the browser suite over eleven key pages
+- **Accessibility:** axe-core in the browser suite over twelve key pages
   (landing ×3 locales, join, invite, check-email, magic-link-error,
-  account, bower ×2 locales, introductions) — **zero serious/critical
-  violations** is the gate (WCAG 2.2 AA is an acceptance criterion; the one
-  critical finding found so far — an unlabeled photo upload — was fixed at
-  P0-8). The web package runs axe-core in its component tests too
+  account, bower ×2 locales, introductions, conversations) — **zero
+  serious/critical violations** is the gate (WCAG 2.2 AA is an acceptance
+  criterion; the one critical finding found so far — an unlabeled photo
+  upload — was fixed at P0-8). The web package runs axe-core in its
+  component tests too
   (happy-dom), so markup regressions surface without a browser.
 
 ---
@@ -495,7 +559,7 @@ Hetzner Object Storage: photos (S3-compatible, EU)
 | **M1 — Identity** | Schema baseline; auth (magic link + passkey, sessions); invite flow (codes, vouchers, budgets, interest form); admin seed. |
 | **M2 — Bower** ✅ | Section-wise profile editor; identity/pronouns/attraction (no orientation labels); photos with EXIF stripping; dealbreakers + questionnaire (18 values, pace card); nl/fr/en i18n live. (§0 M2.) |
 | **M3 — Matching** ✅ | Eligibility filters; alignment bands; fair-exposure scheduler; daily sets (3–5); one outgoing interest per day; match/silence; "why you're seeing them". (§0 M3.) |
-| **M4 — Conversation** | Shared-prompt openers; graceful close; dormant archiving; notifications (opt-in). |
+| **M4 — Conversation** ✅ | Shared-prompt openers; graceful close; dormant archiving; notifications (opt-in). (§0 M4.) |
 | **M5 — Trust** | Report/block; moderation queue + audit log; DSA records; export/delete flows; retention jobs. |
 | **M6 — Launch readiness** | PWA polish (install, web push); Funding & Promises / transparency pages; safety resources; backups + restore drill; DPIA inputs. |
 

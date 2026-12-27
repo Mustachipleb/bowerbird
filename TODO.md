@@ -794,10 +794,29 @@ _Done 2026-12-27 (local commit)._
 - **Gates**: web tsc/lint/build green, 86 vitest tests, browser e2e
   **27/27** (axe gate extended to `/nl/conversations`), i18n parity.
 
-### [ ] P2-4 — M4 docs sync
+### [x] P2-4 — M4 docs sync
 
 - Update architecture §0 M4 + README routes/preferences; document
   retention windows and notification policy.
+
+_Done 2026-12-27 (local commit)._
+
+- **architecture §0 M4**: new build-notes section (scope, auto-open + lazy
+  ensure, the deterministic shared prompt, endpoints + the one 404/409
+  envelopes, retention jobs with the exact crons + contracts constants, the
+  MembersModule extraction, opt-in notifications, the web routes) — same
+  shape as the M3 section.
+- **§7**: browser suite 26 → **27 checks**; axe gate eleven → **twelve**
+  key pages (conversations added). **§8**: M4 marked ✅.
+- **README**: new "Conversations (M4)" section — routes
+  (`/nl/conversations`, `/archived`, `/:id`), the no-pressure protocol
+  (no read/online/typing/preview fields exist), archive-not-deletion with
+  the 30/180-day windows, the opt-in notification policy (two toggles,
+  never quote content, always say how to turn off), config pointer;
+  roadmap updated; browser-suite section updated (twelve pages).
+- **deploy/.env.example**: an M4 note — no env knobs (windows are
+  contracts constants; jobs ride `JOBS_ENABLED`; notifications are per
+  member), so operators know where the policy lives.
 
 ---
 

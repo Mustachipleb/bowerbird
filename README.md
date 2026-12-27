@@ -142,6 +142,34 @@ How the daily sets work:
   bytes go only to the owner (active account) or to a member whose current
   introductions/matches include the owner — denied and missing share one 404.
 
+## Conversations (M4)
+
+A match opens a conversation automatically (`/nl/conversations`): it starts
+with a **shared-prompt opener** built from what you both declared (shared
+intent, shared values or a shared language — never a score, never an
+invented fact). Then it is plain conversation: send a message, or end it
+gracefully with the one-tap **neutral close** (no "who closed" field exists
+anywhere — an ending is a state, not a blame).
+
+- **No pressure mechanics**: no read receipts, no online status, no typing
+  indicators, no message previews or counters — the protocol has no fields
+  that could carry them, so the UI cannot show them. The thread polls while
+  it is open (10 s) and nothing else runs in the background.
+- **Archive, not deletion**: a conversation silent for 30 days moves to the
+  archive (`/nl/conversations/archived`) — cleanup, not punishment, and no
+  nag notification. Everything stays readable and restorable with one tap.
+  Archived content is purged after the retention window (180 days).
+- **Notifications are opt-in, default off**: on the account page you can
+  enable at most two emails — "new match" and "new message". There is no
+  "someone liked you", no reminder and no re-engagement email, because the
+  product has none. Emails never quote a message body or a name and always
+  say how to turn notifications off.
+- **Config**: the retention windows are contracts constants
+  (`CONVERSATION_ARCHIVE_AFTER_DAYS` = 30, `CONVERSATION_RETENTION_DAYS` =
+  180); M5 publishes the public schedule page. Email delivery uses the same
+  `MAIL_MODE` as the rest of the product (`memory` for dev/test, `smtp` for
+  production).
+
 ## Quality gates
 
 ```sh
@@ -168,8 +196,9 @@ real Firefox — invite redemption → magic-link sign-in → the bower's six
 sections (save + reload + API verification), photo upload with the
 resize/EXIF-strip proof on the served bytes, the six-photo cap, the
 conditional smoking follow-up, the questionnaire cap, the fr/en surfaces,
-the daily introductions page — followed by axe over eleven key pages (zero
-serious/critical violations). CI runs it as the `browser-e2e` job.
+the daily introductions page, the conversations page — followed by axe
+over twelve key pages (zero serious/critical violations). CI runs it as
+the `browser-e2e` job.
 
 Prerequisites locally:
 
@@ -272,11 +301,10 @@ flake.nix       Nix dev shell (Node 24 + pnpm 12)
 
 ## Roadmap
 
-**M0 Foundations + M1 Identity + M2 Bower + M3 Matching (done)** → M4
-Conversation (shared-prompt openers, graceful close, opt-in notifications) →
-M5 Trust (moderation, DSA records, export/delete) → M6 Launch readiness.
-Details in [`docs/architecture.md`](./docs/architecture.md) §8; build
-decisions in §0.
+**M0 Foundations + M1 Identity + M2 Bower + M3 Matching + M4 Conversation
+(done)** → M5 Trust (moderation, DSA records, export/delete) → M6 Launch
+readiness. Details in [`docs/architecture.md`](./docs/architecture.md) §8;
+build decisions in §0.
 
 ## Privacy & principles (short version)
 
