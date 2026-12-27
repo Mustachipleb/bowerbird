@@ -19,7 +19,8 @@
     "test:integration": "NODE_OPTIONS=\"$NODE_OPTIONS --experimental-vm-modules\" jest --config test/jest-integration.json --runInBand",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node dist/db/migrate.js",
-    "db:seed": "node dist/scripts/seed.js"
+    "db:seed": "node dist/scripts/seed.js",
+    "db:verify-restore": "node dist/scripts/verify-restore.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1197.0",

@@ -15,6 +15,9 @@ build/
 # Tests & coverage
 coverage/
 
+# Backups — never commit database dumps or photo archives
+backups/
+
 # Editor / IDE
 .idea/
 .vscode/

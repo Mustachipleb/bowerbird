@@ -553,6 +553,32 @@ Launch readiness (TODO P4). Decisions recorded as they land.
    All three are inputs/reviews for counsel — they deliberately do **not**
    claim legal compliance.
 
+5. **Backups + restore drill (TODO P4-5)** — `deploy/backup/`:
+   - `backup.sh` — `pg_dump -Fc` of the database + tarball of the
+     `photos-data` volume into one timestamped dir (manifest with row
+     counts + sha256 checksums); the dump/archive are **verified**
+     (`pg_restore --list` / `tar -tzf`) before the run is called OK.
+     Env-var driven, no secrets; fails loudly (`set -euo pipefail`).
+   - `restore.sh` — `pg_restore --clean --if-exists --no-owner
+     --exit-on-error` + photos extract, with explicit confirmation
+     (TTY prompt or `--yes`).
+   - `restore-drill.sh` — the acceptance test: against the **dev**
+     Postgres it seeds if empty, backs up, restores into a throwaway
+     `bowerbird_drill` database, then verifies three ways — row counts
+     match the source, **the app reads the restored data** through its
+     own drizzle client (`apps/api/src/scripts/verify-restore.ts` queries
+     all 19 schema tables), and photo bytes are sha256-identical after
+     the round-trip — then drops the drill DB. Guards refuse the
+     production container and production-ish drill names.
+   - `deploy/backup/README.md` — cron + systemd examples, restic off-site
+     (env placeholders; credentials **[HUMAN]**, never committed), RPO
+     (≤ 24h daily, hot dump) / RTO (minutes) with an honest
+     dev-scale-measurement caveat, operator secret setup **[HUMAN]**.
+   - Dev nuance (documented): the DB↔disk join is a production check
+     (`verify-restore --photos-dir`); in dev the integration/e2e suites
+     create photo rows whose files live outside the backup volume, so the
+     drill verifies the byte round-trip instead. `backups/` gitignored.
+
 ---
 
 ## 1. Decisions at a glance
@@ -601,7 +627,7 @@ bowerbird/
 │   ├── Caddyfile             # TLS edge: /api/* → api, /* → web
 │   ├── nginx.conf            # static SPA server inside the web image
 │   ├── .env.example
-│   └── backup/               # pg_dump + restic scripts (M6)
+│   └── backup/               # backup/restore scripts + drill + README (M6)
 ├── docs/
 │   ├── architecture.md   # this document
 │   ├── safety.md         # the trust & safety model (M5)

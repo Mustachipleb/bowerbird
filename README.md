@@ -379,6 +379,31 @@ Caddy's `:80/:443` to unprivileged host ports with a small override
 (`8081:80`, `8443:443`) and set `WEB_APP_URL` to match. Keep the stack's
 Postgres private — the API reaches it by the internal service name.
 
+### Backups & restore drill (M6)
+
+Two stateful volumes hold everything: `postgres-data` (the database) and
+`photos-data` (member photo bytes). `deploy/backup/backup.sh` dumps both
+into one timestamped directory (verified `pg_dump` + tarball + manifest +
+sha256 checksums), and `restore.sh` restores them; cron and systemd
+examples, restic off-site instructions, and the RPO/RTO story live in
+[`deploy/backup/README.md`](./deploy/backup/README.md).
+
+The restore is proven, not hoped for — `deploy/backup/restore-drill.sh`
+runs the full loop locally against the dev stack: backup → restore into a
+throwaway `bowerbird_drill` database → verify (row counts match the
+source, the API's own drizzle client reads every restored table via
+`verify-restore.js`, photo files are sha256-identical after the
+round-trip) → drop the drill database. It fails loudly on any breakage:
+
+```sh
+pnpm --filter @bowerbird/api build   # once (builds verify-restore.js)
+deploy/backup/restore-drill.sh --yes
+```
+
+Off-site storage, backup frequency, and the restic password are operator
+decisions ([HUMAN] — README of the backup directory, §6). `backups/` is
+gitignored; no dump or credential is ever committed.
+
 ## Deployment secrets (configure before the first deploy)
 
 `.github/workflows/deploy.yml` (runs after a successful Release, or manually)

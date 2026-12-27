@@ -119,8 +119,11 @@ Legend: **[done]** implemented · **[HUMAN]** human/legal decision required.
   **no code depends on them now.**
 - **[done]** VAPID keys for web push are operator-generated and fail-safe
   (unset → no push) — README + `deploy/.env.example`.
-- Backups + restore drill — tracked as TODO P4-5 (`deploy/backup/`); off-site
-  bucket/credentials are **[HUMAN]**.
+- **[done]** Backups + restore drill — `deploy/backup/` (`backup.sh` /
+  `restore.sh` / `restore-drill.sh` + README with cron/systemd + restic
+  off-site + RPO/RTO); the drill proves backup → restore → app-read locally.
+  Off-site bucket/credentials + backup frequency are **[HUMAN]**
+  (`deploy/backup/README.md` §6).
 
 ## 6. Pre-launch sign-off gate — [HUMAN]
 

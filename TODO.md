@@ -1158,7 +1158,40 @@ linked from the README + architecture §0 M6.4/§2:
 - Mark legal sign-offs as **[HUMAN]**; do not assert compliance sign-off.
 - Acceptance: docs complete enough for legal review; linked from README.
 
-### [ ] P4-5 — Backups + restore drill
+### [x] P4-5 — Backups + restore drill (2026-12-27)
+
+Done — `deploy/backup/` (backup.sh / restore.sh / restore-drill.sh +
+README.md), `apps/api/src/scripts/verify-restore.ts` (+ spec, +
+`db:verify-restore` script), `.env.example` backup section, README +
+architecture §0 M6.5/§2 + launch-checklist synced:
+
+- **`backup.sh`** — `pg_dump -Fc` of the DB + tarball of the photos volume
+  into one timestamped dir with manifest (row counts, sizes) + sha256
+  checksums; dump/archive **verified** (`pg_restore --list` / `tar -tzf`)
+  before OK; env-var driven (container/user/db/photos-source), no secrets;
+  `set -euo pipefail` + preflight checks = fails loudly.
+- **`restore.sh`** — `pg_restore --clean --if-exists --no-owner
+  --exit-on-error` + photos extract; TTY confirmation or `--yes`; prints
+  the target before touching anything.
+- **`restore-drill.sh`** — the acceptance test, run and **PASSING**: seeds
+  the dev DB if empty, backs up, restores into throwaway `bowerbird_drill`
+  (+ photos to a temp dir), verifies three ways — (a) row counts match the
+  source (9 tables), (b) **the app reads the restored data** through its
+  own drizzle client (`verify-restore.js` counts all 19 schema tables),
+  (c) photo bytes sha256-identical after round-trip (22 files) — then drops
+  the drill DB. Guards: refuses the production container + production-ish
+  drill names (same whole-word rule as the test-db guard). The first drill
+  run failed loudly exactly when scripts were mis-wired (dev photo rows are
+  e2e fixtures whose files live outside the volume) → the drill verifies
+  the byte round-trip; the DB↔disk join stays a production check
+  (`verify-restore --photos-dir`), documented.
+- **README** (`deploy/backup/README.md`) — what/why (two stateful volumes,
+  nothing else), cron + systemd timer examples, restic off-site with env
+  placeholders, RPO (≤24h daily, hot dump; hourly option) / RTO (minutes;
+  honest dev-scale caveat + re-measure [HUMAN]), operator secret setup
+  **[HUMAN]**, never-committed rules. `backups/` gitignored.
+- Gates: API build + script specs (verify-restore spec: parseArgs + pure
+  photo check), drill run end-to-end, root lint/typecheck/test/i18n/build.
 
 - Add `deploy/backup/` scripts (pg_dump + database/photos volume backup,
   documented restic-compatible off-site usage, env placeholders), scheduled
