@@ -239,7 +239,7 @@ These resolve the open questions in `HANDOFF.md` §9, `docs/architecture.md`
 - Acceptance: tests for cap race behavior, delete failure path, headers,
   error code.
 
-### [ ] P0-5 — Scope/clear frontend query cache per user (Audit F5)
+### [x] P0-5 — Scope/clear frontend query cache per user (Audit F5)
 - Clear user-scoped queries (`profile`, `photos`, `passkeys`,
   `invite-balance`, and future M3+ keys) on logout/login identity change;
   extract a shared `RequireSession` guard that distinguishes transport

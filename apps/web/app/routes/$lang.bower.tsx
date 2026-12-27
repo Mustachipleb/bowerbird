@@ -1,9 +1,11 @@
 import { useTranslation } from "react-i18next";
-import { Link, Navigate, useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 
+import type { Locale } from "@bowerbird/contracts";
+
 import { isSupportedLocale } from "~/i18n/locales";
-import { useSession } from "~/lib/session";
+import { RequireSession } from "~/lib/session";
 import { api } from "~/lib/api";
 
 import { DealbreakersSection } from "~/components/bower/DealbreakersSection";
@@ -18,32 +20,26 @@ import { StorySection } from "~/components/bower/StorySection";
  * photos, dealbreakers and the questionnaire — each its own card with its own
  * save. No completeness metric anywhere: the bower is built up over weeks and
  * nothing measures how "done" it is.
+ *
+ * The signed-in area is guarded by {@link RequireSession} (one guard shared
+ * with the account page): while it resolves, the profile query stays
+ * disabled, so a signed-out visitor never fetches profile data.
  */
 export default function BowerPage() {
-  const { t } = useTranslation();
   const { lang } = useParams();
-  const locale = isSupportedLocale(lang) ? lang : "nl";
+  const locale: Locale = isSupportedLocale(lang) ? lang : "nl";
 
-  const { session, isLoading } = useSession();
+  return (
+    <RequireSession redirectTo={`/${locale}/join`}>
+      {() => <BowerContent locale={locale} />}
+    </RequireSession>
+  );
+}
 
-  const profileQuery = useQuery({
-    queryKey: ["profile"],
-    queryFn: () => api.getProfile(),
-    enabled: session !== undefined && session !== null,
-  });
+function BowerContent({ locale }: { locale: Locale }) {
+  const { t } = useTranslation();
 
-  if (isLoading) {
-    return (
-      <main className="mx-auto flex min-h-dvh max-w-2xl items-center p-6">
-        <p className="text-stone-500">{t("account.loading")}</p>
-      </main>
-    );
-  }
-
-  // Same guard as the account page: no session → the join page.
-  if (session === null || session === undefined) {
-    return <Navigate to={`/${locale}/join`} replace />;
-  }
+  const profileQuery = useQuery({ queryKey: ["profile"], queryFn: () => api.getProfile() });
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-2xl flex-col gap-6 p-6">

@@ -54,6 +54,8 @@
   "account": {
     "title": "Ton compte",
     "loading": "Chargement…",
+    "sessionError": "Impossible de vérifier l'état de la session.",
+    "sessionRetry": "Réessayer",
     "roleMember": "Membre",
     "roleAdmin": "Administrateur",
     "signOut": "Se déconnecter",

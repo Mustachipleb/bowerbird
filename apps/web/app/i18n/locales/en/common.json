@@ -54,6 +54,8 @@
   "account": {
     "title": "Your account",
     "loading": "Loading…",
+    "sessionError": "Couldn't check the session state.",
+    "sessionRetry": "Try again",
     "roleMember": "Member",
     "roleAdmin": "Admin",
     "signOut": "Sign out",

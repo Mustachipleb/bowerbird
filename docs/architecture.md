@@ -250,7 +250,7 @@ bowerbird/
 - **i18n:** `/nl` `/fr` `/en` URL prefixes, language negotiation, translated emails server-side too. **react-i18next** with bundled catalogues in-repo (`app/i18n/locales/{nl,fr,en}/common.json`); CI checks key parity across the three languages (`pnpm i18n:check`, §0.5).
 - **Styling:** Tailwind CSS v4 via `@tailwindcss/vite` (§0.6); accessible headless components; target WCAG 2.2 AA. Component-library pick at M1.
 - **API client:** OpenAPI schema generated from NestJS → typed client (`openapi-typescript` + `openapi-fetch` or orval). No hand-written fetch types.
-- **State/data:** server state via TanStack Query; forms with React Router actions + Zod validation from `packages/contracts`.
+- **State/data:** server state via TanStack Query; forms with React Router actions + Zod validation from `packages/contracts`. One shared `["session"]` query (`sessionQueryFn`: the API's clean 401 → `null` = signed out; only transport/server failures propagate) feeds the `RequireSession` guard on signed-in routes — it separates signed-out from a failed check (localized error + retry, never a redirect on network failure) — and `clearUserScopedQueries` drops the member's cached queries on sign-out and passkey identity change, so one member's profile/photos can never be served to the next person on the same tab (audit F5).
 
 ---
 

@@ -54,6 +54,8 @@
   "account": {
     "title": "Je account",
     "loading": "Laden…",
+    "sessionError": "Kon de sessiestatus niet controleren.",
+    "sessionRetry": "Opnieuw proberen",
     "roleMember": "Lid",
     "roleAdmin": "Beheerder",
     "signOut": "Uitloggen",

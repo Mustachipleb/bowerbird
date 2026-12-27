@@ -7,6 +7,7 @@ import type { SessionResponse } from "@bowerbird/contracts";
 
 import { isSupportedLocale } from "~/i18n/locales";
 import { api, ApiError } from "~/lib/api";
+import { clearUserScopedQueries } from "~/lib/session";
 import { validationFieldError } from "~/lib/field-errors";
 import { assertionToPayload, toRequestOptions } from "~/lib/webauthn";
 
@@ -46,6 +47,11 @@ export default function JoinPage() {
       return api.passkeyLoginVerify(normalized, challengeId, assertionToPayload(credential));
     },
     onSuccess: (session) => {
+      // Identity change: whatever the cache holds belongs to the previous
+      // member of this tab (if any) — drop it before publishing the new
+      // session, so no cached profile/photos/passkeys can leak across
+      // accounts (audit F5).
+      clearUserScopedQueries(queryClient);
       // Same shared session state the magic-link flow ends up in.
       queryClient.setQueryData(["session"], session);
       navigate(`/${locale}`);
