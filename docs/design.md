@@ -207,6 +207,12 @@ Resolutions of §4 ambiguities:
 - The public shell renders the header only; **footers stay page-owned**
   (every public page renders `PublicFooter` inside its `<main>`), so a
   page keeps exactly one footer wherever it is rendered from.
+- `PublicFooter` carries **no language switcher**: the header is its one
+  canonical home. A second same-named `Kies je taal` `<nav>` in the footer
+  made two indistinguishable navigation landmarks on every public page
+  (axe `landmark-unique`, moderate — the committed e2e gate only blocks
+  serious/critical, so this stayed latent until the browser suite ran on
+  this machine and the full violation list was inspected).
 - The mobile menu is a native `<details>` disclosure — no JS state,
   keyboard- and AT-accessible by construction.
 - The member shell adds a quiet trust footer (Safety, Guidelines,
