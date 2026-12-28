@@ -1310,9 +1310,14 @@ manifest regenerated from the real build.
 Full self-contained brief: [`HANDOFF.md`](./HANDOFF.md). Design language
 remains [`docs/design.md`](./docs/design.md); all binding spec constraints
 (HANDOFF §3 / spec §2) still apply. Existing redesign Phases 1–5 are on
-`feat/design`; `docs/design.md` §7 Phase 6 (polish/proof) is folded into
-P6-9. The screenshot tour still shows the old design — regenerate only at the
-end (P6-9).
+`feat/design`; `docs/design.md` §7 Phase 6 (polish/proof) was folded into
+P6-9 and completed with it — the screenshot tour was regenerated from the
+real build (chromium backend, 25 shots + manifest).
+
+**Follow-ons:** six concrete next ideas (bundle budget gate, invitation
+share sheet, forced-colors pass, scripted keyboard tour, dependency-free
+QR encoder ⚑, resting mode ⚑) are written up in [`IDEAS.MD`](./IDEAS.MD);
+⚑ items need a human decision before any work starts.
 
 **Human decisions (2026-12-27):**
 
