@@ -134,9 +134,44 @@ export const dailySetSchema = z.object({
   outgoingInterestUsed: z.boolean(),
   pendingInterest: z.object({ expiresAt: z.iso.datetime() }).nullable(),
   closure: roundOutcomeSchema.nullable(),
+  /**
+   * Resting mode (IDEAS.MD idea 6, approved 2026-12-28): the viewer is
+   * resting AND today's set is empty — the UI shows one calm line instead
+   * of the composed empty day. When a set generated before resting still
+   * exists it is shown (what was shown stays shown) and this is false.
+   */
+  resting: z.boolean(),
 });
 
 export type DailySet = z.infer<typeof dailySetSchema>;
+
+// --- resting mode (IDEAS.MD idea 6, approved 2026-12-28) ------------------------
+
+/**
+ * Fixed resting periods. Deliberately a small enum — no arbitrary dates,
+ * no countdown, no "days rested" metric (spec §2.2): resting is a pause,
+ * not a streak in reverse.
+ */
+export const restingDurationSchema = z.enum(["1w", "1m", "3m"]);
+export type RestingDuration = z.infer<typeof restingDurationSchema>;
+
+/** `GET /api/me/resting` — the viewer's own resting state. */
+export const restingStateSchema = z.object({
+  resting: z.boolean(),
+  /** When the rest ends, or null when not resting (or already expired). */
+  restingUntil: z.iso.datetime().nullable(),
+});
+export type RestingState = z.infer<typeof restingStateSchema>;
+
+/**
+ * `PUT /api/me/resting` — start resting for a fixed period, or resume.
+ * Both directions are always available; resuming clears the marker.
+ */
+export const restingRequestSchema = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("rest"), duration: restingDurationSchema }),
+  z.object({ action: z.literal("resume") }),
+]);
+export type RestingRequest = z.infer<typeof restingRequestSchema>;
 
 // --- interest (bilateral opt-in: "yes" only — spec §2/§4.3) ----------------------
 

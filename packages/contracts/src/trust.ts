@@ -354,6 +354,8 @@ export const exportSchema = z.object({
     email: z.string(),
     locale: z.string(),
     createdAt: z.iso.datetime(),
+    /** Resting-mode marker (IDEAS.MD idea 6): when the pause ends, or null. */
+    restingUntil: z.iso.datetime().nullable(),
   }),
   /** The full bower — null when never opened. */
   profile: profileSchema.nullable(),

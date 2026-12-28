@@ -264,7 +264,13 @@ describe("export schema (GDPR Art. 15/20 — product decision 2026-12-26)", () =
   it("parses a full export with the privacy-floor counterpart", () => {
     const parsed = exportSchema.parse({
       exportedAt: WHEN,
-      account: { id: USER, email: "duo@bowerbird.test", locale: "nl", createdAt: WHEN },
+      account: {
+        id: USER,
+        email: "duo@bowerbird.test",
+        locale: "nl",
+        createdAt: WHEN,
+        restingUntil: null,
+      },
       profile: null,
       photos: [
         {

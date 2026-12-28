@@ -15,6 +15,8 @@ import {
   interestRequestSchema,
   matchListSchema,
   matchSchema,
+  restingRequestSchema,
+  restingStateSchema,
   roundOutcomeSchema,
   whyBulletSchema,
 } from "./matching.js";
@@ -164,6 +166,7 @@ describe("dailySetSchema (GET /api/me/introductions/today)", () => {
     outgoingInterestUsed: false,
     pendingInterest: null,
     closure: null,
+    resting: false,
   };
 
   it("parses a full daily set", () => {
@@ -205,6 +208,43 @@ describe("dailySetSchema (GET /api/me/introductions/today)", () => {
         closure: { outcome: "matched" },
       }).success,
     ).toBe(false);
+  });
+});
+
+describe("resting mode schemas (IDEAS.MD idea 6)", () => {
+  const SET_FIXTURE = {
+    date: "2026-12-27",
+    introductions: [],
+    outgoingInterestUsed: false,
+    pendingInterest: null,
+    closure: null,
+  };
+
+  it("dailySet carries the resting flag — the calm line's switch", () => {
+    expect(dailySetSchema.parse({ ...SET_FIXTURE, resting: true }).resting).toBe(true);
+    expect(dailySetSchema.safeParse({ ...SET_FIXTURE, resting: undefined }).success).toBe(false);
+  });
+
+  it("resting durations are a fixed enum — no arbitrary dates", () => {
+    for (const duration of ["1w", "1m", "3m"]) {
+      expect(restingRequestSchema.safeParse({ action: "rest", duration }).success).toBe(true);
+    }
+    expect(restingRequestSchema.safeParse({ action: "rest", duration: "2d" }).success).toBe(false);
+    expect(restingRequestSchema.safeParse({ action: "rest" }).success).toBe(false);
+  });
+
+  it("resume is an action, not a null duration", () => {
+    expect(restingRequestSchema.parse({ action: "resume" })).toEqual({ action: "resume" });
+  });
+
+  it("resting state carries the marker or null — never a stale date", () => {
+    expect(
+      restingStateSchema.parse({ resting: true, restingUntil: "2027-01-04T00:00:00.000Z" }),
+    ).toEqual({ resting: true, restingUntil: "2027-01-04T00:00:00.000Z" });
+    expect(restingStateSchema.parse({ resting: false, restingUntil: null })).toEqual({
+      resting: false,
+      restingUntil: null,
+    });
   });
 });
 
