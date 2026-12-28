@@ -218,6 +218,19 @@ describe("IntroductionsPage (route)", () => {
     for (const button of screen.getAllByRole("button", { name: /Ja zeggen tegen voorstelling/ })) {
       expect((button as HTMLButtonElement).disabled).toBe(true);
     }
+
+    // Closing the notebook (P6-5): the deliberate end-of-day page — calm
+    // copy above a quiet rule, no "come back tomorrow", no streak, no
+    // nagging.
+    expect(
+      screen.getByText(
+        "Dat is iedereen voor vandaag. Het notitieboek is dicht, en er wacht niets op je.",
+      ),
+    ).toBeDefined();
+    const closing = screen.getByText("Dat is iedereen voor vandaag. Het notitieboek is dicht, en er wacht niets op je.")
+      .closest("aside");
+    expect(closing).not.toBeNull();
+    expect(closing?.querySelector("svg[aria-hidden='true']")).not.toBeNull();
   });
 
   it("surfaces a refused yes without blaming anyone", async () => {

@@ -370,7 +370,8 @@
       "title": "Your matches",
       "entry": "Match",
       "openConversation": "Open conversation"
-    }
+    },
+    "dayClosed": "That’s everyone for today. The notebook is closed, and nothing is waiting on you."
   },
   "locale": {
     "nl": "Nederlands",

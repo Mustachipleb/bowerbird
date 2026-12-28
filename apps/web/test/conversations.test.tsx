@@ -268,9 +268,27 @@ describe("ConversationPage (thread)", () => {
     expect(screen.getByText(THEIRS.body)).toBeDefined();
     expect(screen.getByText("Berichten")).toBeDefined();
 
-    // The composer exists only while the conversation is active.
+    // The thread as correspondence (P6-5): both stub messages share one
+    // day, so there is exactly one dateline section, and its localized
+    // date (italic serif) labels the day's messages.
+    const daySections = screen
+      .getAllByRole("region")
+      .filter((region) => (region.getAttribute("aria-label") ?? "").includes("december"));
+    expect(daySections).toHaveLength(1);
+    expect(daySections[0]!.textContent).toContain("december");
+
+    // The thread's opening line reads like a letter's first line.
+    const firstBody = screen.getByText(MINE.body);
+    expect(firstBody.className).toContain("font-serif");
+    expect(firstBody.className).toContain("italic");
+    // Later messages are ordinary text.
+    expect(screen.getByText(THEIRS.body).className).not.toContain("italic");
+
+    // The composer exists only while the conversation is active — and is
+    // a note (P6-5): the folded-note motif decorates its label.
     expect(screen.getByLabelText("Bericht")).toBeDefined();
     expect(screen.getByRole("button", { name: "Versturen" })).toBeDefined();
+    expect(screen.getByText("Bericht").closest("label")?.querySelector("svg[aria-hidden='true']")).not.toBeNull();
   });
 
   it("sends a message through the composer (form submit)", async () => {

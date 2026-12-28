@@ -12,7 +12,7 @@ import { CandidateFacts } from "~/components/introductions/CandidateFacts";
 import { IntroductionCard } from "~/components/introductions/IntroductionCard";
 import { MemberShell } from "~/components/shell/MemberShell";
 import { EmptyState } from "~/components/ui/EmptyState";
-import { PerchedBird } from "~/components/ui/motifs";
+import { NotebookVignette, PerchedBird } from "~/components/ui/motifs";
 import { Notice } from "~/components/ui/Notice";
 import { PageHeader } from "~/components/ui/PageHeader";
 
@@ -150,6 +150,20 @@ function IntroductionsContent({ locale }: { locale: Locale }) {
                 }}
               />
             ))
+          )}
+
+          {set.outgoingInterestUsed && (
+            /* Closing the notebook (P6-5, HANDOFF §5B): the deliberate
+               end-of-day moment — a closed notebook and calm copy above a
+               quiet rule. No "come back tomorrow", no streak, no nagging;
+               the one-yes-per-day behaviour is unchanged, this is only the
+               day's last page being turned. */
+            <aside className="flex flex-col items-center gap-3 border-t border-rule pt-6 text-center">
+              <NotebookVignette className="h-8 w-8 text-clay" />
+              <p className="caption-serif max-w-prose text-body text-ink-muted">
+                {t("introductions.dayClosed")}
+              </p>
+            </aside>
           )}
 
           {matches.length > 0 && (

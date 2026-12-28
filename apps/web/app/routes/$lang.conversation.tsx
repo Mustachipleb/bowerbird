@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import type { Locale, SessionResponse } from "@bowerbird/contracts";
+import type { Locale, Message, SessionResponse } from "@bowerbird/contracts";
 
 import { isSupportedLocale } from "~/i18n/locales";
 import { RequireSession } from "~/lib/session";
@@ -11,12 +11,45 @@ import { api } from "~/lib/api";
 
 import { Button } from "~/components/ui/Button";
 import { Dialog } from "~/components/ui/Dialog";
+import { FoldedNote } from "~/components/ui/motifs";
 import { Notice } from "~/components/ui/Notice";
 import { PageHeader } from "~/components/ui/PageHeader";
 import { SafetyMenu } from "~/components/SafetyMenu";
 import { CandidateFacts } from "~/components/introductions/CandidateFacts";
 import { ConversationPrompt } from "~/components/conversations/ConversationPrompt";
 import { MemberShell } from "~/components/shell/MemberShell";
+
+/** One day's worth of messages, with its localized dateline. */
+interface DayGroup {
+  /** `Date.toDateString()` — a locale-independent group key. */
+  key: string;
+  label: string;
+  messages: Message[];
+}
+
+/** Group a chronological message list into per-day groups, in order. */
+function groupByDay(messages: Message[], language: string): DayGroup[] {
+  const groups: DayGroup[] = [];
+  for (const message of messages) {
+    const date = new Date(message.createdAt);
+    const key = date.toDateString();
+    const last = groups.at(-1);
+    if (last !== undefined && last.key === key) {
+      last.messages.push(message);
+    } else {
+      groups.push({
+        key,
+        label: date.toLocaleDateString(language, {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+        }),
+        messages: [message],
+      });
+    }
+  }
+  return groups;
+}
 
 /**
  * One conversation thread (M4, spec §4.5): the shared-prompt opener, the
@@ -29,6 +62,12 @@ import { MemberShell } from "~/components/shell/MemberShell";
  * messages + composer live on the right; mobile is a single column with a
  * composer that sticks above the bottom nav. Bubbles are tinted, never
  * saturated (own: clay-soft, match: surface); timestamps are quiet.
+ *
+ * The thread as correspondence (character pass P6-5, HANDOFF §5B): the
+ * message list is grouped into per-day sections — each with a quiet rule
+ * and its localized date set in italic serif (the letter's dateline) —
+ * the opening message reads like the first line of a letter (italic
+ * serif), and the composer is a note.
  *
  * Polling only (10 s while active — no websockets, and no read receipts,
  * online status or typing indicators exist anywhere in the protocol). The
@@ -172,30 +211,64 @@ function ConversationThread({ locale, session }: { locale: Locale; session: Sess
               ) : (messagesQuery.data?.messages.length ?? 0) === 0 ? (
                 <p className="text-body text-ink-muted">{t("conversations.thread.messagesEmpty")}</p>
               ) : (
-                <ul className="flex flex-col gap-2">
-                  {(messagesQuery.data?.messages ?? []).map((message) => {
-                    const mine = message.senderId === session.id;
-                    return (
-                      <li
-                        key={message.id}
-                        className={
-                          mine
-                            ? "max-w-[85%] self-end rounded-card rounded-br-sm border border-clay/20 bg-clay-soft p-3 text-small text-ink"
-                            : "max-w-[85%] self-start rounded-card rounded-bl-sm border border-rule bg-surface p-3 text-small text-ink"
-                        }
+                <div className="flex flex-col gap-5">
+                  {groupByDay(messagesQuery.data?.messages ?? [], i18n.language).map(
+                    (group, groupIndex) => (
+                      <section
+                        key={group.key}
+                        aria-label={group.label}
+                        className="flex flex-col gap-2"
                       >
-                        <p className="text-xs text-ink-muted">
-                          {mine ? t("conversations.thread.you") : t("conversations.thread.them")} ·{" "}
-                          {new Date(message.createdAt).toLocaleTimeString(i18n.language, {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
+                        {/* The dateline (P6-5): a quiet rule with the
+                            localized date in italic serif — the letter's
+                            own heading for the day. */}
+                        <p className="flex items-center gap-3 pb-1">
+                          <span aria-hidden="true" className="h-px flex-1 bg-rule" />
+                          <span className="caption-serif text-small text-ink-muted">
+                            {group.label}
+                          </span>
+                          <span aria-hidden="true" className="h-px flex-1 bg-rule" />
                         </p>
-                        <p className="mt-1 whitespace-pre-wrap text-pretty">{message.body}</p>
-                      </li>
-                    );
-                  })}
-                </ul>
+                        <ul className="flex flex-col gap-2">
+                          {group.messages.map((message, messageIndex) => {
+                            const mine = message.senderId === session.id;
+                            // The thread's opening line reads like the
+                            // first line of a letter (P6-5).
+                            const isFirst = groupIndex === 0 && messageIndex === 0;
+                            return (
+                              <li
+                                key={message.id}
+                                className={
+                                  mine
+                                    ? "max-w-[85%] self-end rounded-card rounded-br-sm border border-clay/20 bg-clay-soft p-3 text-small text-ink"
+                                    : "max-w-[85%] self-start rounded-card rounded-bl-sm border border-rule bg-surface p-3 text-small text-ink"
+                                }
+                              >
+                                <p className="text-xs text-ink-muted">
+                                  {mine
+                                    ? t("conversations.thread.you")
+                                    : t("conversations.thread.them")}{" "}
+                                  ·{" "}
+                                  {new Date(message.createdAt).toLocaleTimeString(i18n.language, {
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                  })}
+                                </p>
+                                <p
+                                  className={`mt-1 whitespace-pre-wrap text-pretty ${
+                                    isFirst ? "font-serif italic" : ""
+                                  }`.trim()}
+                                >
+                                  {message.body}
+                                </p>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </section>
+                    ),
+                  )}
+                </div>
               )}
             </section>
 
@@ -203,7 +276,7 @@ function ConversationThread({ locale, session }: { locale: Locale; session: Sess
               <form
                 /* Sticky above the mobile bottom nav (design.md §5); static
                    in the right column on desktop. */
-                className="sticky bottom-16 z-30 -mx-6 flex flex-col gap-3 bg-paper/95 px-6 py-3 lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:py-0"
+                className="sticky bottom-16 z-30 -mx-6 bg-paper/95 px-6 py-3 lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:py-0"
                 onSubmit={(event) => {
                   event.preventDefault();
                   const body = draft.trim();
@@ -212,28 +285,36 @@ function ConversationThread({ locale, session }: { locale: Locale; session: Sess
                   setDraft("");
                 }}
               >
-                <label htmlFor="message-body" className="text-small font-medium text-ink">
-                  {t("conversations.thread.composerLabel")}
-                </label>
-                <textarea
-                  id="message-body"
-                  value={draft}
-                  onChange={(event) => setDraft(event.target.value)}
-                  rows={3}
-                  maxLength={2000}
-                  className="w-full rounded-field border border-rule bg-surface px-3 py-2 text-body text-ink placeholder:text-ink-muted transition-colors focus:border-clay"
-                />
-                <div className="flex flex-col gap-3">
-                  <Button type="submit" disabled={sendMutation.isPending || draft.trim() === ""}>
-                    {sendMutation.isPending
-                      ? t("conversations.thread.sending")
-                      : t("conversations.thread.send")}
-                  </Button>
-                  {sendMutation.isError && (
-                    <p role="alert" className="text-small text-oxblood">
-                      {t("conversations.thread.sendError")}
-                    </p>
-                  )}
+                {/* The composer as a note (P6-5): a paper panel with the
+                    folded-note motif beside its label. */}
+                <div className="flex flex-col gap-3 rounded-card border border-rule bg-surface p-4">
+                  <label
+                    htmlFor="message-body"
+                    className="flex items-center gap-2 text-small font-medium text-ink"
+                  >
+                    <FoldedNote className="h-4 w-4 shrink-0 text-clay" />
+                    {t("conversations.thread.composerLabel")}
+                  </label>
+                  <textarea
+                    id="message-body"
+                    value={draft}
+                    onChange={(event) => setDraft(event.target.value)}
+                    rows={3}
+                    maxLength={2000}
+                    className="w-full resize-none rounded-field border border-rule bg-paper px-3 py-2 text-body text-ink placeholder:text-ink-muted transition-colors focus:border-clay"
+                  />
+                  <div className="flex flex-col gap-3">
+                    <Button type="submit" disabled={sendMutation.isPending || draft.trim() === ""}>
+                      {sendMutation.isPending
+                        ? t("conversations.thread.sending")
+                        : t("conversations.thread.send")}
+                    </Button>
+                    {sendMutation.isError && (
+                      <p role="alert" className="text-small text-oxblood">
+                        {t("conversations.thread.sendError")}
+                      </p>
+                    )}
+                  </div>
                 </div>
               </form>
             ) : (

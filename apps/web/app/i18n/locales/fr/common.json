@@ -370,7 +370,8 @@
       "title": "Vos matchs",
       "entry": "Match",
       "openConversation": "Ouvrir la conversation"
-    }
+    },
+    "dayClosed": "Voilà tout pour aujourd’hui. Le carnet est fermé, et rien ne vous attend."
   },
   "locale": {
     "nl": "Nederlands",

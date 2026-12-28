@@ -370,7 +370,8 @@
       "title": "Jouw matches",
       "entry": "Match",
       "openConversation": "Open gesprek"
-    }
+    },
+    "dayClosed": "Dat is iedereen voor vandaag. Het notitieboek is dicht, en er wacht niets op je."
   },
   "locale": {
     "nl": "Nederlands",
