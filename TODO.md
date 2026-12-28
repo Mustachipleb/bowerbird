@@ -1300,8 +1300,8 @@ all of it with a pre-launch sign-off gate):
 
 ## P6 — Creative & character pass (accepted brief, 2026-12-27)
 
-**Status: in progress** — P6-1…P6-3 complete on `feat/character-pass`
-(commits `c3f6aa4`, `6188605` + the P6-3 commit); P6-4…P6-9 remain.
+**Status: in progress** — P6-1…P6-5 complete on `feat/character-pass`
+(commits `c3f6aa4` … `793d27f`); P6-6…P6-9 remain.
 Full self-contained brief: [`HANDOFF.md`](./HANDOFF.md). Design language
 remains [`docs/design.md`](./docs/design.md); all binding spec constraints
 (HANDOFF §3 / spec §2) still apply. Existing redesign Phases 1–5 are on
@@ -1381,7 +1381,7 @@ task.
     warm localized copy; states stay kind and intentional.
   - Acceptance: existing bower/interaction tests keep meaning; axe green.
 
-- [ ] **P6-5 — Key moments B: letter conversations + closing the notebook**
+- [x] **P6-5 — Key moments B: letter conversations + closing the notebook**
   - Restyle the thread as correspondence: localized date headings, italic
     serif openings, quiet rules between days, note-like composer. Keep the
     10 s polling and protocol untouched — no read receipts, presence, typing

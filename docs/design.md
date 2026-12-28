@@ -285,6 +285,24 @@ of curiosities, the private glyph, illustrated quiet states.
   `motif`: the conversation list brings a folded note, the introductions'
   composed empty day a perched bird.
 
+### 3.9 Implementation notes (character pass P6-5, 2026-12-28)
+
+Key moments B (HANDOFF §5B): letter conversations, closing the notebook.
+
+- **The thread as correspondence:** messages group into per-day
+  `<section aria-label={date}>` regions (grouped by `Date.toDateString()`,
+  so the grouping is locale-independent), each headed by the localized
+  date in italic serif flanked by hairline rules — the letter's dateline.
+  The thread's opening line reads like a letter's first line
+  (`font-serif italic`); later messages stay ordinary text. The composer
+  is a note: a surface panel with the `FoldedNote` motif beside its
+  label, textarea on paper (`resize-none`). Protocol untouched: 10 s
+  polling only, no read receipts/presence/typing indicators.
+- **Closing the notebook:** when `outgoingInterestUsed`, Today shows an
+  aside — `NotebookVignette` + `introductions.dayClosed` (×3) above the
+  matches — a deliberate end-of-day page with no "come back tomorrow",
+  no streak, no nagging. One-yes/day and bilateral opt-in unchanged.
+
 ## 4. Shells & navigation
 
 Route files and URL structure do not change; shells wrap existing routes.
