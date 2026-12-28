@@ -144,6 +144,81 @@ describe("Resting mode (integration)", () => {
     expect(today.body.introductions.length).toBeGreaterThanOrEqual(1);
   });
 
+  // --- the open-ended pause (product decision 2026-12-28) ----------------------
+
+  it("an indefinite rest carries no end date — on the wire, in today, in the export", async () => {
+    // A fresh member, resting before her first generation: today is empty,
+    // so the calm line is the page. (Anouk's set above was generated before
+    // any rest — what was shown stays shown, flag false by design.)
+    await insertUser("rest-indef@example.org");
+    const cookie = await signIn("rest-indef@example.org");
+
+    const res = await request(app.getHttpServer())
+      .put("/api/me/resting")
+      .set("Cookie", cookie)
+      .send({ action: "rest", duration: "indefinite" })
+      .expect(200);
+    // Resting with no end date: the marker is a boolean, never a fake date.
+    expect(res.body).toEqual({ resting: true, restingUntil: null });
+
+    const today = await request(app.getHttpServer())
+      .get("/api/me/introductions/today")
+      .set("Cookie", cookie)
+      .expect(200);
+    expect(today.body.resting).toBe(true);
+    expect(today.body.introductions).toEqual([]);
+
+    const exportRes = await request(app.getHttpServer())
+      .get("/api/me/export")
+      .set("Cookie", cookie)
+      .expect(200);
+    expect(exportRes.body.account.restingIndefinitely).toBe(true);
+    expect(exportRes.body.account.restingUntil).toBeNull();
+  });
+
+  it("the open-ended marker is exclusive, and switching or resuming clears it", async () => {
+    const columnState = async (): Promise<{ until: Date | null; indefinite: boolean }> => {
+      const { rows } = await pool.query(
+        `SELECT resting_until, resting_indefinitely FROM users WHERE email = $1`,
+        ["rest-anouk@example.org"],
+      );
+      return { until: rows[0].resting_until as Date | null, indefinite: rows[0].resting_indefinitely as boolean };
+    };
+
+    await request(app.getHttpServer())
+      .put("/api/me/resting")
+      .set("Cookie", anoukCookie)
+      .send({ action: "rest", duration: "indefinite" })
+      .expect(200);
+    expect((await columnState()).indefinite).toBe(true);
+
+    // Switching to a fixed rest: the timestamp takes over, the boolean clears.
+    await request(app.getHttpServer())
+      .put("/api/me/resting")
+      .set("Cookie", anoukCookie)
+      .send({ action: "rest", duration: "1w" })
+      .expect(200);
+    const fixed = await columnState();
+    expect(fixed.until).not.toBeNull();
+    expect(fixed.indefinite).toBe(false);
+
+    // Back to open-ended, then resumed: both markers clear.
+    await request(app.getHttpServer())
+      .put("/api/me/resting")
+      .set("Cookie", anoukCookie)
+      .send({ action: "rest", duration: "indefinite" })
+      .expect(200);
+    const resumed = await request(app.getHttpServer())
+      .put("/api/me/resting")
+      .set("Cookie", anoukCookie)
+      .send({ action: "resume" })
+      .expect(200);
+    expect(resumed.body).toEqual({ resting: false, restingUntil: null });
+    const cleared = await columnState();
+    expect(cleared.until).toBeNull();
+    expect(cleared.indefinite).toBe(false);
+  });
+
   // --- edge cases ---------------------------------------------------------------
 
   it("an expired marker reads as not resting (no stale date on the wire)", async () => {

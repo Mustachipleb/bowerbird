@@ -57,6 +57,13 @@
       "when": 1798440296955,
       "tag": "0007_high_shatterstar",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798447369145,
+      "tag": "0008_opposite_spacker_dave",
+      "breakpoints": true
     }
   ]
 }

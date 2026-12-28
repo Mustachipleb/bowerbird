@@ -17,6 +17,7 @@ import { sql } from "drizzle-orm";
 import type {
   Attraction,
   Dealbreakers,
+  ExitFeedbackReason,
   Language,
   Questionnaire,
   SharedPrompt,
@@ -60,12 +61,16 @@ export const users = pgTable(
     suspendedAt: timestamp("suspended_at", { withTimezone: true }),
     bannedAt: timestamp("banned_at", { withTimezone: true }),
     /** Resting mode (IDEAS.MD idea 6, approved 2026-12-28): a member-chosen
-     *  pause — while `resting_until` is in the future the member is not
-     *  scheduled for daily introduction sets and does not appear as a
-     *  candidate. Not a moderation marker (sessions, matches and
-     *  conversations stay untouched); resuming clears it. Never a metric
-     *  (spec §2.2 — no duration counters, no "days rested"). */
+     *  pause — while `resting_until` is in the future (or
+     *  `resting_indefinitely` is set) the member is not scheduled for daily
+     *  introduction sets and does not appear as a candidate. Not a
+     *  moderation marker (sessions, matches and conversations stay
+     *  untouched); resuming clears both. Never a metric (spec §2.2 — no
+     *  duration counters, no "days rested"). The open-ended pause
+     *  (product decision 2026-12-28) is the boolean; a fixed rest is the
+     *  timestamp; the two are never both set. */
     restingUntil: timestamp("resting_until", { withTimezone: true }),
+    restingIndefinitely: boolean("resting_indefinitely").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     /** Soft erasure marker (GDPR); hard delete + export jobs arrive in M5. */
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
@@ -599,6 +604,23 @@ export const appeals = pgTable(
   ],
 );
 
+/**
+ * Exit feedback (product decision 2026-12-28): the optional "why are you
+ * leaving?" step of erasure, stored ANONYMOUSLY — one row per selected
+ * reason per departure (reason + day). No user id, no session reference,
+ * no free text: the answer informs the product without becoming data about
+ * a person (spec §2.2 declared-only posture). Never exported, never joined
+ * to a member; skipping the question stores nothing.
+ */
+export const exitFeedback = pgTable(
+  "exit_feedback",
+  {
+    reason: text("reason").$type<ExitFeedbackReason>().notNull(),
+    day: date("day", { mode: "string" }).notNull(),
+  },
+  (table) => [index("exit_feedback_reason_idx").on(table.reason)],
+);
+
 // Type helpers for the M1 tables.
 export type User = typeof users.$inferSelect;
 export type Session = typeof sessions.$inferSelect;
@@ -629,3 +651,4 @@ export type PushSubscription = typeof pushSubscriptions.$inferSelect;
 export type Block = typeof blocks.$inferSelect;
 export type Report = typeof reports.$inferSelect;
 export type Appeal = typeof appeals.$inferSelect;
+export type ExitFeedbackRow = typeof exitFeedback.$inferSelect;
