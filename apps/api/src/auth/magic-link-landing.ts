@@ -90,8 +90,37 @@ export function renderMagicLinkLanding(kind: MagicLinkLandingKind, locale: Local
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>${t.title}</title>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; form-action 'self'; base-uri 'none'">
     <style>
+      /* Self-hosted Newsreader Variable — the same committed subsets the web
+       * app ships (apps/web/public/fonts), served from /fonts on this origin.
+       * The serif display face is therefore guaranteed even on machines with
+       * no serif fonts installed (the dev shell has none); the system stack
+       * below stays as the fallback while the font loads. */
+      @font-face {
+        font-family: "Newsreader Variable";
+        font-style: normal;
+        font-display: swap;
+        font-weight: 200 800;
+        src: url("/fonts/newsreader-latin-wght-normal.woff2") format("woff2-variations");
+        unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+1FA-1FB, U+22A-22D, U+2BC, U+2C6,
+          U+2DA, U+2DC, U+300-304, U+308-30A, U+323, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9,
+          U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2013-2014, U+2018-201A, U+201C-201E,
+          U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+      }
+      @font-face {
+        font-family: "Newsreader Variable";
+        font-style: normal;
+        font-display: swap;
+        font-weight: 200 800;
+        src: url("/fonts/newsreader-latin-ext-wght-normal.woff2") format("woff2-variations");
+        unicode-range: U+20, U+A0, U+100-130, U+134-148, U+14A-151, U+154-17E, U+18F, U+192,
+          U+1A0-1A1, U+1AF-1B0, U+1C4-1CC, U+1E6-1E7, U+1EA-1EB, U+1FA-21B, U+22A-22D,
+          U+230-233, U+237, U+259, U+2B9-2BA, U+2BC, U+2C7, U+2DD, U+300-301, U+303-304,
+          U+308-309, U+323, U+1E80-1E85, U+1E9E, U+1EF2-1EF9, U+2020, U+20A1, U+20A3-20A4,
+          U+20A6-20A7, U+20A9, U+20AB, U+20AD, U+20B1-20B2, U+20B5, U+20B9-20BA, U+20BC-20BD;
+      }
+
       /* design tokens (docs/design.md §2): paper #fbf8f2, surface #fffefb,
          rule #e7dcc9, ink #2a211b, ink-muted #6e6157, clay #9c4221. */
       body {
@@ -113,14 +142,14 @@ export function renderMagicLinkLanding(kind: MagicLinkLandingKind, locale: Local
       }
       .mark { color: #9c4221; width: 72px; height: 48px; display: block; margin: 0 0 20px; }
       .brand {
-        font-family: ui-serif, Georgia, "Times New Roman", serif;
+        font-family: "Newsreader Variable", ui-serif, Georgia, "Times New Roman", serif;
         font-size: 1.0625rem;
         letter-spacing: 0.01em;
         color: #2a211b;
         margin: 0 0 20px;
       }
       h1 {
-        font-family: ui-serif, Georgia, "Times New Roman", serif;
+        font-family: "Newsreader Variable", ui-serif, Georgia, "Times New Roman", serif;
         font-weight: 500;
         font-size: 1.75rem;
         line-height: 1.25;

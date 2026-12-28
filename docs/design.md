@@ -249,6 +249,21 @@ Paper as material and publication layouts (HANDOFF §5A):
   `scope="row"` labels untouched).
 - **New copy (nl/fr/en, parity 581×3):** three pull quotes + two plate
   eyebrows — short, crafted sentences; nothing decorative-only.
+- **The paper material reaches the API too** (2026-12-28): the emailed
+  magic-link confirmation page (audit P0-9's GET/POST-split surface — the
+  last M5-era screen) renders the material system in miniature: paper
+  background, surface card with hairline rule, serif display heading, clay
+  primary action, the bower arc as its one inline motif. Its page CSP stays
+  `default-src 'none'` and gains exactly one directive — `font-src 'self'`
+  — because the serif display face is **guaranteed**, not assumed: the same
+  committed Newsreader Variable subsets the web app self-hosts
+  (`apps/web/public/fonts`) ship with the API (`apps/api/public/fonts`,
+  copied into `dist` by the build) and are served from `/fonts` — mounted
+  before the service-wide `private, no-store` middleware, since they are
+  public, static, user-independent bytes (the one cacheable thing on this
+  service). The system-serif stack remains the fallback while the font
+  loads; on a machine with no serif fonts installed (the Nix dev shell has
+  none) the page still renders in Newsreader.
 
 ### 3.8 Implementation notes (character pass P6-4, 2026-12-28)
 

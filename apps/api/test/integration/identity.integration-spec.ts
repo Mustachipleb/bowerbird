@@ -291,6 +291,10 @@ describe("Identity flows (integration)", () => {
     expect(landing.text).toContain('<form method="post">');
     expect(landing.text).toContain("Log in bij Bowerbird");
     expect(hasSessionCookie(landing)).toBe(false);
+    // The serif display face is self-hosted on this origin — guaranteed
+    // even where the machine has no serif fonts (design.md §3.7).
+    expect(landing.text).toContain("font-src 'self'");
+    expect(landing.text).toContain("/fonts/newsreader-latin-wght-normal.woff2");
 
     // The same token still consumes via POST — the confirmation form.
     const res = await request(app.getHttpServer())
@@ -298,6 +302,19 @@ describe("Identity flows (integration)", () => {
       .expect(302);
     expect(res.headers.location).toBe(`${WEB_APP_URL}/nl`);
     expect(hasSessionCookie(res)).toBe(true);
+  });
+
+  it("serves the self-hosted Newsreader subsets as cacheable static files", async () => {
+    // /fonts is mounted before the private/no-store middleware: the font
+    // bytes are public, static and user-independent, so a shared cache may
+    // keep them (everything else on this service stays no-store).
+    const res = await request(app.getHttpServer())
+      .get("/fonts/newsreader-latin-wght-normal.woff2")
+      .expect(200);
+    expect(res.headers["content-type"]).toContain("woff2");
+    expect(res.headers["cache-control"]).toContain("public");
+    // woff2 magic bytes — real font data, not an error page.
+    expect(Buffer.from(res.body).subarray(0, 4).toString("ascii")).toBe("wOF2");
   });
 
   it("an erased member's email cannot re-register via magic link (no 500)", async () => {

@@ -613,7 +613,9 @@ Launch readiness (TODO P4). Decisions recorded as they land.
      Caddy adds `X-Frame-Options: DENY` + a `Permissions-Policy` that
      disables camera/mic/geolocation/payment/topics (none exist in the
      product); the API's magic-link landing keeps its own strict per-page
-     CSP meta tag.
+     CSP meta tag — the only addition being `font-src 'self'` for the
+     self-hosted Newsreader subsets the page ships with the API, so its
+     serif display face never depends on system fonts (design.md §3.7).
    - **Reviewed, unchanged by design:** session cookie
      (`httpOnly` + `SameSite=Lax` + `Secure` in production), rate limits
      (global 120/min + session-aware `UserThrottlerGuard` + per-route
