@@ -238,6 +238,7 @@ export class ExportService {
         email: user.email,
         locale: user.locale,
         createdAt: user.createdAt.toISOString(),
+        restingUntil: user.restingUntil?.toISOString() ?? null,
       },
       profile: profileRow === undefined ? null : toWireProfile(profileRow),
       photos: photoEntries,

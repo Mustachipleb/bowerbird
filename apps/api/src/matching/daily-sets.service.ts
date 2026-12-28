@@ -18,6 +18,8 @@ import { MemberDirectoryService } from "../members/member-directory.service.js";
 import { SafetyService } from "../trust/safety.service.js";
 import { dailyIntroductions, interests, matches } from "../db/schema.js";
 
+import { RestingService } from "./resting.service.js";
+
 import {
   computeAlignment,
   evaluateEligibility,
@@ -60,6 +62,7 @@ export class DailySetsService {
     private readonly config: ConfigService<Env, true>,
     private readonly members: MemberDirectoryService,
     private readonly safety: SafetyService,
+    private readonly resting: RestingService,
   ) {}
 
   /** The configured set size, clamped to the 3..5 product clamp. */
@@ -81,7 +84,15 @@ export class DailySetsService {
     const now = new Date();
     const currentYear = now.getUTCFullYear();
 
-    const members = await this.members.loadDeclarations();
+    // Resting mode (IDEAS.MD idea 6): a resting member is neither scheduled
+    // for a set nor introduced to anyone — one filter, both directions
+    // (symmetric silence, never a badge or a metric). Matches, conversations
+    // and pending interests from before the rest are untouched; the
+    // directory's own "active" filter (erasure/moderation) is unchanged.
+    const resting = await this.resting.restingUserIds(now);
+    const members = (await this.members.loadDeclarations()).filter(
+      (member) => !resting.has(member.userId),
+    );
     const byId = new Map(members.map((m) => [m.userId, m]));
 
     // Viewers that already have a set for this day are skipped — what was
@@ -279,6 +290,11 @@ export class DailySetsService {
       }
     }
 
+    // Resting mode (IDEAS.MD idea 6): the calm line replaces the composed
+    // empty day — but only when there is nothing to show; a set generated
+    // before the rest still renders (what was shown stays shown).
+    const restingNow = (await this.resting.getState(userId)).resting;
+
     return dailySetSchema.parse({
       date: day,
       introductions,
@@ -290,6 +306,7 @@ export class DailySetsService {
           ? { expiresAt: latest.expiresAt.toISOString() }
           : null,
       closure,
+      resting: restingNow && introductions.length === 0,
     });
   }
 }

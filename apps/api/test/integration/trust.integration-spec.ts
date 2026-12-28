@@ -203,7 +203,7 @@ describe("Trust: blocks wired into matching + messaging (integration)", () => {
     // fields (the contract strips unknown keys — nothing can ride through).
     const setB = await todaySet(b.cookie);
     expect(Object.keys(setB).sort()).toEqual(
-      ["closure", "date", "introductions", "outgoingInterestUsed", "pendingInterest"].sort(),
+      ["closure", "date", "introductions", "outgoingInterestUsed", "pendingInterest", "resting"].sort(),
     );
   });
 

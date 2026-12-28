@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* eslint-disable no-console -- ops script: stdout is its user interface. */
 /**
  * Copy apps/api/public → apps/api/dist/public after `nest build`.
  *

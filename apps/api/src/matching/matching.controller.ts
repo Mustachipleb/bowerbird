@@ -1,15 +1,18 @@
-import { Body, Controller, Get, HttpCode, Post, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, Post, Put, UseGuards } from "@nestjs/common";
 import {
   dailySetSchema,
   interestAcceptedSchema,
   interestRequestSchema,
   introductionHistorySchema,
   matchListSchema,
+  restingRequestSchema,
   type DailySet,
   type InterestAccepted,
   type InterestRequest,
   type IntroductionHistory,
   type MatchList,
+  type RestingRequest,
+  type RestingState,
 } from "@bowerbird/contracts";
 
 import { CurrentUser, SessionGuard } from "../common/session.guard.js";
@@ -19,6 +22,7 @@ import type { User } from "../db/schema.js";
 import { brusselsDay } from "./brussels-day.js";
 import { DailySetsService } from "./daily-sets.service.js";
 import { InterestsService } from "./interests.service.js";
+import { RestingService } from "./resting.service.js";
 
 /**
  * Matching endpoints (M3, spec §4.2/§4.3) — session-guarded and strictly
@@ -38,12 +42,32 @@ export class MatchingController {
   constructor(
     private readonly dailySets: DailySetsService,
     private readonly interests: InterestsService,
+    private readonly resting: RestingService,
   ) {}
 
   /** Today's daily set: candidate views + why bullets + interest state. */
   @Get("introductions/today")
   async today(@CurrentUser() user: User): Promise<DailySet> {
     return dailySetSchema.parse(await this.dailySets.getTodaySet(user.id, brusselsDay()));
+  }
+
+  /**
+   * Resting mode (IDEAS.MD idea 6, approved 2026-12-28): the member's own
+   * pause on new introductions. The state is self-scoped; starting a rest
+   * or resuming are always available, and nothing about the rest is shown
+   * to other members (no badge, no counter, no "last seen" hint).
+   */
+  @Get("resting")
+  async getResting(@CurrentUser() user: User): Promise<RestingState> {
+    return this.resting.getState(user.id);
+  }
+
+  @Put("resting")
+  async setResting(
+    @CurrentUser() user: User,
+    @Body(new ZodPipe(restingRequestSchema)) body: RestingRequest,
+  ): Promise<RestingState> {
+    return this.resting.setResting(user.id, body);
   }
 
   /** Resolved round history — neutral closures, never who declined. */

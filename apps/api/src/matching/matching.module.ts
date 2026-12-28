@@ -10,6 +10,7 @@ import { DailySetsService } from "./daily-sets.service.js";
 import { InterestsService } from "./interests.service.js";
 import { MatchingController } from "./matching.controller.js";
 import { MatchingJobsService } from "./matching-jobs.service.js";
+import { RestingService } from "./resting.service.js";
 
 /**
  * Matching (M3, spec §4.2/§4.3): daily introduction sets, interest rounds
@@ -22,6 +23,6 @@ import { MatchingJobsService } from "./matching-jobs.service.js";
 @Module({
   imports: [AuthModule, MembersModule, ConversationsModule, TrustModule, JobsModule],
   controllers: [MatchingController],
-  providers: [DailySetsService, InterestsService, MatchingJobsService],
+  providers: [DailySetsService, InterestsService, MatchingJobsService, RestingService],
 })
 export class MatchingModule {}

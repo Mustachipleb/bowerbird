@@ -59,6 +59,13 @@ export const users = pgTable(
      *  public badge or count (spec §2.2). */
     suspendedAt: timestamp("suspended_at", { withTimezone: true }),
     bannedAt: timestamp("banned_at", { withTimezone: true }),
+    /** Resting mode (IDEAS.MD idea 6, approved 2026-12-28): a member-chosen
+     *  pause — while `resting_until` is in the future the member is not
+     *  scheduled for daily introduction sets and does not appear as a
+     *  candidate. Not a moderation marker (sessions, matches and
+     *  conversations stay untouched); resuming clears it. Never a metric
+     *  (spec §2.2 — no duration counters, no "days rested"). */
+    restingUntil: timestamp("resting_until", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     /** Soft erasure marker (GDPR); hard delete + export jobs arrive in M5. */
     deletedAt: timestamp("deleted_at", { withTimezone: true }),

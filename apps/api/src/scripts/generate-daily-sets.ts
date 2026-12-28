@@ -16,6 +16,7 @@ import { MemberDirectoryService } from "../members/member-directory.service.js";
 import { PushService } from "../push/push.service.js";
 import { brusselsDay } from "../matching/brussels-day.js";
 import { DailySetsService } from "../matching/daily-sets.service.js";
+import { RestingService } from "../matching/resting.service.js";
 import { SafetyService } from "../trust/safety.service.js";
 
 /**
@@ -81,7 +82,7 @@ export async function generateDailySets(
         new PgBossService(config),
       ),
     );
-    const service = new DailySetsService(db, config, members, safety);
+    const service = new DailySetsService(db, config, members, safety, new RestingService(db));
     const result = await service.generateForDay(resolvedDay);
     console.log(
       `[generate-daily-sets] ${resolvedDay}: generated ${result.rows} introduction row(s) for ${result.viewers} member(s)`,
