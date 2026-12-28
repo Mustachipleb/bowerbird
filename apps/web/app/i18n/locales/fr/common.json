@@ -125,7 +125,17 @@
     "creating": "En cours…",
     "inviteText": "Bowerbird vous ouvre sa porte — un endroit calme pour rencontrer des gens, lentement. Voici votre code à usage unique : {{code}}. Valable jusqu’au {{date}}.",
     "inviteCopyAll": "Copier l’invitation",
-    "inviteCopiedAll": "Invitation copiée !"
+    "inviteCopiedAll": "Invitation copiée !",
+    "resting": {
+      "title": "Repos",
+      "intro": "Prenez une pause. Tant que vous êtes en repos, vous ne recevez plus de présentations — votre bower, vos conversations et vos matchs restent simplement tels quels. Vous pouvez toujours revenir plus tôt.",
+      "helper": "Choisissez combien de temps. Rien n’est verrouillé et rien ne décompte.",
+      "week": "Une semaine",
+      "month": "Un mois",
+      "threeMonths": "Trois mois",
+      "active": "Votre repos est activé. Rien de nouveau n’arrive tant que vous ne reprenez pas.",
+      "resume": "Je reprends"
+    }
   },
   "intake": {
     "successTitle": "Merci de ton intérêt",
@@ -374,7 +384,8 @@
       "entry": "Match",
       "openConversation": "Ouvrir la conversation"
     },
-    "dayClosed": "Voilà tout pour aujourd’hui. Le carnet est fermé, et rien ne vous attend."
+    "dayClosed": "Voilà tout pour aujourd’hui. Le carnet est fermé, et rien ne vous attend.",
+    "resting": "Vous êtes en repos. Rien de nouveau aujourd’hui — et c’est très bien ainsi."
   },
   "locale": {
     "nl": "Nederlands",

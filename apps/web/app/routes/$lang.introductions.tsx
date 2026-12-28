@@ -12,7 +12,7 @@ import { CandidateFacts } from "~/components/introductions/CandidateFacts";
 import { IntroductionCard } from "~/components/introductions/IntroductionCard";
 import { MemberShell } from "~/components/shell/MemberShell";
 import { EmptyState } from "~/components/ui/EmptyState";
-import { NotebookVignette, PerchedBird } from "~/components/ui/motifs";
+import { NotebookVignette, PerchedBird, Sprig } from "~/components/ui/motifs";
 import { Notice } from "~/components/ui/Notice";
 import { PageHeader } from "~/components/ui/PageHeader";
 
@@ -91,7 +91,10 @@ function IntroductionsContent({ locale }: { locale: Locale }) {
         </p>
       ) : set !== undefined ? (
         <div className="flex flex-col gap-4">
-          {set.closure !== null && (
+          {/* While resting, today is the calm line alone: the closure and
+              interest-used notices describe a set that is not there (a
+              pending interest is the member's own open loop and stays). */}
+          {!set.resting && set.closure !== null && (
             <Notice
               role="status"
               variant={set.closure.outcome === "matched" ? "success" : "info"}
@@ -108,7 +111,7 @@ function IntroductionsContent({ locale }: { locale: Locale }) {
               })}
             </Notice>
           )}
-          {set.outgoingInterestUsed && (
+          {!set.resting && set.outgoingInterestUsed && (
             <Notice role="status" variant="info">
               {t("introductions.interestUsed")}
             </Notice>
@@ -119,7 +122,15 @@ function IntroductionsContent({ locale }: { locale: Locale }) {
             </p>
           )}
 
-          {set.introductions.length === 0 ? (
+          {set.resting ? (
+            // Resting mode (IDEAS.MD idea 6): one calm line — the rest is
+            // the state, not a problem to fix. No empty-day motif, no
+            // "come back tomorrow" nag (spec §2/§6).
+            <EmptyState
+              title={t("introductions.resting")}
+              motif={<Sprig className="h-9 w-9 text-ink-muted" />}
+            />
+          ) : set.introductions.length === 0 ? (
             // A composed empty day — intentional, not broken (§6). The
             // perched bird keeps the quiet moment kind (P6-4).
             <EmptyState

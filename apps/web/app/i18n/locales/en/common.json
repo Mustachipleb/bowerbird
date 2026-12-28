@@ -125,7 +125,17 @@
     "creating": "Working…",
     "inviteText": "You’re invited to Bowerbird — a quiet place to meet people, slowly. Here’s your one-time code: {{code}}. Valid until {{date}}.",
     "inviteCopyAll": "Copy invitation",
-    "inviteCopiedAll": "Invitation copied!"
+    "inviteCopiedAll": "Invitation copied!",
+    "resting": {
+      "title": "Rest",
+      "intro": "Take a break. While you rest, no new introductions arrive — your bower, conversations and matches simply stay as they are. You can always come back sooner.",
+      "helper": "Choose how long. Nothing is locked and nothing counts down.",
+      "week": "One week",
+      "month": "One month",
+      "threeMonths": "Three months",
+      "active": "You are resting. Nothing new arrives today — and that is fine.",
+      "resume": "I'm back"
+    }
   },
   "intake": {
     "successTitle": "Thanks for your interest",
@@ -374,7 +384,8 @@
       "entry": "Match",
       "openConversation": "Open conversation"
     },
-    "dayClosed": "That’s everyone for today. The notebook is closed, and nothing is waiting on you."
+    "dayClosed": "That’s everyone for today. The notebook is closed, and nothing is waiting on you.",
+    "resting": "You are resting. Nothing new today — and that is okay."
   },
   "locale": {
     "nl": "Nederlands",

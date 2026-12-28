@@ -125,7 +125,17 @@
     "creating": "Bezig…",
     "inviteText": "Ik nodig je uit voor Bowerbird — een rustige plek om langzaam mensen te leren kennen. Dit is je eenmalige code: {{code}}. Geldig tot {{date}}.",
     "inviteCopyAll": "Kopieer uitnodiging",
-    "inviteCopiedAll": "Uitnodiging gekopieerd!"
+    "inviteCopiedAll": "Uitnodiging gekopieerd!",
+    "resting": {
+      "title": "Rust",
+      "intro": "Neem een pauze. Zolang je rust, krijg je geen nieuwe voorstellingen — je bower, gesprekken en matches blijven gewoon bestaan. Je kunt altijd eerder terugkeren.",
+      "helper": "Kies hoe lang. Er wordt niets op slot gezet en er telt niets af.",
+      "week": "Eén week",
+      "month": "Eén maand",
+      "threeMonths": "Drie maanden",
+      "active": "Je rust even. Er komt vandaag niets nieuws — en dat is goed zo.",
+      "resume": "Ik ben weer terug"
+    }
   },
   "intake": {
     "successTitle": "Bedankt voor je interesse",
@@ -374,7 +384,8 @@
       "entry": "Match",
       "openConversation": "Open gesprek"
     },
-    "dayClosed": "Dat is iedereen voor vandaag. Het notitieboek is dicht, en er wacht niets op je."
+    "dayClosed": "Dat is iedereen voor vandaag. Het notitieboek is dicht, en er wacht niets op je.",
+    "resting": "Je rust even. Er is vandaag niets nieuws — en dat is oké."
   },
   "locale": {
     "nl": "Nederlands",

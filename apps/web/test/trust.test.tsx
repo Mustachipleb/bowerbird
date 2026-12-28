@@ -43,6 +43,7 @@ const DAILY_SET: DailySet = {
   outgoingInterestUsed: false,
   pendingInterest: null,
   closure: null,
+  resting: false,
 };
 
 function jsonResponse(body: unknown, status = 200): Response {

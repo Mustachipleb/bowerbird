@@ -23,6 +23,8 @@ import {
   pushSubscriptionRequestSchema,
   reportListSchema,
   reportSchema,
+  restingRequestSchema,
+  restingStateSchema,
   sessionResponseSchema,
   transparencyMetricsSchema,
   updateNotificationPreferencesRequestSchema,
@@ -61,6 +63,8 @@ import {
   type ReportCategory,
   type ReportList,
   type ReportStatus,
+  type RestingRequest,
+  type RestingState,
   type SessionResponse,
   type TransparencyMetrics,
   type UpdateNotificationPreferencesRequest,
@@ -320,6 +324,20 @@ export const api = {
   /** Formed matches (both said yes) — conversations build on these in M4. */
   listMatches(): Promise<MatchList> {
     return apiFetch("/me/matches").then((body) => matchListSchema.parse(body));
+  },
+
+  // --- resting mode (IDEAS.MD idea 6, approved 2026-12-28) --------------------
+  /** The member's own resting state — the account card and today's calm line. */
+  getResting(): Promise<RestingState> {
+    return apiFetch("/me/resting").then((body) => restingStateSchema.parse(body));
+  },
+
+  /** Start resting for a fixed period, or resume (clears the marker). */
+  setResting(request: RestingRequest): Promise<RestingState> {
+    return apiFetch("/me/resting", {
+      method: "PUT",
+      body: JSON.stringify(restingRequestSchema.parse(request)),
+    }).then((body) => restingStateSchema.parse(body));
   },
 
   // --- conversations (M4, spec §4.5) -------------------------------------------

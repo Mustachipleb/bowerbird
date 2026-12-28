@@ -70,6 +70,7 @@ const DAILY_SET: DailySet = {
   outgoingInterestUsed: false,
   pendingInterest: null,
   closure: null,
+  resting: false,
 };
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -306,6 +307,18 @@ describe("IntroductionsPage (route)", () => {
     renderAt("/nl/introductions", <IntroductionsPage />);
 
     expect(await screen.findByText(/Vandaag is er niemand nieuws/)).toBeDefined();
+    expect(screen.queryAllByRole("button", { name: /Ja zeggen/ })).toHaveLength(0);
+  });
+
+  it("shows the calm resting line while the member rests — no cards, no FOMO", async () => {
+    stubIntroductionsApi({ set: { ...DAILY_SET, introductions: [], resting: true } });
+    await i18n.changeLanguage("nl");
+    renderAt("/nl/introductions", <IntroductionsPage />);
+
+    expect(await screen.findByText(/Je rust even/)).toBeDefined();
+    // The composed empty day's copy does not appear — resting is a state,
+    // not a problem to fix; and no card, no interest button.
+    expect(screen.queryByText(/Vandaag is er niemand nieuws/)).toBeNull();
     expect(screen.queryAllByRole("button", { name: /Ja zeggen/ })).toHaveLength(0);
   });
 

@@ -16,6 +16,7 @@ import { InviteSection } from "~/components/InviteSection";
 import { NotificationSettings } from "~/components/NotificationSettings";
 import { PasskeySection } from "~/components/PasskeySection";
 import { ReadingComfort } from "~/components/ReadingComfort";
+import { RestingSection } from "~/components/RestingSection";
 import { TrustSection } from "~/components/TrustSection";
 import { MemberShell } from "~/components/shell/MemberShell";
 
@@ -126,6 +127,7 @@ export default function AccountPage() {
           <PasskeySection />
           <InviteSection />
           <NotificationSettings />
+          <RestingSection />
           <ReadingComfort />
           <TrustSection />
           <DataSection
