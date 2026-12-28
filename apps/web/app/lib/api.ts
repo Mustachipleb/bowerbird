@@ -5,6 +5,7 @@ import {
   conversationSchema,
   dailySetSchema,
   errorResponseSchema,
+  exitFeedbackRequestSchema,
   exportSchema,
   interestAcceptedSchema,
   introductionHistorySchema,
@@ -37,6 +38,7 @@ import {
   type ConversationList,
   type ConversationStatusFilter,
   type DailySet,
+  type ExitFeedbackReason,
   type ExportData,
   type FieldIssue,
   type IntakeRequest,
@@ -510,6 +512,19 @@ export const api = {
   /** Erase the account (irreversible). 204 — the session is dead after. */
   deleteAccount(): Promise<void> {
     return apiFetch("/me", { method: "DELETE" });
+  },
+
+  /**
+   * The optional anonymous "why are you leaving?" of the erasure moment
+   * (product decision 2026-12-28). Sent before the erase so the session is
+   * still alive; stored without any member link. An empty selection is
+   * skipped by the caller — and a failure here never blocks erasure.
+   */
+  submitExitFeedback(reasons: ExitFeedbackReason[]): Promise<void> {
+    return apiFetch("/exit-feedback", {
+      method: "POST",
+      body: JSON.stringify(exitFeedbackRequestSchema.parse({ reasons })),
+    }).then(() => undefined);
   },
 
   // --- notification preferences (opt-in, default off) ----------------------------

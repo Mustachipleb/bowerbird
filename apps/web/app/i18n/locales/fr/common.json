@@ -134,7 +134,13 @@
       "month": "Un mois",
       "threeMonths": "Trois mois",
       "active": "Votre repos est activé. Rien de nouveau n’arrive tant que vous ne reprenez pas.",
-      "resume": "Je reprends"
+      "resume": "Je reprends",
+      "indefinite": "Sans date de fin",
+      "indefiniteQuestionTitle": "Une pause sans date de fin ?",
+      "indefiniteQuestionBody": "Une pause sans date de fin laisse votre compte exactement tel quel — votre bower, vos conversations et vos matchs restent. Si vous pensez ne pas revenir, supprimer votre compte est peut-être un au revoir plus honnête : tout part immédiatement et complètement.",
+      "indefiniteConfirm": "Je prends une pause sans date de fin",
+      "indefiniteDelete": "Supprimer mon compte",
+      "indefiniteCancel": "Non, merci"
     }
   },
   "intake": {
@@ -575,7 +581,17 @@
     "confirmButton": "Oui, tout supprimer",
     "cancelButton": "Annuler",
     "deleting": "Suppression…",
-    "deleteError": "La suppression a échoué. Réessayez plus tard."
+    "deleteError": "La suppression a échoué. Réessayez plus tard.",
+    "deleteWhyTitle": "Pourquoi partez-vous ? (facultatif)",
+    "deleteWhyNote": "Cela nous aide à comprendre — la réponse est anonyme : pas de compte, pas de trace. Vous pouvez passer cette étape.",
+    "exitReasons": {
+      "foundSomeone": "J’ai trouvé ma personne",
+      "notLookingAnymore": "Je ne cherche plus",
+      "privacyConcerns": "Préoccupations de confidentialité",
+      "tooQuiet": "Trop calme / trop peu de monde",
+      "tooMuchNoise": "Trop de bruit",
+      "somethingElse": "Autre chose"
+    }
   },
   "transparency": {
     "title": "Transparence",

@@ -31,6 +31,7 @@ const EXPORT_BODY = {
     locale: "nl",
     createdAt: "2026-01-01T00:00:00.000Z",
     restingUntil: null,
+    restingIndefinitely: false,
   },
   profile: null,
   photos: [],
@@ -51,10 +52,12 @@ function jsonResponse(body: unknown, status = 200): Response {
 
 /**
  * A fetch stub for the data-rights tests: session + the account-page
- * plumbing + the export/erase endpoints. Records the calls.
+ * plumbing + the export/erase/exit-feedback endpoints. Records the calls
+ * and the exit-feedback bodies.
  */
 function stubDataRightsApi() {
   const calls: { method: string; url: string }[] = [];
+  const feedbackBodies: unknown[] = [];
 
   const fetchMock = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
     const url = String(input);
@@ -62,8 +65,13 @@ function stubDataRightsApi() {
     calls.push({ method, url });
 
     if (url === "/api/auth/session") return jsonResponse(SESSION);
+    if (url === "/api/me/resting") return jsonResponse({ resting: false, restingUntil: null });
     if (url === "/api/me/export" && method === "GET") return jsonResponse(EXPORT_BODY);
     if (url === "/api/me" && method === "DELETE") return new Response(null, { status: 204 });
+    if (url === "/api/exit-feedback" && method === "POST") {
+      feedbackBodies.push(JSON.parse(String(init?.body)));
+      return new Response(null, { status: 204 });
+    }
     if (url === "/api/me/reports") return jsonResponse({ reports: [] });
     if (url === "/api/me/moderation-notices") return jsonResponse({ notices: [] });
     if (url === "/api/me/appeals") return jsonResponse({ appeals: [] });
@@ -77,7 +85,7 @@ function stubDataRightsApi() {
     throw new Error(`unexpected fetch: ${method} ${url}`);
   });
   vi.stubGlobal("fetch", fetchMock);
-  return { calls };
+  return { calls, feedbackBodies };
 }
 
 function renderAccount() {
@@ -128,7 +136,7 @@ describe("DataSection (export + erasure)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Annuleren" }));
     expect(api.calls.some((call) => call.method === "DELETE")).toBe(false);
 
-    // Step 2: confirm for real.
+    // Step 2: confirm for real — skipping the question stores nothing.
     fireEvent.click(screen.getByRole("button", { name: "Wis mijn account" }));
     fireEvent.click(screen.getByRole("button", { name: "Ja, wis alles" }));
 
@@ -137,7 +145,38 @@ describe("DataSection (export + erasure)", () => {
         true,
       ),
     );
+    expect(api.calls.some((call) => call.url === "/api/exit-feedback")).toBe(false);
     // The account is gone: the session is dropped and we land on the home page.
     expect(await screen.findByText("landing-page-marker")).toBeDefined();
+  });
+
+  it("offers the optional anonymous reasons and sends them with the deletion", async () => {
+    const api = stubDataRightsApi();
+    await i18n.changeLanguage("nl");
+    renderAccount();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Wis mijn account" }));
+
+    // The optional question: a closed set of reasons, multi-select chips.
+    const found = await screen.findByRole("button", { name: "Iemand gevonden" });
+    const noise = screen.getByRole("button", { name: "Te veel ruis" });
+    expect(screen.getByRole("button", { name: "Ik zoek niet meer" })).toBeDefined();
+    expect(found.getAttribute("aria-pressed")).toBe("false");
+
+    fireEvent.click(found);
+    fireEvent.click(noise);
+    expect(found.getAttribute("aria-pressed")).toBe("true");
+
+    fireEvent.click(screen.getByRole("button", { name: "Ja, wis alles" }));
+
+    // The reasons travel with the departure — anonymous keys, no free text.
+    await waitFor(() =>
+      expect(api.feedbackBodies).toEqual([{ reasons: ["foundSomeone", "tooMuchNoise"] }]),
+    );
+    await waitFor(() =>
+      expect(
+        api.calls.some((call) => call.method === "DELETE" && call.url === "/api/me"),
+      ).toBe(true),
+    );
   });
 });

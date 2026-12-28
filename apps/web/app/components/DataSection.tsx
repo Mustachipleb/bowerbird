@@ -2,9 +2,12 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation } from "@tanstack/react-query";
 
+import { EXIT_FEEDBACK_REASONS, type ExitFeedbackReason } from "@bowerbird/contracts";
+
 import { api } from "~/lib/api";
 
 import { Button } from "~/components/ui/Button";
+import { Chip } from "~/components/ui/Chip";
 
 /**
  * The data-rights section of the account page (M5, TODO P3-4 — GDPR
@@ -14,6 +17,12 @@ import { Button } from "~/components/ui/Button";
  * what is retained anonymised); the erase mutation itself lives in the
  * account page, which owns the post-erasure session drop + navigation
  * (the same guard pattern as logout).
+ *
+ * The confirmation carries the optional "why are you leaving?" (product
+ * decision 2026-12-28): a closed set of reasons, multi-select, stored
+ * anonymously (no member link — see ExitFeedbackService). It never blocks
+ * erasure: a skipped question stores nothing, and a failed feedback post
+ * is ignored so the departure always goes through.
  */
 export function DataSection({
   onErase,
@@ -26,6 +35,27 @@ export function DataSection({
 }) {
   const { t } = useTranslation();
   const [confirming, setConfirming] = useState(false);
+  const [selectedReasons, setSelectedReasons] = useState<ExitFeedbackReason[]>([]);
+
+  const toggleReason = (reason: ExitFeedbackReason) => {
+    setSelectedReasons((prev) =>
+      prev.includes(reason) ? prev.filter((r) => r !== reason) : [...prev, reason],
+    );
+  };
+
+  const confirmErase = async () => {
+    // Feedback travels with the departure, ahead of the erase (the session
+    // must still be alive) — but never blocks it.
+    if (selectedReasons.length > 0) {
+      await api.submitExitFeedback(selectedReasons).catch(() => undefined);
+    }
+    onErase();
+  };
+
+  const cancelConfirm = () => {
+    setConfirming(false);
+    setSelectedReasons([]);
+  };
 
   const exportMutation = useMutation({
     mutationFn: () => api.getExport(),
@@ -71,15 +101,32 @@ export function DataSection({
         <p className="font-medium text-ink">{t("data.deleteTitle")}</p>
         <p className="text-small text-ink-muted">{t("data.deleteIntro")}</p>
         {confirming ? (
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-3">
+            {/* The optional "why are you leaving?" — anonymous by design,
+                skipped by default, never in the way of the departure. */}
+            <div className="flex flex-col gap-2">
+              <p className="font-medium text-ink">{t("data.deleteWhyTitle")}</p>
+              <p className="text-small text-ink-muted">{t("data.deleteWhyNote")}</p>
+              <div className="flex flex-wrap gap-2">
+                {EXIT_FEEDBACK_REASONS.map((reason) => (
+                  <Chip
+                    key={reason}
+                    selected={selectedReasons.includes(reason)}
+                    onClick={() => toggleReason(reason)}
+                  >
+                    {t(`data.exitReasons.${reason}`)}
+                  </Chip>
+                ))}
+              </div>
+            </div>
             <p role="alert" className="text-small text-oxblood">
               {t("data.deleteConfirmWarning")}
             </p>
             <div className="flex flex-wrap gap-2">
-              <Button variant="destructive" disabled={erasing} onClick={() => onErase()}>
+              <Button variant="destructive" disabled={erasing} onClick={() => void confirmErase()}>
                 {erasing ? t("data.deleting") : t("data.confirmButton")}
               </Button>
-              <Button variant="quiet" disabled={erasing} onClick={() => setConfirming(false)}>
+              <Button variant="quiet" disabled={erasing} onClick={cancelConfirm}>
                 {t("data.cancelButton")}
               </Button>
             </div>

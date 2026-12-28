@@ -134,7 +134,13 @@
       "month": "Eén maand",
       "threeMonths": "Drie maanden",
       "active": "Je rust even. Er komt vandaag niets nieuws — en dat is goed zo.",
-      "resume": "Ik ben weer terug"
+      "resume": "Ik ben weer terug",
+      "indefinite": "Zonder einddatum",
+      "indefiniteQuestionTitle": "Een pause zonder einddatum?",
+      "indefiniteQuestionBody": "Een pause zonder einddatum houdt je account gewoon zoals het is — je bower, gesprekken en matches blijven bestaan. Als je denkt dat je niet meer terugkomt, is je account verwijderen misschien een eerlijker afscheid: alles gaat meteen en volledig weg.",
+      "indefiniteConfirm": "Ik rust zonder einddatum",
+      "indefiniteDelete": "Verwijder mijn account",
+      "indefiniteCancel": "Toch niet"
     }
   },
   "intake": {
@@ -575,7 +581,17 @@
     "confirmButton": "Ja, wis alles",
     "cancelButton": "Annuleren",
     "deleting": "Bezig…",
-    "deleteError": "Het wissen lukte niet. Probeer het later opnieuw."
+    "deleteError": "Het wissen lukte niet. Probeer het later opnieuw.",
+    "deleteWhyTitle": "Waarom ga je? (optioneel)",
+    "deleteWhyNote": "Het helpt ons te begrijpen — het antwoord is anoniem: geen account, geen spoor. Je kunt het overslaan.",
+    "exitReasons": {
+      "foundSomeone": "Iemand gevonden",
+      "notLookingAnymore": "Ik zoek niet meer",
+      "privacyConcerns": "Privacyzorgen",
+      "tooQuiet": "Te rustig / te weinig mensen",
+      "tooMuchNoise": "Te veel ruis",
+      "somethingElse": "Iets anders"
+    }
   },
   "transparency": {
     "title": "Transparantie",

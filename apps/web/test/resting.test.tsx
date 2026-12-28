@@ -83,6 +83,47 @@ describe("RestingSection (account controls)", () => {
     });
   });
 
+  it("the open-ended pause asks its one question before starting (nl)", async () => {
+    const { puts } = stubRestingApi({ resting: false, restingUntil: null });
+    await i18n.changeLanguage("nl");
+    renderSection();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Zonder einddatum" }));
+
+    // The question appears at the moment of choosing — and nothing has
+    // started yet (no PUT until the member confirms).
+    expect(await screen.findByText("Een pause zonder einddatum?")).toBeDefined();
+    expect(puts).toHaveLength(0);
+
+    fireEvent.click(screen.getByRole("button", { name: "Ik rust zonder einddatum" }));
+    await vi.waitFor(() => {
+      expect(puts).toEqual([{ action: "rest", duration: "indefinite" }]);
+    });
+    // The card flips to the calm line — an open-ended rest looks like any
+    // other: no date, no countdown.
+    expect(await screen.findByText(/Je rust even/)).toBeDefined();
+  });
+
+  it("the question's delete path leaves for the erasure section; cancel starts nothing", async () => {
+    const { puts } = stubRestingApi({ resting: false, restingUntil: null });
+    await i18n.changeLanguage("nl");
+    renderSection();
+
+    // Delete path: the panel closes (the erasure section lives on this
+    // page) and no rest is started.
+    fireEvent.click(await screen.findByRole("button", { name: "Zonder einddatum" }));
+    fireEvent.click(screen.getByRole("button", { name: "Verwijder mijn account" }));
+    expect(screen.queryByText("Een pause zonder einddatum?")).toBeNull();
+    expect(puts).toHaveLength(0);
+
+    // Cancel path: same — and the fixed-period controls are untouched.
+    fireEvent.click(screen.getByRole("button", { name: "Zonder einddatum" }));
+    fireEvent.click(screen.getByRole("button", { name: "Toch niet" }));
+    expect(screen.queryByText("Een pause zonder einddatum?")).toBeNull();
+    expect(puts).toHaveLength(0);
+    expect(screen.getByRole("button", { name: "Eén week" })).toBeDefined();
+  });
+
   it("resting flips the card to the calm line and a single way back (nl)", async () => {
     stubRestingApi({ resting: false, restingUntil: null });
     await i18n.changeLanguage("nl");

@@ -134,7 +134,13 @@
       "month": "One month",
       "threeMonths": "Three months",
       "active": "You are resting. Nothing new arrives today — and that is fine.",
-      "resume": "I'm back"
+      "resume": "I'm back",
+      "indefinite": "No end date",
+      "indefiniteQuestionTitle": "A pause with no end date?",
+      "indefiniteQuestionBody": "An open-ended pause keeps your account exactly as it is — your bower, conversations and matches stay. If you think you won't come back, deleting your account might be the cleaner goodbye: everything goes, immediately and completely.",
+      "indefiniteConfirm": "Rest without an end date",
+      "indefiniteDelete": "Delete my account",
+      "indefiniteCancel": "Never mind"
     }
   },
   "intake": {
@@ -575,7 +581,17 @@
     "confirmButton": "Yes, erase everything",
     "cancelButton": "Cancel",
     "deleting": "Erasing…",
-    "deleteError": "The erasure failed. Try again later."
+    "deleteError": "The erasure failed. Try again later.",
+    "deleteWhyTitle": "Why are you leaving? (optional)",
+    "deleteWhyNote": "It helps us understand — the answer is anonymous: no account, no trace. You can skip it.",
+    "exitReasons": {
+      "foundSomeone": "Found someone",
+      "notLookingAnymore": "Not looking anymore",
+      "privacyConcerns": "Privacy concerns",
+      "tooQuiet": "Too quiet / too few people",
+      "tooMuchNoise": "Too much noise",
+      "somethingElse": "Something else"
+    }
   },
   "transparency": {
     "title": "Transparency",
