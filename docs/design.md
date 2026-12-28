@@ -303,6 +303,24 @@ Key moments B (HANDOFF §5B): letter conversations, closing the notebook.
   matches — a deliberate end-of-day page with no "come back tomorrow",
   no streak, no nagging. One-yes/day and bilateral opt-in unchanged.
 
+### 3.10 Implementation notes (character pass P6-6, 2026-12-28)
+
+The invitation card (HANDOFF §5B).
+
+- The freshly created code renders as a **physical invitation**:
+  `specimen-card` on clay-soft, the `Key` motif beside the one-time
+  caption, and the code on a **perforated tear-off strip** (dashed rule)
+  — the stub of a real invitation. Shown once; single-use, expiring and
+  unlogged behaviour and the API are untouched.
+- **Copy-as-text:** two hand-over controls — the formatted code alone, or
+  a localized invitation sentence (`account.inviteText` +
+  `inviteCopyAll`/`inviteCopiedAll`, ×3) that carries the code and the
+  localized expiry, ready to paste into any message. Clipboard failure
+  degrades silently: the text stays visible for manual selection.
+- **QR skipped** (TODO.md P6-6): a dependency-free QR encoder was out of
+  scope for an unattended pass, and approval was unavailable. Never an
+  external QR service.
+
 ## 4. Shells & navigation
 
 Route files and URL structure do not change; shells wrap existing routes.

@@ -1300,8 +1300,8 @@ all of it with a pre-launch sign-off gate):
 
 ## P6 — Creative & character pass (accepted brief, 2026-12-27)
 
-**Status: in progress** — P6-1…P6-5 complete on `feat/character-pass`
-(commits `c3f6aa4` … `793d27f`); P6-6…P6-9 remain.
+**Status: in progress** — P6-1…P6-6 complete on `feat/character-pass`
+(commits `c3f6aa4` … `4ec7059`); P6-7…P6-9 remain.
 Full self-contained brief: [`HANDOFF.md`](./HANDOFF.md). Design language
 remains [`docs/design.md`](./docs/design.md); all binding spec constraints
 (HANDOFF §3 / spec §2) still apply. Existing redesign Phases 1–5 are on
