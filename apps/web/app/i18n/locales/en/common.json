@@ -744,5 +744,14 @@
       "noAdsTitle": "No ads, no pay-to-win",
       "noAdsBody": "Funded by the community, never by attention. Money cannot buy visibility, boosts or invites."
     }
+  },
+  "readingComfort": {
+    "title": "Reading comfort",
+    "intro": "Two comforts, for this device only. The preference is kept in your browser — never sent to us, never tied to your account.",
+    "largeText": "Larger text",
+    "largeTextDesc": "A slightly bigger base text size.",
+    "calmMotion": "Calmer motion",
+    "calmMotionDesc": "Turns transitions and animations down, on top of your system setting.",
+    "saved": "Saved on this device."
   }
 }

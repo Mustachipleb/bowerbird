@@ -744,5 +744,14 @@
       "noAdsTitle": "Geen advertenties, geen pay-to-win",
       "noAdsBody": "Gefinancierd door de community, nooit door aandacht. Geld kan geen zichtbaarheid, boosts of uitnodigingen kopen."
     }
+  },
+  "readingComfort": {
+    "title": "Leescomfort",
+    "intro": "Twee vormen van comfort, alleen voor dit apparaat. De voorkeur wordt in je browser bewaard — nooit naar ons verstuurd, nooit aan je account gekoppeld.",
+    "largeText": "Grotere tekst",
+    "largeTextDesc": "Iets grotere basisstekengrootte.",
+    "calmMotion": "Rustiger beweging",
+    "calmMotionDesc": "Zet overgangen en animaties uit, bovenop je systeeminstelling.",
+    "saved": "Opgeslagen op dit apparaat."
   }
 }

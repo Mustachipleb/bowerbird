@@ -13,10 +13,15 @@ import type { Route } from "./+types/root";
 import i18n from "~/i18n/config";
 import { DEFAULT_LOCALE, isSupportedLocale, type Locale } from "~/i18n/locales";
 import { SessionProvider } from "~/lib/session";
+import { initReadingComfort } from "~/lib/reading-comfort";
 import { UpdatePrompt } from "~/components/UpdatePrompt";
 import { SkipLink } from "~/components/ui/SkipLink";
 import { PerchedBird, Sprig, TwigDivider } from "~/components/ui/motifs";
 import "./app.css";
+
+// Reading comfort (P6-7): apply the on-device preference before the first
+// render — client-only SPA, so this module scope runs in the browser.
+initReadingComfort();
 
 export const links: Route.LinksFunction = () => [
   // Web manifest (TODO P4-1). Declared here rather than relying on

@@ -321,6 +321,28 @@ The invitation card (HANDOFF §5B).
   scope for an unattended pass, and approval was unavailable. Never an
   external QR service.
 
+### 3.11 Implementation notes (character pass P6-7, 2026-12-28)
+
+Reading comfort (HANDOFF §5B) — **client-only by decision**: the
+preference is stored in `localStorage` (`bowerbird.reading-comfort`),
+applied as `data-large-text`/`data-calm-motion` attributes on `<html>`
+(no inline styles — CSP), and is never sent to the server or tied to the
+account. No analytics touch it.
+
+- `lib/reading-comfort.ts`: load (falls back to the OS
+  `prefers-reduced-motion` setting when nothing is saved; corrupt values
+  fall back too), save (best effort — private mode never throws) and
+  apply helpers. `initReadingComfort()` runs at root module scope — the
+  client-only SPA applies the preference before the first render, so
+  there is no flash of the un-comforted layout.
+- CSS: `html[data-large-text="true"] { font-size: 112.5% }` scales the
+  rem type scale; `html[data-calm-motion="true"]` mirrors the OS
+  reduced-motion rule on request. The always-on media query stays the
+  floor.
+- Controls: a *Reading comfort* section on the account page (two
+  checkboxes, the NotificationSettings pattern) — toggles persist as
+  they are flipped, with a quiet `role="status"` confirmation.
+
 ## 4. Shells & navigation
 
 Route files and URL structure do not change; shells wrap existing routes.

@@ -143,6 +143,24 @@
       scroll-behavior: auto !important;
     }
   }
+
+  /* Reading comfort (character pass P6-7, TODO P6-7): two on-device
+   * comforts applied as data attributes on <html> — no inline styles
+   * (CSP), stored only in localStorage, never sent anywhere. Larger text
+   * scales the rem-based type scale; calm motion mirrors the OS
+   * prefers-reduced-motion rule above, on request (the media query stays
+   * the floor regardless). */
+  html[data-large-text="true"] {
+    font-size: 112.5%;
+  }
+  html[data-calm-motion="true"] *,
+  html[data-calm-motion="true"] *::before,
+  html[data-calm-motion="true"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @layer components {

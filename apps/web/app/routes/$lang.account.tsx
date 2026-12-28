@@ -15,6 +15,7 @@ import { DataSection } from "~/components/DataSection";
 import { InviteSection } from "~/components/InviteSection";
 import { NotificationSettings } from "~/components/NotificationSettings";
 import { PasskeySection } from "~/components/PasskeySection";
+import { ReadingComfort } from "~/components/ReadingComfort";
 import { TrustSection } from "~/components/TrustSection";
 import { MemberShell } from "~/components/shell/MemberShell";
 
@@ -125,6 +126,7 @@ export default function AccountPage() {
           <PasskeySection />
           <InviteSection />
           <NotificationSettings />
+          <ReadingComfort />
           <TrustSection />
           <DataSection
             onErase={() => eraseMutation.mutate()}
