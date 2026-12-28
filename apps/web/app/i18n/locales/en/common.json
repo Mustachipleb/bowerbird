@@ -122,7 +122,10 @@
     "inviteCopy": "Copy code",
     "inviteCopied": "Copied!",
     "createInvite": "New invite",
-    "creating": "Working…"
+    "creating": "Working…",
+    "inviteText": "You’re invited to Bowerbird — a quiet place to meet people, slowly. Here’s your one-time code: {{code}}. Valid until {{date}}.",
+    "inviteCopyAll": "Copy invitation",
+    "inviteCopiedAll": "Invitation copied!"
   },
   "intake": {
     "successTitle": "Thanks for your interest",

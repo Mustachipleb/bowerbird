@@ -122,7 +122,10 @@
     "inviteCopy": "Copier le code",
     "inviteCopied": "Copié !",
     "createInvite": "Nouvelle invitation",
-    "creating": "En cours…"
+    "creating": "En cours…",
+    "inviteText": "Bowerbird vous ouvre sa porte — un endroit calme pour rencontrer des gens, lentement. Voici votre code à usage unique : {{code}}. Valable jusqu’au {{date}}.",
+    "inviteCopyAll": "Copier l’invitation",
+    "inviteCopiedAll": "Invitation copiée !"
   },
   "intake": {
     "successTitle": "Merci de ton intérêt",

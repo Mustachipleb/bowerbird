@@ -122,7 +122,10 @@
     "inviteCopy": "Kopieer code",
     "inviteCopied": "Gekopieerd!",
     "createInvite": "Nieuwe uitnodiging",
-    "creating": "Bezig…"
+    "creating": "Bezig…",
+    "inviteText": "Ik nodig je uit voor Bowerbird — een rustige plek om langzaam mensen te leren kennen. Dit is je eenmalige code: {{code}}. Geldig tot {{date}}.",
+    "inviteCopyAll": "Kopieer uitnodiging",
+    "inviteCopiedAll": "Uitnodiging gekopieerd!"
   },
   "intake": {
     "successTitle": "Bedankt voor je interesse",

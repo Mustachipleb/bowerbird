@@ -1393,13 +1393,20 @@ task.
   - Acceptance: conversation/e2e tests still pass; no new protocol fields;
     nl/fr/en overflow checked.
 
-- [ ] **P6-6 — Invite as a physical invitation**
+- [x] **P6-6 — Invite as a physical invitation**
   - Render a local invitation card with the single-use code shown once;
     add localized copy-as-text. Optional locally generated QR only if it
     can be dependency-free or with human approval — **never** an external QR
     service; never log or track the code.
   - Acceptance: code still shown once/expirable/unlogged; accessible
     copy/card controls; unit/e2e coverage; no new external requests.
+  - **Decision (2026-12-28, unattended session):** the optional QR is
+    **skipped** — a dependency-free QR encoder is a substantial new
+    dependency surface, and the "human approval" path was unavailable.
+    The card ships with the Key motif, a perforated tear-off strip and two
+    hand-over controls: copy the code alone, or the localized
+    copy-as-text invitation (`account.inviteText` ×3). Revisit the QR only
+    with explicit approval and a vetted, dependency-free encoder.
 
 - [ ] **P6-7 — Reading comfort (client-only preference)**
   - Add an on-device preference for larger text and calmer motion, stored
