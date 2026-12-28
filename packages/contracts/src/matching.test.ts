@@ -226,11 +226,18 @@ describe("resting mode schemas (IDEAS.MD idea 6)", () => {
   });
 
   it("resting durations are a fixed enum — no arbitrary dates", () => {
-    for (const duration of ["1w", "1m", "3m"]) {
+    for (const duration of ["1w", "1m", "3m", "indefinite"]) {
       expect(restingRequestSchema.safeParse({ action: "rest", duration }).success).toBe(true);
     }
     expect(restingRequestSchema.safeParse({ action: "rest", duration: "2d" }).success).toBe(false);
     expect(restingRequestSchema.safeParse({ action: "rest" }).success).toBe(false);
+  });
+
+  it("an indefinite rest is resting with no end date — never a fake date", () => {
+    expect(restingStateSchema.parse({ resting: true, restingUntil: null })).toEqual({
+      resting: true,
+      restingUntil: null,
+    });
   });
 
   it("resume is an action, not a null duration", () => {

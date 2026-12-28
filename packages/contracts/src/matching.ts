@@ -148,24 +148,35 @@ export type DailySet = z.infer<typeof dailySetSchema>;
 // --- resting mode (IDEAS.MD idea 6, approved 2026-12-28) ------------------------
 
 /**
- * Fixed resting periods. Deliberately a small enum — no arbitrary dates,
- * no countdown, no "days rested" metric (spec §2.2): resting is a pause,
- * not a streak in reverse.
+ * Resting periods. Deliberately a small enum — no arbitrary dates, no
+ * countdown, no "days rested" metric (spec §2.2): resting is a pause, not
+ * a streak in reverse. `"indefinite"` is the open-ended pause — a rest with
+ * no end date at all, resumed only by the member (product decision
+ * 2026-12-28: an indefinite pause is a legitimate state, and choosing it
+ * surfaces the one calm question — "would you rather delete your account
+ * instead?" — nowhere else in the product).
  */
-export const restingDurationSchema = z.enum(["1w", "1m", "3m"]);
+export const restingDurationSchema = z.enum(["1w", "1m", "3m", "indefinite"]);
 export type RestingDuration = z.infer<typeof restingDurationSchema>;
 
-/** `GET /api/me/resting` — the viewer's own resting state. */
+/**
+ * `GET /api/me/resting` — the viewer's own resting state.
+ *
+ * The wire never carries an "indefinite" marker of its own: an open-ended
+ * rest is `{ resting: true, restingUntil: null }` — resting, with no end
+ * date. Not resting (never rested, resumed, or expired) is
+ * `{ resting: false, restingUntil: null }`; a fixed rest carries its end.
+ */
 export const restingStateSchema = z.object({
   resting: z.boolean(),
-  /** When the rest ends, or null when not resting (or already expired). */
+  /** When a fixed rest ends; null when not resting OR resting indefinitely. */
   restingUntil: z.iso.datetime().nullable(),
 });
 export type RestingState = z.infer<typeof restingStateSchema>;
 
 /**
- * `PUT /api/me/resting` — start resting for a fixed period, or resume.
- * Both directions are always available; resuming clears the marker.
+ * `PUT /api/me/resting` — start resting (fixed period or indefinite), or
+ * resume. Both directions are always available; resuming clears the marker.
  */
 export const restingRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("rest"), duration: restingDurationSchema }),

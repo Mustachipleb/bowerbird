@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   APPEAL_ITEM_STATUSES,
   APPEAL_KINDS,
+  EXIT_FEEDBACK_REASONS,
   MEMBER_AFFECTING_ACTIONS,
   MODERATION_ACTIONS,
   REPORT_MAX_DETAILS_LENGTH,
@@ -12,6 +13,7 @@ import {
   appealSchema,
   blockRequestSchema,
   complaintRequestSchema,
+  exitFeedbackRequestSchema,
   exportConversationSchema,
   exportSchema,
   moderationActionRequestSchema,
@@ -270,6 +272,7 @@ describe("export schema (GDPR Art. 15/20 — product decision 2026-12-26)", () =
         locale: "nl",
         createdAt: WHEN,
         restingUntil: null,
+        restingIndefinitely: false,
       },
       profile: null,
       photos: [
@@ -356,5 +359,30 @@ describe("export schema (GDPR Art. 15/20 — product decision 2026-12-26)", () =
     expect("email" in raw).toBe(false);
     expect("dealbreakers" in raw).toBe(false);
     expect("questionnaire" in raw).toBe(false);
+  });
+});
+
+describe("exit feedback (optional, anonymous — erasure moment)", () => {
+  it("accepts any subset of the fixed reason keys — and an empty skip", () => {
+    for (const reason of EXIT_FEEDBACK_REASONS) {
+      expect(exitFeedbackRequestSchema.safeParse({ reasons: [reason] }).success).toBe(true);
+    }
+    expect(
+      exitFeedbackRequestSchema.parse({ reasons: ["foundSomeone", "tooQuiet"] }).reasons,
+    ).toEqual(["foundSomeone", "tooQuiet"]);
+    expect(exitFeedbackRequestSchema.parse({ reasons: [] })).toEqual({ reasons: [] });
+  });
+
+  it("has no free-text field — the closed set is the whole answer", () => {
+    const parsed = exitFeedbackRequestSchema.safeParse({
+      reasons: ["foundSomeone"],
+      details: "they moved to Lisbon",
+    });
+    expect(parsed.success).toBe(true);
+    expect(parsed.success && "details" in parsed.data).toBe(false);
+  });
+
+  it("rejects a reason outside the closed set", () => {
+    expect(exitFeedbackRequestSchema.safeParse({ reasons: ["hateTheApp"] }).success).toBe(false);
   });
 });

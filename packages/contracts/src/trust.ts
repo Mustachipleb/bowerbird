@@ -354,8 +354,10 @@ export const exportSchema = z.object({
     email: z.string(),
     locale: z.string(),
     createdAt: z.iso.datetime(),
-    /** Resting-mode marker (IDEAS.MD idea 6): when the pause ends, or null. */
+    /** Resting-mode marker (IDEAS.MD idea 6): when a fixed pause ends. */
     restingUntil: z.iso.datetime().nullable(),
+    /** The open-ended pause is active (resting with no end date). */
+    restingIndefinitely: z.boolean(),
   }),
   /** The full bower — null when never opened. */
   profile: profileSchema.nullable(),
@@ -372,3 +374,37 @@ export const exportSchema = z.object({
   }),
 });
 export type ExportData = z.infer<typeof exportSchema>;
+
+// --- exit feedback (optional, anonymous — "why are you leaving?") ---------------
+
+/**
+ * The stable reason keys of the optional exit question shown during account
+ * erasure (product decision 2026-12-28). Fixed keys, deliberately: no free
+ * text — an answer can never contain sensitive content, and the product's
+ * declared-only posture (spec §2.2) keeps a departure a departure, not a
+ * data point about a person.
+ */
+export const EXIT_FEEDBACK_REASONS = [
+  "foundSomeone",
+  "notLookingAnymore",
+  "privacyConcerns",
+  "tooQuiet",
+  "tooMuchNoise",
+  "somethingElse",
+] as const;
+
+export const exitFeedbackReasonSchema = z.enum(EXIT_FEEDBACK_REASONS);
+export type ExitFeedbackReason = z.infer<typeof exitFeedbackReasonSchema>;
+
+/**
+ * `POST /api/exit-feedback { reasons }` — the optional "why are you
+ * leaving?" step of erasure. Session-guarded (members only, anti-spam) but
+ * stored WITHOUT any member link: one anonymous row per selected reason per
+ * departure (reason + day), never in the export, never tied to a person.
+ * An empty array means the member skipped the question — and feedback
+ * never blocks or delays erasure.
+ */
+export const exitFeedbackRequestSchema = z.object({
+  reasons: z.array(exitFeedbackReasonSchema),
+});
+export type ExitFeedbackRequest = z.infer<typeof exitFeedbackRequestSchema>;
