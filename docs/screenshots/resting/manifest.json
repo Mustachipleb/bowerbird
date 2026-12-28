@@ -1,0 +1,66 @@
+{
+  "generatedAt": "2026-12-28T07:04:34.271Z",
+  "scenario": {
+    "anouk": "anouk-rest-1798441460954@example.org",
+    "bram": "bram-rest-1798441460954@example.org",
+    "note": "resting mode visual capture"
+  },
+  "database": "bowerbird_resting",
+  "shots": [
+    {
+      "file": "resting-01-account-controls.png",
+      "step": 1,
+      "title": "The Rest card, not resting — three fixed periods, no dates, no countdown",
+      "who": "Anouk",
+      "url": "/nl/account",
+      "assertion": "card shows three fixed periods; API: resting=false, restingUntil=null",
+      "width": 1280,
+      "height": 757,
+      "bytes": 75182
+    },
+    {
+      "file": "resting-02-account-resting.png",
+      "step": 2,
+      "title": "The Rest card while resting — one calm line, one way back, no end date",
+      "who": "Anouk",
+      "url": "/nl/account",
+      "assertion": "API: resting=true, restingUntil ≈ 7 days out; card shows the calm line + way back",
+      "width": 1280,
+      "height": 757,
+      "bytes": 64627
+    },
+    {
+      "file": "resting-03-introductions-calm-line.png",
+      "step": 3,
+      "title": "Today while resting — the calm line alone (sprig), no empty-day nag",
+      "who": "Anouk",
+      "url": "/nl/introductions",
+      "assertion": "API: set.resting=true, introductions=[]; the calm line is the page",
+      "width": 1280,
+      "height": 757,
+      "bytes": 49910
+    },
+    {
+      "file": "resting-04-partner-side.png",
+      "step": 4,
+      "title": "The partner side — a composed empty day: resting is silent, never a badge",
+      "who": "Bram",
+      "url": "/nl/introductions",
+      "assertion": "API: Bram not resting, pool empty (Anouk filtered out) — no hint why",
+      "width": 1280,
+      "height": 757,
+      "bytes": 50889
+    },
+    {
+      "file": "resting-05-account-resumed.png",
+      "step": 5,
+      "title": "Resumed — the controls return unchanged; the pause is always reversible",
+      "who": "Anouk",
+      "url": "/nl/account",
+      "assertion": "API: resting=false, restingUntil=null (marker cleared); controls intact",
+      "width": 1280,
+      "height": 757,
+      "bytes": 75182
+    }
+  ]
+}
