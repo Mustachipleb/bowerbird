@@ -422,6 +422,31 @@ The §7 Phase 6 checklist, completed:
   `manifest.json` (chromium backend, CDP screenshots), README status
   line corrected (no longer "M5 — Trust").
 
+### 3.14 Implementation notes (resting mode, 2026-12-28)
+
+IDEAS.MD idea 6, approved by the human the same day: a member-chosen
+pause on daily introductions — "leaving is as designed as arriving".
+
+- **One timestamp, never a metric** — `users.resting_until`; a rest is a
+  state, not a streak. No duration counters, no rest history, no "days
+  rested" anywhere (spec §2.2). Fixed periods only (1w/1m/3m — no
+  arbitrary dates, no countdown on any surface).
+- **Symmetric silence, one filter** — the daily-sets generator drops
+  resting members from the pool in both directions: neither scheduled
+  for a set nor introduced to anyone. No badge, no "last seen" hint.
+  Matches, conversations and pending interests from before the rest are
+  untouched — resting never hides an existing relationship.
+- **The calm line** — Today shows one quiet line (a sprig motif, no
+  empty-day nag, no "come back tomorrow") while the member rests and
+  nothing is scheduled; a set generated before the rest still renders —
+  what was shown stays shown.
+- **Always reversible** — the account card offers three fixed periods
+  and, while resting, exactly one way back ("I'm back" — resume clears
+  the marker). An expired marker reads as not resting; `null` on the
+  wire, never a stale date.
+- **The export carries the marker** — `account.restingUntil` (GDPR
+  Art. 15), and nothing else about the rest.
+
 ## 4. Shells & navigation
 
 Route files and URL structure do not change; shells wrap existing routes.

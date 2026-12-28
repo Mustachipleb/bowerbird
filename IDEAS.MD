@@ -126,7 +126,17 @@ requests; the TODO.md P6-6 deviation note updated or removed.
 
 ---
 
-## 6. ⚑ Resting mode — quietly pause introductions (deferred P6 item)
+## 6. ✓ Resting mode — quietly pause introductions (approved 2026-12-28)
+
+**Status:** approved by the human 2026-12-28 ("A resting mode sounds
+necessary for the end product. Go ahead and implement.") and implemented
+on `feat/resting-mode`: `users.resting_until` (one timestamp, never a
+metric), `GET/PUT /api/me/resting` with fixed durations (1w/1m/3m — no
+arbitrary dates, no countdown), the generator filters resting members out
+in both directions (symmetric silence — matches, conversations and
+pending interests untouched), an account card with three fixed periods
+plus one calm way back, and a calm Today line (nl/fr/en). The GDPR export
+carries the marker and nothing else about the rest.
 
 **What:** the human deferred "resting mode" (2026-12-27) — the
 follow-on would build it: a member control ("take a break") that hides

@@ -81,6 +81,12 @@ invites, own conversations with the shared threads (counterparts behind the
 same privacy floor as introductions), own reports, notification
 preferences. Rate-limited (3/hour per member).
 
+The resting marker (`users.resting_until`, IDEAS.MD idea 6) travels in
+the export as `account.restingUntil` — a single member-set timestamp
+(fixed periods, cleared on resume or erasure). No rest history or
+counter is ever stored, so there is nothing else to retain: the marker
+is the whole record.
+
 Web push subscriptions (M6) hold no content and expire on their own: the
 push service's 404/410 answers delete them on sight, unsubscribing deletes
 them, and account erasure removes every row. Nothing about push payloads
