@@ -447,6 +447,29 @@ pause on daily introductions — "leaving is as designed as arriving".
 - **The export carries the marker** — `account.restingUntil` (GDPR
   Art. 15), and nothing else about the rest.
 
+### 3.15 The open door (2026-12-28, same day — resting mode extended)
+
+Two product decisions extending §3.14, both in the spirit of "leaving is
+as designed as arriving":
+
+- **The open-ended pause** — a fourth option, "no end date": a rest with
+  no end date at all, resumed only by the member (`resting_indefinitely`;
+  on the wire an indefinite rest is `{ resting: true, restingUntil:
+  null }` — never a fake date). Choosing it surfaces **one calm question,
+  at that moment and nowhere else**: keep the pause, or delete the account
+  instead? — because an indefinite rest is often a departure in disguise,
+  and a zombie account is not a kind answer. The question is dismissible
+  and never repeats: no pressure toward leaving, symmetric to the
+  no-pressure-while-resting rule.
+- **The optional exit question** — the erasure confirmation carries "why
+  are you leaving?": a closed set of reasons (found someone, not looking
+  anymore, privacy concerns, too quiet, too much noise, something else),
+  multi-select, skippable, **stored anonymously** — reason + day, no
+  member column exists, so anonymity is structural. No free text: an
+  answer can never carry sensitive content. Feedback never blocks or
+  delays erasure; a skipped question stores nothing; a failed feedback
+  post is ignored.
+
 ## 4. Shells & navigation
 
 Route files and URL structure do not change; shells wrap existing routes.

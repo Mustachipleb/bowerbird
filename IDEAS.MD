@@ -138,6 +138,13 @@ pending interests untouched), an account card with three fixed periods
 plus one calm way back, and a calm Today line (nl/fr/en). The GDPR export
 carries the marker and nothing else about the rest.
 
+Extended the same day (human product decisions): the **open-ended pause**
+("no end date" — `resting_indefinitely`, resumed only by the member) whose
+choice surfaces the one calm question — keep the pause, or delete the
+account instead? — and the **optional anonymous exit question** at
+erasure ("why are you leaving?": closed reason set, no member link, no
+free text, never blocks erasure). See design.md §3.15.
+
 **What:** the human deferred "resting mode" (2026-12-27) — the
 follow-on would build it: a member control ("take a break") that hides
 the daily introductions for a chosen stretch without touching the bower,

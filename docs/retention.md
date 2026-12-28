@@ -81,11 +81,22 @@ invites, own conversations with the shared threads (counterparts behind the
 same privacy floor as introductions), own reports, notification
 preferences. Rate-limited (3/hour per member).
 
-The resting marker (`users.resting_until`, IDEAS.MD idea 6) travels in
-the export as `account.restingUntil` — a single member-set timestamp
-(fixed periods, cleared on resume or erasure). No rest history or
-counter is ever stored, so there is nothing else to retain: the marker
-is the whole record.
+The resting marker (`users.resting_until` + `users.resting_indefinitely`,
+IDEAS.MD idea 6) travels in the export as `account.restingUntil` +
+`account.restingIndefinitely` — a member-set timestamp or boolean (fixed
+periods or the open-ended pause; cleared on resume or erasure). No rest
+history or counter is ever stored, so there is nothing else to retain:
+the marker is the whole record.
+
+## Exit feedback (anonymous aggregates)
+
+The optional "why are you leaving?" at the erasure moment
+(`exit_feedback`, product decision 2026-12-28) stores **one anonymous row
+per selected reason per departure** — a reason key from the closed set and
+the day. No member link, no session reference, no free text: the rows say
+nothing about any person and are never exported or joined. They are
+retained for as long as the product exists (they are the product's
+learning, not anyone's record), and skipping the question stores nothing.
 
 Web push subscriptions (M6) hold no content and expire on their own: the
 push service's 404/410 answers delete them on sight, unsubscribing deletes

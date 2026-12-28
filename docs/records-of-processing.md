@@ -124,10 +124,10 @@ provider, photo storage, hosting (see §4).
 
 | | |
 | --- | --- |
-| **Purpose** | GDPR Art. 15/20 export and Art. 17 erasure |
-| **Data** | the member's own data across all activities above |
-| **Lawful basis** | legal obligation (data-subject rights) |
-| **Retention** | export is on-demand; erasure anonymises + releases the address, retains safety records anonymised |
+| **Purpose** | GDPR Art. 15/20 export and Art. 17 erasure; the optional anonymous "why are you leaving?" at the erasure moment (product decision 2026-12-28) |
+| **Data** | the member's own data across all activities above; the resting marker (`resting_until`, `resting_indefinitely`); exit feedback — reason keys + day only, **no member link**, no free text |
+| **Lawful basis** | legal obligation (data-subject rights); legitimate interest (product learning, anonymous) |
+| **Retention** | export is on-demand; erasure anonymises + releases the address, retains safety records anonymised; exit feedback rows are anonymous aggregates (they say nothing about any person) |
 
 ## 2. Special-category data summary (Art. 9)
 

@@ -42,6 +42,8 @@ profiling, no engagement extraction, no ads, no data sales, no ranking.
 | Category | Examples | Source |
 | --- | --- | --- |
 | Account data | email, locale, role, created/deleted timestamps | `users` |
+| Resting marker | `resting_until` timestamp + `resting_indefinitely` boolean — a member-chosen pause; never a metric | `users` |
+| Exit feedback | reason keys + day only — **anonymous**: no member link, no free text, never exported | `exit_feedback` |
 | Profile declarations | gender + free-text gender note, pronouns, birth **year** (not date of birth), coarse city, bio, spoken languages, intent, relationship style, age range | `profiles` |
 | **Special category (GDPR Art. 9)** | **gender identity** (`gender`, `genderNote`), **sexual orientation** (`attraction`), **religion/belief** (`dealbreakers.faith.practice`), **political opinion** (`dealbreakers.politics.engagement`) | `profiles`, `intake_requests` |
 | Questionnaire | five value picks + pace card | `profiles.questionnaire` |
@@ -56,7 +58,11 @@ profiling, no engagement extraction, no ads, no data sales, no ranking.
 
 **Precise geolocation is never collected** — city is free-text, coarse, and
 self-declared (spec §3). **No behavioural/inferred data** is collected or
-derived (spec §4.2: declared-only matching).
+derived (spec §4.2: declared-only matching). The exit feedback of the
+erasure moment is **anonymous by construction**: the table has no member
+column, the reasons are a closed set (no free text can carry sensitive
+content), and the rows outlive no one — they inform the product, not a
+profile.
 
 ## 3. Data subjects
 
@@ -103,7 +109,9 @@ keeps the lawful-bases story clean.
 
 Published schedule in `docs/retention.md` (intake 12-month ceiling;
 conversation 30/180-day windows; safety records retained anonymised under
-Art. 17(3)(e); member-driven erasure anonymises and releases the address).
+Art. 17(3)(e); member-driven erasure anonymises and releases the address;
+exit feedback retained as anonymous aggregates — reason + day, no member
+link).
 
 ## 7. Recipients & processors
 
