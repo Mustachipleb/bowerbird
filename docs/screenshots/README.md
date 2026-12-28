@@ -23,7 +23,9 @@ the discipline that makes these screenshots trustworthy:
    ever documents a *settled, verified* state. An assertion that never passes
    fails the run with page diagnostics (URL, body length, h1).
 2. **Validate the bytes.** Every PNG is parsed after capture: signature,
-   IHDR dimensions (1280×814 — the window is 1280×900 minus Firefox's chrome),
+   IHDR dimensions (1280×757 in the current run — the 1280×900 window
+   minus the headless chromium chrome; the manifest records whatever
+   actually came out),
    and a size floor (a rendered page is never tiny). `manifest.json` records
    per shot: assertion, actor, URL, dimensions, bytes.
 3. **The manifest is the proof.** `manifest.json` is regenerated every run;
@@ -32,17 +34,23 @@ the discipline that makes these screenshots trustworthy:
 
 ### The mechanism
 
-- **Headless Firefox over geckodriver**, driven through the W3C WebDriver
-  protocol — the same toolchain the committed browser suite uses
-  (`apps/e2e/src/gecko.mjs`, `driver.mjs`, `stack.mjs`, `smtp-sink.mjs`).
-  Playwright is deliberately not used: its downloaded browsers cannot run on
-  NixOS (architecture §7).
-- **geckodriver 0.36.0 quirk (verified empirically):** the W3C spec says
-  `POST /session/:id/screenshot`, but geckodriver answers **405 to POST and
-  200 to GET** — the opposite. `WebDriverSession.screenshot()` tries POST
-  first and falls back to GET, so it works against both.
-- **Two members = two geckodriver processes.** geckodriver drives exactly one
-  Firefox (one session, one cookie jar) per instance, so the tour starts two
+- **Headless chromium over chromedriver** (`E2E_BROWSER=chromium`) — the
+  flake dev shell ships a version-matched chromium + chromedriver pair.
+  The firefox/geckodriver backend remains the default (CI's path); both
+  share the W3C client and the same toolchain the committed browser suite
+  uses (`apps/e2e/src/gecko.mjs`, `driver.mjs`, `stack.mjs`,
+  `smtp-sink.mjs`). Playwright is deliberately not used: its downloaded
+  browsers cannot run on NixOS (architecture §7).
+- **Screenshots differ per backend.** geckodriver 0.36.0 answers the W3C
+  `POST /session/:id/screenshot` with **405 and 200 on GET** (verified
+  empirically) — `WebDriverSession.screenshot()` tries POST first and
+  falls back to GET. chromedriver has **no screenshot command at all**, so
+  on the chromium backend the browser is also started with
+  `--remote-debugging-port` and the shot is captured over CDP
+  (`Page.captureScreenshot`, via Node's built-in WebSocket — still
+  dependency-free).
+- **Two members = two driver processes.** Each WebDriver instance drives
+  exactly one browser (one session, one cookie jar), so the tour starts two
   on ports 3299/3300 — Anouk and Bram are genuinely independent browsers.
 - **A fresh throwaway database per run.** `bowerbird_tour` is dropped and
   recreated at the start of every tour (via `pg`, never `psql`), so the world
@@ -154,17 +162,20 @@ Emails and invite codes are per-run; the assertion column is what the tour
 Prerequisites — the same as the committed browser suite:
 
 - a dev Postgres on `localhost:5432` (`bowerbird`/`bowerbird`),
-- Firefox + geckodriver (on NixOS: `nix run nixpkgs#geckodriver`),
+- a browser backend: chromium + chromedriver in the Nix dev shell
+  (`E2E_BROWSER=chromium`), or Firefox + geckodriver (the default; on
+  NixOS: `nix run nixpkgs#geckodriver`),
 - built contracts/API/web (`pnpm build` — the tour serves the real build
   with the production CSP).
 
 Then:
 
 ```sh
-pnpm --filter @bowerbird/e2e screenshots
+E2E_BROWSER=chromium pnpm --filter @bowerbird/e2e screenshots   # dev shell
+pnpm --filter @bowerbird/e2e screenshots                        # firefox
 ```
 
 The tour drops and recreates `bowerbird_tour` itself, writes all 25 PNGs +
 `manifest.json` to this directory, and cleans up after itself (no orphaned
-geckodrivers or stack children). It takes a few minutes — most of it is the
+drivers or stack children). It takes a few minutes — most of it is the
 stack build.

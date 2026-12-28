@@ -5,13 +5,17 @@
 // geckodriver endpoint.
 const ELEMENT_KEY = "element-6066-11e4-a52e-4f735466cecf";
 
-/** Thin W3C WebDriver session over geckodriver. */
+/** Thin W3C WebDriver session over geckodriver or chromedriver. */
 export class WebDriverSession {
   #baseUrl;
   #sessionId = null;
+  /** CDP port for screenshots on the chromium backend (chromedriver has
+   *  no screenshot command); null on the firefox backend. */
+  #cdpPort = null;
 
-  constructor(baseUrl) {
+  constructor(baseUrl, cdpPort = null) {
     this.#baseUrl = baseUrl.replace(/\/$/, "");
+    this.#cdpPort = cdpPort;
   }
 
   async #req(method, path, body) {
@@ -45,8 +49,9 @@ export class WebDriverSession {
     browser = "firefox",
     firefoxBin = "",
     chromiumBin = "",
+    cdpPort = null,
   }) {
-    const session = new WebDriverSession(driverUrl);
+    const session = new WebDriverSession(driverUrl, browser === "chromium" ? cdpPort : null);
     let capabilities;
     if (browser === "chromium") {
       // chromedriver backend (flake dev shell ships a version-matched
@@ -59,6 +64,10 @@ export class WebDriverSession {
         "--disable-dev-shm-usage",
       ];
       if (chromiumBin.length > 0) args.push(`--binary=${chromiumBin}`);
+      // chromedriver has no screenshot command; when a CDP port is given
+      // the browser also listens for DevTools so the tour can capture
+      // screenshots over it (dependency-free — Node's built-in WebSocket).
+      if (cdpPort !== null) args.push(`--remote-debugging-port=${cdpPort}`);
       capabilities = {
         alwaysMatch: {
           browserName: "chrome",
@@ -165,25 +174,75 @@ export class WebDriverSession {
   }
 
   /**
-   * A viewport screenshot of the current page as raw PNG bytes. The W3C
-   * spec says `POST /session/:id/screenshot`, but geckodriver 0.36.0
-   * answers 405 to POST and 200 to GET (verified empirically) — so try
-   * POST first and fall back to GET. Used by the screenshot tour
-   * (src/screenshot-tour.mjs); the suite itself does not need it.
+   * A viewport screenshot of the current page as raw PNG bytes.
+   * - chromium backend (with a CDP port): chromedriver has no screenshot
+   *   command, so capture over DevTools — fetch the page target's
+   *   websocket URL, `Page.captureScreenshot`, close. Dependency-free
+   *   (Node's built-in WebSocket).
+   * - firefox backend: the W3C spec says `POST /session/:id/screenshot`,
+   *   but geckodriver 0.36.0 answers 405 to POST and 200 to GET
+   *   (verified empirically) — so try POST first and fall back to GET.
+   * Used by the screenshot tour (src/screenshot-tour.mjs); the suite
+   * itself does not need it.
    */
   async screenshot() {
-    let json;
-    try {
-      json = await this.#req("POST", `/session/${this.sessionId}/screenshot`, {});
-    } catch (err) {
-      if (!String(err.message).includes("405")) throw err;
-      json = await this.#req("GET", `/session/${this.sessionId}/screenshot`);
+    let value;
+    if (this.#cdpPort !== null) {
+      value = await this.#cdpScreenshot();
+    } else {
+      let json;
+      try {
+        json = await this.#req("POST", `/session/${this.sessionId}/screenshot`, {});
+      } catch (err) {
+        if (!String(err.message).includes("405")) throw err;
+        json = await this.#req("GET", `/session/${this.sessionId}/screenshot`);
+      }
+      value = json.value ?? json;
     }
-    const value = json.value ?? json;
     if (typeof value !== "string" || value.length === 0) {
-      throw new Error(`screenshot returned no image data: ${JSON.stringify(json).slice(0, 160)}`);
+      throw new Error(`screenshot returned no image data: ${JSON.stringify(value).slice(0, 160)}`);
     }
     return Buffer.from(value, "base64");
+  }
+
+  /** One CDP request/response round over a fresh websocket. */
+  async #cdpScreenshot() {
+    const res = await fetch(`http://127.0.0.1:${this.#cdpPort}/json`, {
+      signal: AbortSignal.timeout(5_000),
+    });
+    const targets = await res.json();
+    const page = targets.find((target) => target.type === "page");
+    if (page === undefined || typeof page.webSocketDebuggerUrl !== "string") {
+      throw new Error(`no CDP page target on :${this.#cdpPort}`);
+    }
+    const ws = new WebSocket(page.webSocketDebuggerUrl);
+    try {
+      const data = await new Promise((resolveCdp, rejectCdp) => {
+        const timer = setTimeout(() => rejectCdp(new Error("CDP screenshot timed out")), 15_000);
+        ws.onopen = () => {
+          ws.send(
+            JSON.stringify({ id: 1, method: "Page.captureScreenshot", params: { format: "png" } }),
+          );
+        };
+        ws.onmessage = (event) => {
+          const message = JSON.parse(String(event.data));
+          if (message.id !== 1) return;
+          clearTimeout(timer);
+          if (message.error !== undefined) {
+            rejectCdp(new Error(`CDP: ${message.error.message}`));
+          } else {
+            resolveCdp(message.result?.data);
+          }
+        };
+        ws.onerror = () => {
+          clearTimeout(timer);
+          rejectCdp(new Error("CDP websocket error"));
+        };
+      });
+      return data;
+    } finally {
+      ws.close();
+    }
   }
 
   /** Best-effort viewport sizing for deterministic screenshots. */

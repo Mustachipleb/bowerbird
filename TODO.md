@@ -1300,8 +1300,13 @@ all of it with a pre-launch sign-off gate):
 
 ## P6 — Creative & character pass (accepted brief, 2026-12-27)
 
-**Status: in progress** — P6-1…P6-8 complete on `feat/character-pass`;
-P6-9 remains.
+**Status: complete** — P6-1…P6-9 all done on `feat/character-pass`
+(commits `c3f6aa4` … final P6-9 commit). Everything below is checked;
+the only documented deviation is the P6-6 QR decision (skipped — see
+that item). Full gates green at the final commit: contracts 112, API
+226 unit + 123 integration + 3 e2e, web 196, i18n 617×3, browser e2e
+35/35 (chromium backend; geckodriver remains the CI default), tour +
+manifest regenerated from the real build.
 Full self-contained brief: [`HANDOFF.md`](./HANDOFF.md). Design language
 remains [`docs/design.md`](./docs/design.md); all binding spec constraints
 (HANDOFF §3 / spec §2) still apply. Existing redesign Phases 1–5 are on
@@ -1428,7 +1433,7 @@ task.
   - Acceptance: unit + integration tests for window logic and bypass of
     auth/security mail; UI tests; migration committed; docs synced.
 
-- [ ] **P6-9 — Final polish & proof (design.md Phase 6 + this pass)**
+- [x] **P6-9 — Final polish & proof (design.md Phase 6 + this pass)**
   - Complete empty-state, nl/fr/en overflow, reduced-motion and manual Dark
     Reader checks; update `docs/accessibility.md` if scope changed.
   - Run full gates: lint, typecheck, test, i18n:check, build, API e2e +

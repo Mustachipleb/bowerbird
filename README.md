@@ -5,11 +5,15 @@ Belgium: invite-only national beta, 18+, Dutch/French/English, co-op/non-profit
 (vzw/ASBL) funded and donation-funded. Courtship as care, not extraction — the
 platform is deliberately designed to be _finished with_.
 
-This repository is currently at **M5 — Trust**: blocks & reports (bilateral
-hiding, notice-and-action), the moderation queue with statements of reason,
-DSA records (appeals/complaints, transparency report), GDPR export + account
-erasure and the published retention schedule — on top of the M4 conversation,
-M3 matching, M2 bower, M1 identity and the M0 monorepo skeleton.
+This repository is currently at **M5 — Trust + the character pass**: the
+complete product — blocks & reports (bilateral hiding, notice-and-action),
+the moderation queue with statements of reason, DSA records (appeals/
+complaints, transparency report), GDPR export + account erasure and the
+published retention schedule, plus the creative & character pass (brand
+mark + illustration family, paper material system, public trust pages,
+auth correspondence, bower specimens, letter conversations, invitation
+card, reading comfort, quiet hours). On top of the M4 conversation, M3
+matching, M2 bower, M1 identity and the M0 monorepo skeleton.
 
 ## Documentation
 

@@ -475,12 +475,14 @@ async function main() {
     browser,
     firefoxBin,
     chromiumBin,
+    cdpPort: GECKO_PORT + 100,
   });
   resources.bramSession = await WebDriverSession.create({
     driverUrl: geckoB.url,
     browser,
     firefoxBin,
     chromiumBin,
+    cdpPort: GECKO_PORT + 101,
   });
   const anoukSession = resources.anoukSession;
   const bramSession = resources.bramSession;

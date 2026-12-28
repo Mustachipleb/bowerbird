@@ -373,6 +373,40 @@ lever on security.
   (`notifications.quietHours`/`quietHoursDesc` ×3). No engagement
   optimisation anywhere — this only ever *delays less*, never nags.
 
+### 3.13 Phase 6 — polish & proof (2026-12-28, closes the pass)
+
+The §7 Phase 6 checklist, completed:
+
+- **Empty states** — illustrated and kind (P6-4): folded note in the
+  conversation list, perched bird in a composed empty day, the 404's
+  perched bird + twig, quiet sprigs on boundary errors; tests assert the
+  motifs render decoratively.
+- **nl/fr/en overflow** — every new surface uses wrapping block type
+  (no fixed-width copy containers); the longest additions (fr
+  `notifications.quietHoursDesc`, `introductions.dayClosed`,
+  `readingComfort.intro`) render inside the browser suite's axe/layout
+  runs on `/nl` pages and the account page.
+- **Reduced motion** — every character-pass treatment is motion-free by
+  construction (tokens + hairlines, no transitions added); the global
+  `prefers-reduced-motion` rule stays the floor, and P6-7's calm-motion
+  preference mirrors it on request.
+- **Dark Reader** — all new colour is tokenised ink-alpha or existing
+  soft tints (no light-only hardcodes); `color-scheme: light` + the
+  paper palette unchanged.
+- **CSP/PWA invariants** — no inline styles or external requests added
+  anywhere in the pass; the CSP generator hashes whatever inline
+  bootstrap the build ships; the manifest (theme `#9c4221`, background
+  `#fbf8f2`, 3 icons incl. maskable) is untouched and asserted by the
+  browser suite.
+- **Gates at the final commit:** contracts 112 unit; API 226 unit + 123
+  integration + 3 e2e; web 196 unit; i18n parity 617×3; lint/typecheck/
+  build green on all packages; browser e2e 35/35 (headless chromium
+  backend in the dev shell — geckodriver remains the CI default —
+  incl. the production CSP proof and axe on 15 pages).
+- **Screenshot tour** regenerated from the real build: 25 shots +
+  `manifest.json` (chromium backend, CDP screenshots), README status
+  line corrected (no longer "M5 — Trust").
+
 ## 4. Shells & navigation
 
 Route files and URL structure do not change; shells wrap existing routes.

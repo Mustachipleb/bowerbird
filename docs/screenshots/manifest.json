@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-27T13:17:25.484Z",
+  "generatedAt": "2026-12-28T00:29:21.668Z",
   "scenario": {
-    "anouk": "anouk-1798377423061@example.org",
-    "bram": "bram-1798377423061@example.org"
+    "anouk": "anouk-1798417744078@example.org",
+    "bram": "bram-1798417744078@example.org"
   },
   "database": "bowerbird_tour",
   "shots": [
@@ -14,8 +14,8 @@
       "url": "/nl",
       "assertion": "h1 = 'Een dating community zonder spelletjes'",
       "width": 1280,
-      "height": 814,
-      "bytes": 103630
+      "height": 757,
+      "bytes": 96510
     },
     {
       "file": "02-funding-nl.png",
@@ -25,8 +25,8 @@
       "url": "/nl/funding",
       "assertion": "h1 = 'Financiering & beloften'",
       "width": 1280,
-      "height": 814,
-      "bytes": 146566
+      "height": 757,
+      "bytes": 106831
     },
     {
       "file": "03-safety-nl.png",
@@ -36,8 +36,8 @@
       "url": "/nl/safety",
       "assertion": "h1 = 'Safety & support'",
       "width": 1280,
-      "height": 814,
-      "bytes": 137548
+      "height": 757,
+      "bytes": 100815
     },
     {
       "file": "04-guidelines-nl.png",
@@ -47,8 +47,8 @@
       "url": "/nl/guidelines",
       "assertion": "h1 = 'Gedragsregels'",
       "width": 1280,
-      "height": 814,
-      "bytes": 145419
+      "height": 757,
+      "bytes": 95376
     },
     {
       "file": "05-invite-filled-anouk.png",
@@ -56,10 +56,10 @@
       "title": "Invite redemption — code + email + 18+ attestation",
       "who": "Anouk",
       "url": "/nl/invite",
-      "assertion": "#invite-code=QFJDD3VYR18MM5YT, #invite-email=anouk-1798377423061@example.org, 18+ checked",
+      "assertion": "#invite-code=X36T3HKYZF3X8QBF, #invite-email=anouk-1798417744078@example.org, 18+ checked",
       "width": 1280,
-      "height": 814,
-      "bytes": 84409
+      "height": 757,
+      "bytes": 70453
     },
     {
       "file": "06-check-email.png",
@@ -69,8 +69,8 @@
       "url": "/nl/check-email",
       "assertion": "page shows 'Check je mailbox'",
       "width": 1280,
-      "height": 814,
-      "bytes": 50851
+      "height": 757,
+      "bytes": 48405
     },
     {
       "file": "07-magic-link-landing.png",
@@ -80,8 +80,8 @@
       "url": "/api/auth/magic-link/…",
       "assertion": "confirmation page rendered with its single confirm button",
       "width": 1280,
-      "height": 814,
-      "bytes": 45175
+      "height": 757,
+      "bytes": 25844
     },
     {
       "file": "08-account-anouk.png",
@@ -91,8 +91,8 @@
       "url": "/nl/account",
       "assertion": "page shows 'Open je bower' + 'Jouw uitnodigingen' + '2 van de 5'",
       "width": 1280,
-      "height": 814,
-      "bytes": 92781
+      "height": 757,
+      "bytes": 76102
     },
     {
       "file": "09-invite-created.png",
@@ -100,10 +100,10 @@
       "title": "Anouk creates Bram's invite — single-use code, shown once",
       "who": "Anouk",
       "url": "/nl/account",
-      "assertion": "single-use code Q6B0-7KB7-MP60-YHZ8 shown once",
+      "assertion": "single-use code 3ZDW-3RQG-2HCW-ZMAM shown once",
       "width": 1280,
-      "height": 814,
-      "bytes": 121106
+      "height": 757,
+      "bytes": 82624
     },
     {
       "file": "10-bower-top-anouk.png",
@@ -113,8 +113,8 @@
       "url": "/nl/bower",
       "assertion": "all six section headings rendered",
       "width": 1280,
-      "height": 814,
-      "bytes": 106224
+      "height": 757,
+      "bytes": 83965
     },
     {
       "file": "11-bower-identity-anouk.png",
@@ -124,8 +124,8 @@
       "url": "/nl/bower",
       "assertion": "gender=woman, pronouns=she/her, section saved",
       "width": 1280,
-      "height": 814,
-      "bytes": 101789
+      "height": 757,
+      "bytes": 73942
     },
     {
       "file": "12-bower-looking-anouk.png",
@@ -135,8 +135,8 @@
       "url": "/nl/bower",
       "assertion": "API: intent=relationship, birthYear=1992, city=Antwerpen; section saved",
       "width": 1280,
-      "height": 814,
-      "bytes": 95194
+      "height": 757,
+      "bytes": 68710
     },
     {
       "file": "13-bower-story-anouk.png",
@@ -146,8 +146,8 @@
       "url": "/nl/bower",
       "assertion": "bio persisted verbatim",
       "width": 1280,
-      "height": 814,
-      "bytes": 75523
+      "height": 757,
+      "bytes": 49244
     },
     {
       "file": "14-bower-photos-anouk.png",
@@ -157,8 +157,8 @@
       "url": "/nl/bower",
       "assertion": "1 photo, re-encoded to 1600px wide",
       "width": 1280,
-      "height": 814,
-      "bytes": 82740
+      "height": 757,
+      "bytes": 49635
     },
     {
       "file": "15-invite-filled-bram.png",
@@ -166,10 +166,10 @@
       "title": "Bram redeems Anouk's single-use invite",
       "who": "Bram",
       "url": "/nl/invite",
-      "assertion": "#invite-code=Q6B07KB7MP60YHZ8, #invite-email=bram-1798377423061@example.org",
+      "assertion": "#invite-code=3ZDW3RQG2HCWZMAM, #invite-email=bram-1798417744078@example.org",
       "width": 1280,
-      "height": 814,
-      "bytes": 84532
+      "height": 757,
+      "bytes": 71008
     },
     {
       "file": "16-bower-identity-bram.png",
@@ -179,8 +179,8 @@
       "url": "/nl/bower",
       "assertion": "gender=man, pronouns=he/him, section saved",
       "width": 1280,
-      "height": 814,
-      "bytes": 100671
+      "height": 757,
+      "bytes": 73099
     },
     {
       "file": "17-introductions-anouk.png",
@@ -190,8 +190,8 @@
       "url": "/nl/introductions",
       "assertion": "card shows Bram's bio + the same-city why-bullet",
       "width": 1280,
-      "height": 814,
-      "bytes": 78083
+      "height": 757,
+      "bytes": 60214
     },
     {
       "file": "18-intro-pending-anouk.png",
@@ -201,8 +201,8 @@
       "url": "/nl/introductions",
       "assertion": "API: outgoingInterestUsed=true, pendingInterest set; banner shown",
       "width": 1280,
-      "height": 814,
-      "bytes": 97486
+      "height": 757,
+      "bytes": 73677
     },
     {
       "file": "19-introductions-bram.png",
@@ -212,8 +212,8 @@
       "url": "/nl/introductions",
       "assertion": "card shows Anouk's bio",
       "width": 1280,
-      "height": 814,
-      "bytes": 77493
+      "height": 757,
+      "bytes": 59600
     },
     {
       "file": "20-match-bram.png",
@@ -223,30 +223,30 @@
       "url": "/nl/introductions",
       "assertion": "API: 1 match; page shows 'Jouw matches'",
       "width": 1280,
-      "height": 814,
-      "bytes": 100978
+      "height": 757,
+      "bytes": 70162
     },
     {
       "file": "21-conversation-opener-bram.png",
       "step": 21,
       "title": "The conversation — the shared-prompt opener (sharedIntent)",
       "who": "Bram",
-      "url": "/nl/conversations/f6bac88b-68e3-4d04-9c8d-a2ef7a1a145c",
+      "url": "/nl/conversations/c5423acc-f5e1-46bd-9c50-4871d0f01c6a",
       "assertion": "opener ('Jullie opener') + message list rendered",
       "width": 1280,
-      "height": 814,
-      "bytes": 75663
+      "height": 757,
+      "bytes": 59769
     },
     {
       "file": "22-message-sent-bram.png",
       "step": 22,
       "title": "Bram's first message — sent, no read receipts, no typing indicators",
       "who": "Bram",
-      "url": "/nl/conversations/f6bac88b-68e3-4d04-9c8d-a2ef7a1a145c",
+      "url": "/nl/conversations/c5423acc-f5e1-46bd-9c50-4871d0f01c6a",
       "assertion": "API: exactly 1 message with the sent body; rendered in the thread",
       "width": 1280,
-      "height": 814,
-      "bytes": 74287
+      "height": 757,
+      "bytes": 59537
     },
     {
       "file": "23-match-anouk.png",
@@ -256,8 +256,8 @@
       "url": "/nl/introductions",
       "assertion": "API: closure=matched; page shows the match + 'Open gesprek'",
       "width": 1280,
-      "height": 814,
-      "bytes": 102260
+      "height": 757,
+      "bytes": 70787
     },
     {
       "file": "24-conversations-list-anouk.png",
@@ -267,19 +267,19 @@
       "url": "/nl/conversations",
       "assertion": "API: 1 conversation; list rendered",
       "width": 1280,
-      "height": 814,
-      "bytes": 59997
+      "height": 757,
+      "bytes": 49324
     },
     {
       "file": "25-conversation-anouk.png",
       "step": 25,
       "title": "Anouk's thread — Bram's message ('Je match'), the opener above it",
       "who": "Anouk",
-      "url": "/nl/conversations/f6bac88b-68e3-4d04-9c8d-a2ef7a1a145c",
+      "url": "/nl/conversations/c5423acc-f5e1-46bd-9c50-4871d0f01c6a",
       "assertion": "Bram's message rendered with the 'Je match' label",
       "width": 1280,
-      "height": 814,
-      "bytes": 75053
+      "height": 757,
+      "bytes": 59856
     }
   ]
 }

@@ -84,14 +84,19 @@ palette, one accent).
 
 ## Automated coverage (what CI proves)
 
-- **Browser suite** (`pnpm test:e2e`, Firefox/geckodriver, real app): axe
-  zero serious/critical violations on **15 pages** — landing `/nl` `/fr`
-  `/en`, join, invite, check-email, magic-link-error, account, bower
-  (`/nl` + `/fr`), introductions, conversations, **funding, safety,
-  guidelines**. Serious/critical = blocking; minor/moderate violations are
-  logged in the run output and tracked here as manual items.
+- **Browser suite** (`pnpm test:e2e`, real app — headless chromium over
+  chromedriver in the Nix dev shell, Firefox over geckodriver on CI;
+  `E2E_BROWSER` selects): axe zero serious/critical violations on **15
+  pages** — landing `/nl` `/fr` `/en`, join, invite, check-email,
+  magic-link-error, account, bower (`/nl` + `/fr`), introductions,
+  conversations, **funding, safety, guidelines**. Serious/critical =
+  blocking; minor/moderate violations are logged in the run output and
+  tracked here as manual items.
 - **Web unit suite** (vitest + axe on rendered components): landing,
-  funding, safety, guidelines, and the interactive flows' components.
+  funding, safety, guidelines, and the interactive flows' components
+  (including the notification card with its quiet-hours row and the
+  character-pass surfaces: auth correspondence, bower specimens, the
+  invitation card, reading comfort, letter conversations).
 
 ## Manual pass — outstanding items (the honest list)
 
