@@ -73,6 +73,13 @@ const CONTENT: Record<MagicLinkLandingKind, Record<Locale, LandingContent>> = {
 /**
  * Render the confirmation page. The form has no `action` — it POSTs to the
  * current URL (the same token path), which is what consumes the link.
+ *
+ * Visually this is the paper material system in miniature (design.md §3.7):
+ * warm paper, a surface card with a hairline rule, serif display heading,
+ * clay primary action, and the bower arc as the one motif. Everything is
+ * inline — no fonts, images or scripts are fetched, which keeps the page's
+ * `default-src 'none'` CSP honest and works with the email-link scanners
+ * the GET/POST split exists for.
  */
 export function renderMagicLinkLanding(kind: MagicLinkLandingKind, locale: Locale): string {
   const t = CONTENT[kind][locale];
@@ -85,17 +92,65 @@ export function renderMagicLinkLanding(kind: MagicLinkLandingKind, locale: Local
     <title>${t.title}</title>
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'">
     <style>
-      body { margin: 0; padding: 24px; background: #fafaf9; font-family: system-ui, sans-serif; color: #1c1917; }
-      main { max-width: 32rem; margin: 0 auto; }
-      .brand { font-size: 0.875rem; letter-spacing: 0.05em; text-transform: uppercase; color: #065f46; margin: 0 0 8px; }
-      h1 { font-size: 1.5rem; margin: 0 0 16px; }
-      p { font-size: 1rem; line-height: 1.6; margin: 0 0 24px; }
-      button { background: #065f46; color: #ffffff; border: 0; padding: 12px 20px; border-radius: 8px; font-size: 1rem; font-weight: 500; cursor: pointer; }
-      button:hover { background: #064e3b; }
+      /* design tokens (docs/design.md §2): paper #fbf8f2, surface #fffefb,
+         rule #e7dcc9, ink #2a211b, ink-muted #6e6157, clay #9c4221. */
+      body {
+        margin: 0;
+        padding: 32px 20px;
+        background: #fbf8f2;
+        color: #2a211b;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 1rem;
+        line-height: 1.6;
+      }
+      .card {
+        max-width: 34rem;
+        margin: 0 auto;
+        background: #fffefb;
+        border: 1px solid #e7dcc9;
+        border-radius: 10px;
+        padding: 40px 36px;
+      }
+      .mark { color: #9c4221; width: 72px; height: 48px; display: block; margin: 0 0 20px; }
+      .brand {
+        font-family: ui-serif, Georgia, "Times New Roman", serif;
+        font-size: 1.0625rem;
+        letter-spacing: 0.01em;
+        color: #2a211b;
+        margin: 0 0 20px;
+      }
+      h1 {
+        font-family: ui-serif, Georgia, "Times New Roman", serif;
+        font-weight: 500;
+        font-size: 1.75rem;
+        line-height: 1.25;
+        margin: 0 0 12px;
+      }
+      p { margin: 0 0 28px; color: #2a211b; }
+      button {
+        background: #9c4221;
+        color: #fff;
+        border: 0;
+        border-radius: 8px;
+        padding: 12px 22px;
+        font-size: 1rem;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      button:hover { background: #84351a; }
+      button:focus-visible { outline: 2px solid #9c4221; outline-offset: 3px; }
     </style>
   </head>
   <body>
-    <main>
+    <main class="card">
+      <svg class="mark" aria-hidden="true" focusable="false" viewBox="0 0 96 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+        <path d="M8 60C12 28 32 10 48 10s36 18 40 50" />
+        <path d="M24 60c2-18 10-30 24-30s22 12 24 30" />
+        <circle cx="30" cy="34" r="2.5" />
+        <circle cx="48" cy="22" r="2.5" />
+        <circle cx="66" cy="34" r="2.5" />
+        <path d="M40 46c1.5-3 4.5-3 6 0s1.5 7-3 7-4.5-4-3-7Z" />
+      </svg>
       <p class="brand">Bowerbird</p>
       <h1>${t.heading}</h1>
       <p>${t.intro}</p>
