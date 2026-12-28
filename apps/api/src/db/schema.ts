@@ -436,6 +436,10 @@ export const notificationPreferences = pgTable("notification_preferences", {
     .references(() => users.id, { onDelete: "cascade" }),
   newMatch: boolean("new_match").notNull().default(false),
   newMessage: boolean("new_message").notNull().default(false),
+  // Quiet hours (character pass P6-8, TODO P6-8): courtesy delivery
+  // window for the two opt-in events only (22:00–08:00 Europe/Brussels).
+  // Default off; auth/security mail is never held by this flag.
+  quietHoursEnabled: boolean("quiet_hours_enabled").notNull().default(false),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

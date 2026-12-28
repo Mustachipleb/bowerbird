@@ -454,7 +454,9 @@
     "pushTitle": "Push notifications on this device",
     "pushDesc": "Get a notification on this device when a match or message arrives — never the content, never a name, just a neutral hint to open the app.",
     "pushDenied": "Your browser blocks notifications for this site. Allow notifications in your browser settings to use push.",
-    "pushError": "Push could not be turned on or off. Please try again later."
+    "pushError": "Push could not be turned on or off. Please try again later.",
+    "quietHours": "Quiet hours",
+    "quietHoursDesc": "Hold new-match and new-message emails and pushes between 22:00 and 08:00 (Brussels time), and deliver them at 08:00. Sign-in links and security emails are never held."
   },
   "safety": {
     "menu": "Safety & reporting",

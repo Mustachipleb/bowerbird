@@ -367,6 +367,17 @@ re-ask); this section records how the implementation realises them.
    quote a message body or a name and always say how to turn notifications
    off; every failure is logged (redacted) and swallowed — a match or a
    send never fails on email. The account page carries the two toggles.
+   **Quiet hours** (character pass P6-8, 2026-12-28): a third per-member
+   flag (`quiet_hours_enabled`, default off) holds these two courtesy
+   events between 22:00 and 08:00 Europe/Brussels — held notifications go
+   to the pg-boss one-shot queue `notifications.deliver` (`send` with
+   `startAfter` = the window end) and are re-checked at delivery time
+   (opt-in and flag re-read; a still-open window moves the hold). Auth/
+   security mail (magic links, passkey notices) never consults the window
+   — the queue payload type only exists for the two courtesy kinds
+   (`notification-queue.ts`), and an integration test proves the magic
+   link is delivered immediately with quiet hours on. The GDPR export
+   carries the flag.
 8. **Web** (`/:lang/conversations`, `/archived`, `/:id`): a quiet list
    (closed endings show inline as a state, never a deletion; the archive
    is explained as cleanup, not punishment), the thread (opener banner,

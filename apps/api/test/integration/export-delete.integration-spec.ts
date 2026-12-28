@@ -254,7 +254,11 @@ describe("Data rights: export + erasure (integration)", () => {
       resolution: "warning",
       statementOfReason: "We warned them.",
     });
-    expect(parsed.notificationPreferences).toEqual({ newMatch: true, newMessage: false });
+    expect(parsed.notificationPreferences).toEqual({
+      newMatch: true,
+      newMessage: false,
+      quietHoursEnabled: false,
+    });
   });
 
   it("drops conversations whose counterpart was erased (ghost rule)", async () => {

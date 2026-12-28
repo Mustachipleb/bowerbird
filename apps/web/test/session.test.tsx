@@ -77,7 +77,7 @@ function seedUserScopedCache(client: QueryClient): void {
   client.setQueryData(["passkeys"], { passkeys: [] });
   client.setQueryData(["invite-balance"], BALANCE);
   client.setQueryData(["matching", "candidates"], []);
-  client.setQueryData(["notification-preferences"], { newMatch: false, newMessage: false });
+  client.setQueryData(["notification-preferences"], { newMatch: false, newMessage: false, quietHoursEnabled: false });
 }
 
 /** Cache query keys, as the F5 leak would show them. */
@@ -123,7 +123,7 @@ describe("AccountPage logout (audit F5)", () => {
       if (url === "/api/me/profile") return jsonResponse(PROFILE);
       if (url === "/api/me/photos") return jsonResponse([]);
       if (url === "/api/me/notification-preferences")
-        return jsonResponse({ newMatch: false, newMessage: false });
+        return jsonResponse({ newMatch: false, newMessage: false, quietHoursEnabled: false });
       if (url === "/api/me/reports") return jsonResponse({ reports: [] });
       if (url === "/api/me/moderation-notices") return jsonResponse({ notices: [] });
       if (url === "/api/me/appeals") return jsonResponse({ appeals: [] });

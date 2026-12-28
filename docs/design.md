@@ -343,6 +343,36 @@ account. No analytics touch it.
   checkboxes, the NotificationSettings pattern) — toggles persist as
   they are flipped, with a quiet `role="status"` confirmation.
 
+### 3.12 Implementation notes (character pass P6-8, 2026-12-28)
+
+Quiet hours (HANDOFF §5B) — a courtesy delivery window, never a delay
+lever on security.
+
+- **Preference:** `notification_preferences.quiet_hours_enabled`
+  (migration 0006, default **off**), carried through contracts
+  (`notificationPreferencesSchema` + `defaultNotificationPreferences`)
+  and the GDPR export. The window itself is a fixed policy — 22:00–08:00
+  Europe/Brussels (the national beta's zone) — not a member-configurable
+  range: one honest promise, no configuration surface to get wrong.
+- **Scope is structural:** only the two opt-in courtesy events
+  (`newMatch`/`newMessage`, email + push) consult
+  `isInQuietHours()` (pure, DST-correct via the Intl zone rule,
+  unit-tested). The held notification rides a pg-boss one-shot
+  (`send` with `startAfter` = the next 08:00 Brussels — `schedule()` is
+  cron-only in pg-boss 12) on `notifications.deliver`; the handler
+  re-checks opt-in and the flag at delivery time, and moves a still-open
+  window's hold to its end. With the job runner disabled a held courtesy
+  is dropped — dropping a courtesy is acceptable; the drop is logged.
+- **The bypass:** magic links, passkey notices and every other
+  auth/security email never touch the window — `notification-queue.ts`
+  exists only for the two courtesy kinds, and the conversations
+  integration suite proves the magic link is captured immediately with
+  quiet hours on.
+- **UI:** a third checkbox on the notification card (same opt-in
+  pattern), whose copy states the window *and* what it never holds
+  (`notifications.quietHours`/`quietHoursDesc` ×3). No engagement
+  optimisation anywhere — this only ever *delays less*, never nags.
+
 ## 4. Shells & navigation
 
 Route files and URL structure do not change; shells wrap existing routes.

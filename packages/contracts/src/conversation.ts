@@ -174,14 +174,30 @@ export type SendMessageRequest = z.infer<typeof sendMessageRequestSchema>;
 export const notificationPreferencesSchema = z.object({
   newMatch: z.boolean(),
   newMessage: z.boolean(),
+  /**
+   * Quiet hours (character pass P6-8, TODO P6-8): when on, opt-in
+   * new-match/new-message email + push are held during the quiet window
+   * (22:00–08:00 Europe/Brussels) and delivered at its end. Default off.
+   * Auth/security mail (magic links, passkey notices) is NEVER held —
+   * this is a courtesy delivery window, never a delay lever.
+   */
+  quietHoursEnabled: z.boolean(),
 });
 
 export type NotificationPreferences = z.infer<typeof notificationPreferencesSchema>;
+
+/** The default preference row: everything off, delivery immediate. */
+export const defaultNotificationPreferences: NotificationPreferences = {
+  newMatch: false,
+  newMessage: false,
+  quietHoursEnabled: false,
+};
 
 /** `PUT /api/me/notification-preferences` — partial update; omitted fields keep their value. */
 export const updateNotificationPreferencesRequestSchema = z.object({
   newMatch: z.boolean().optional(),
   newMessage: z.boolean().optional(),
+  quietHoursEnabled: z.boolean().optional(),
 });
 
 export type UpdateNotificationPreferencesRequest = z.infer<

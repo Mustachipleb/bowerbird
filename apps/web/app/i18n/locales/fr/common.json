@@ -454,7 +454,9 @@
     "pushTitle": "Notifications push sur cet appareil",
     "pushDesc": "Recevez une notification sur cet appareil lorsqu'il y a un match ou un message — jamais le contenu, jamais un nom, seulement un indice neutre pour ouvrir l'application.",
     "pushDenied": "Votre navigateur bloque les notifications pour ce site. Autorisez-les dans les paramètres du navigateur pour utiliser push.",
-    "pushError": "Push n'a pas pu être activé ou désactivé. Réessayez plus tard."
+    "pushError": "Push n'a pas pu être activé ou désactivé. Réessayez plus tard.",
+    "quietHours": "Heures calmes",
+    "quietHoursDesc": "Retient les e-mails et les notifications de nouvelle correspondance et de nouveau message entre 22 h 00 et 08 h 00 (heure de Bruxelles), et les livre à 08 h 00. Les liens de connexion et les e-mails de sécurité ne sont jamais retenus."
   },
   "safety": {
     "menu": "Sécurité et signalement",

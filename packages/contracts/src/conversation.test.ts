@@ -12,6 +12,7 @@ import {
   conversationStatusSchema,
   messageListSchema,
   messageSchema,
+  defaultNotificationPreferences,
   notificationPreferencesSchema,
   sendMessageRequestSchema,
   sharedPromptSchema,
@@ -202,12 +203,23 @@ describe("sendMessageRequestSchema", () => {
 });
 
 describe("notification preferences (opt-in, default off)", () => {
-  it("requires both booleans on the stored shape", () => {
-    expect(notificationPreferencesSchema.parse({ newMatch: false, newMessage: true })).toEqual({
-      newMatch: false,
-      newMessage: true,
-    });
+  it("requires all three booleans on the stored shape", () => {
+    expect(
+      notificationPreferencesSchema.parse({
+        newMatch: false,
+        newMessage: true,
+        quietHoursEnabled: false,
+      }),
+    ).toEqual({ newMatch: false, newMessage: true, quietHoursEnabled: false });
     expect(notificationPreferencesSchema.safeParse({ newMatch: false }).success).toBe(false);
+  });
+
+  it("the quiet-hours flag defaults to off everywhere it is defaulted", () => {
+    expect(defaultNotificationPreferences).toEqual({
+      newMatch: false,
+      newMessage: false,
+      quietHoursEnabled: false,
+    });
   });
 
   it("the update request is partial and boolean-only — no other event types exist", () => {

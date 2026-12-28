@@ -38,8 +38,11 @@ export function NotificationSettings() {
   });
 
   const mutation = useMutation({
-    mutationFn: (patch: { newMatch?: boolean; newMessage?: boolean }) =>
-      api.updateNotificationPreferences(patch),
+    mutationFn: (patch: {
+      newMatch?: boolean;
+      newMessage?: boolean;
+      quietHoursEnabled?: boolean;
+    }) => api.updateNotificationPreferences(patch),
     onSuccess: () => {
       void query.refetch();
     },
@@ -95,6 +98,25 @@ export function NotificationSettings() {
             </span>
           </label>
           {pushAvailable && pushConfigured ? <PushToggle disabled={mutation.isPending} /> : null}
+          {/* Quiet hours (character pass P6-8, TODO P6-8): a courtesy
+              delivery window for the two opt-in events only — auth/security
+              mail is never held. Default off; the window is 22:00–08:00
+              Europe/Brussels (the national beta's timezone). */}
+          <label className="flex items-start gap-3 border-t border-rule pt-3 text-small text-ink">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-4 rounded-field border-rule accent-clay"
+              checked={prefs.quietHoursEnabled}
+              disabled={mutation.isPending}
+              onChange={(event) =>
+                mutation.mutate({ quietHoursEnabled: event.target.checked })
+              }
+            />
+            <span>
+              <span className="font-medium">{t("notifications.quietHours")}</span>
+              <span className="block text-ink-muted">{t("notifications.quietHoursDesc")}</span>
+            </span>
+          </label>
           <p role="status" className="text-small text-ink-muted">
             {mutation.isPending
               ? t("notifications.saving")

@@ -273,7 +273,7 @@ describe("PushService", () => {
 
   it("gates each kind on its OWN preference (newMessage ≠ newMatch)", async () => {
     const { db } = makeDb({
-      prefs: [{ newMatch: true, newMessage: false }],
+      prefs: [{ newMatch: true, newMessage: false, quietHoursEnabled: false }],
       // If the gate were crossed, the subscription select would run — it must not.
       pushSelects: [[pushRow("a")]],
     });
@@ -286,7 +286,7 @@ describe("PushService", () => {
   it("sends the neutral payload with the contract TTL when opted in", async () => {
     const row = pushRow("a");
     const { db } = makeDb({
-      prefs: [{ newMatch: false, newMessage: true }],
+      prefs: [{ newMatch: false, newMessage: true, quietHoursEnabled: false }],
       pushSelects: [[row]],
     });
     const { transport, sends } = makeTransport();
@@ -316,7 +316,7 @@ describe("PushService", () => {
     const gone = Object.assign(new Error("subscription not found"), { statusCode: 410 });
     const row = pushRow("a");
     const { db, deletes } = makeDb({
-      prefs: [{ newMatch: true, newMessage: true }],
+      prefs: [{ newMatch: true, newMessage: true, quietHoursEnabled: false }],
       pushSelects: [[row]],
     });
     const { transport } = makeTransport({ sendError: gone });
@@ -328,7 +328,7 @@ describe("PushService", () => {
 
   it("keeps subscriptions on other failures and never throws", async () => {
     const { db, deletes } = makeDb({
-      prefs: [{ newMatch: true, newMessage: true }],
+      prefs: [{ newMatch: true, newMessage: true, quietHoursEnabled: false }],
       pushSelects: [[pushRow("a")]],
     });
     const { transport } = makeTransport({ sendError: new Error("push service unreachable") });

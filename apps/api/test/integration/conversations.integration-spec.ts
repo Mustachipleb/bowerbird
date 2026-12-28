@@ -500,7 +500,7 @@ describe("Conversations: lifecycle + notifications (integration)", () => {
     const initial = notificationPreferencesSchema.parse(
       (await withSession(a.cookie).get("/api/me/notification-preferences").expect(200)).body,
     ) as NotificationPreferences;
-    expect(initial).toEqual({ newMatch: false, newMessage: false });
+    expect(initial).toEqual({ newMatch: false, newMessage: false, quietHoursEnabled: false });
 
     const updated = notificationPreferencesSchema.parse(
       (
@@ -510,7 +510,7 @@ describe("Conversations: lifecycle + notifications (integration)", () => {
           .expect(200)
       ).body,
     ) as NotificationPreferences;
-    expect(updated).toEqual({ newMatch: false, newMessage: true });
+    expect(updated).toEqual({ newMatch: false, newMessage: true, quietHoursEnabled: false });
 
     // A partial update keeps the other field.
     const kept = notificationPreferencesSchema.parse(
@@ -521,13 +521,48 @@ describe("Conversations: lifecycle + notifications (integration)", () => {
           .expect(200)
       ).body,
     ) as NotificationPreferences;
-    expect(kept).toEqual({ newMatch: true, newMessage: true });
+    expect(kept).toEqual({ newMatch: true, newMessage: true, quietHoursEnabled: false });
+
+    // Quiet hours (P6-8): its own partial toggle — the event opt-ins stay.
+    const quiet = notificationPreferencesSchema.parse(
+      (
+        await withSession(a.cookie)
+          .put("/api/me/notification-preferences")
+          .send({ quietHoursEnabled: true })
+          .expect(200)
+      ).body,
+    ) as NotificationPreferences;
+    expect(quiet).toEqual({ newMatch: true, newMessage: true, quietHoursEnabled: true });
 
     // Garbage is rejected.
     await withSession(a.cookie)
       .put("/api/me/notification-preferences")
       .send({ newMatch: "yes" })
       .expect(400);
+  });
+
+  it("quiet hours never hold the magic link — auth/security mail is delivered immediately (P6-8)", async () => {
+    // Structurally the bypass is total: only the two opt-in courtesy
+    // events consult the window (conversations.service), while magic
+    // links go straight through MailService. This test proves it end to
+    // end with quiet hours ON for the member — it actively proves the
+    // bypass whenever it runs inside 22:00–08:00 Brussels, and proves no
+    // regression at any other hour.
+    const email = "quietbypass@example.org";
+    const bypass = await member(email);
+    await withSession(bypass.cookie)
+      .put("/api/me/notification-preferences")
+      .send({ quietHoursEnabled: true, newMatch: true })
+      .expect(200);
+
+    const before = mail.getCaptured().length;
+    await request(app.getHttpServer())
+      .post("/api/auth/magic-link")
+      .send({ email, locale: "nl" })
+      .expect(202);
+    // Delivered immediately — quiet hours hold nothing outside their two
+    // courtesy event types.
+    expect(mail.getCaptured()).toHaveLength(before + 1);
   });
 
   it("a new match emails both members only when they opted in (default off)", async () => {

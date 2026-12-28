@@ -7,6 +7,7 @@ import {
   ErrorCodes,
   conversationListSchema,
   conversationSchema,
+  defaultNotificationPreferences,
   messageListSchema,
   messageSchema,
   notificationPreferencesSchema,
@@ -34,10 +35,16 @@ import {
   notificationPreferences,
   users,
 } from "../db/schema.js";
+import { PgBossService } from "../jobs/pg-boss.service.js";
 import { MemberDirectoryService } from "../members/member-directory.service.js";
 import { PushService } from "../push/push.service.js";
 
 import { chooseSharedPrompt } from "./domain/prompt.js";
+import {
+  NOTIFICATION_DELIVER_JOB,
+  type DeferredNotification,
+} from "./notification-queue.js";
+import { isInQuietHours, nextDeliveryTime } from "./quiet-hours.js";
 
 /** Anything that can run an insert/update: the root DB or an open transaction. */
 type DbLike = Database | Parameters<Parameters<Database["transaction"]>[0]>[0];
@@ -90,6 +97,7 @@ export class ConversationsService {
     private readonly mail: MailService,
     private readonly push: PushService,
     private readonly config: ConfigService<Env, true>,
+    private readonly pgBoss: PgBossService,
   ) {}
 
   // --- opening (idempotent) -------------------------------------------------
@@ -404,17 +412,18 @@ export class ConversationsService {
 
   // --- notification preferences (opt-in, default off) ------------------------------
 
-  /** The member's preferences — absent row means both false (default off). */
+  /** The member's preferences — an absent row means everything off. */
   async getPreferences(userId: string): Promise<NotificationPreferences> {
     const [row] = await this.db
       .select({
         newMatch: notificationPreferences.newMatch,
         newMessage: notificationPreferences.newMessage,
+        quietHoursEnabled: notificationPreferences.quietHoursEnabled,
       })
       .from(notificationPreferences)
       .where(eq(notificationPreferences.userId, userId))
       .limit(1);
-    return notificationPreferencesSchema.parse(row ?? { newMatch: false, newMessage: false });
+    return notificationPreferencesSchema.parse(row ?? defaultNotificationPreferences);
   }
 
   /** Partial update — omitted fields keep their value. */
@@ -426,6 +435,7 @@ export class ConversationsService {
     const next = {
       newMatch: patch.newMatch ?? current.newMatch,
       newMessage: patch.newMessage ?? current.newMessage,
+      quietHoursEnabled: patch.quietHoursEnabled ?? current.quietHoursEnabled,
     };
     await this.db
       .insert(notificationPreferences)
@@ -446,6 +456,11 @@ export class ConversationsService {
    * payloads are neutral (no content, no names). Channels are independent:
    * an email failure never suppresses the push, and vice versa. Never
    * throws: a match never fails on notification.
+   *
+   * Quiet hours (P6-8): when the member's `quietHoursEnabled` is on and
+   * the Brussels clock is inside 22:00–08:00, the notification is HELD
+   * on the `notifications.deliver` queue for the window's end instead —
+   * the same courtesy, just not at 3 a.m.
    */
   async notifyMatchFormed(lowId: string, highId: string): Promise<void> {
     for (const userId of [lowId, highId]) {
@@ -455,17 +470,11 @@ export class ConversationsService {
         const user = await this.loadNotifyTarget(userId);
         if (user === null) continue;
         const url = `${this.config.get("WEB_APP_URL", { infer: true })}/${user.locale}/conversations`;
-        await this.mail
-          .sendNotification({
-            to: user.email,
-            locale: user.locale,
-            url,
-            kind: "newMatch",
-          })
-          .catch((err: unknown) => {
-            this.logger.error(redactError(err));
-          });
-        await this.push.notify({ userId, kind: "newMatch", url, locale: user.locale });
+        if (prefs.quietHoursEnabled && isInQuietHours(new Date())) {
+          await this.holdNotification({ userId, kind: "newMatch", url, locale: user.locale });
+          continue;
+        }
+        await this.sendNotification(user, userId, "newMatch", url);
       } catch (err) {
         this.logger.error(redactError(err));
       }
@@ -477,7 +486,8 @@ export class ConversationsService {
    * considered, and only if their `newMessage` preference is on (default
    * off). Neither the email nor the push ever quotes the body or a name —
    * they link to the conversation (privacy floor). Channels are
-   * independent. Never throws: a send never fails on notification.
+   * independent. Quiet hours hold the notification like `notifyMatchFormed`
+   * (P6-8). Never throws: a send never fails on notification.
    */
   private async notifyNewMessage(
     senderId: string,
@@ -490,22 +500,84 @@ export class ConversationsService {
       const user = await this.loadNotifyTarget(recipientId);
       if (user === null) return;
       const url = `${this.config.get("WEB_APP_URL", { infer: true })}/${user.locale}/conversations/${conversationId}`;
-      await this.mail
-        .sendNotification({
-          to: user.email,
-          locale: user.locale,
-          url,
+      if (prefs.quietHoursEnabled && isInQuietHours(new Date())) {
+        await this.holdNotification({
+          userId: recipientId,
           kind: "newMessage",
-        })
-        .catch((err: unknown) => {
-          this.logger.error(redactError(err));
+          url,
+          locale: user.locale,
         });
-      await this.push.notify({
-        userId: recipientId,
-        kind: "newMessage",
-        url,
-        locale: user.locale,
+        return;
+      }
+      await this.sendNotification(user, recipientId, "newMessage", url);
+    } catch (err) {
+      this.logger.error(redactError(err));
+    }
+  }
+
+  /**
+   * The actual delivery — email + neutral push, channels independent.
+   * Called immediately (outside quiet hours) and by the deferred-delivery
+   * handler (`deliverDeferred`).
+   */
+  private async sendNotification(
+    user: { email: string; locale: "nl" | "fr" | "en" },
+    userId: string,
+    kind: "newMatch" | "newMessage",
+    url: string,
+  ): Promise<void> {
+    await this.mail
+      .sendNotification({ to: user.email, locale: user.locale, url, kind })
+      .catch((err: unknown) => {
+        this.logger.error(redactError(err));
       });
+    await this.push.notify({ userId, kind, url, locale: user.locale });
+  }
+
+  /**
+   * Hold a courtesy notification for the end of the quiet window. With
+   * the job runner disabled (tests, ops) a held notification is dropped —
+   * dropping a courtesy is always acceptable; delaying security mail is
+   * not a thing this code path can even express (see notification-queue).
+   */
+  private async holdNotification(deferred: DeferredNotification): Promise<void> {
+    const boss = await this.pgBoss.ready();
+    if (boss === null) {
+      this.logger.log(
+        `quiet hours: held a ${deferred.kind} notification but the job runner is disabled — dropped`,
+      );
+      return;
+    }
+    await boss.createQueue(NOTIFICATION_DELIVER_JOB);
+    // One-shot delayed delivery: pg-boss 12 schedules() is cron-only; a
+    // held courtesy notification is a `send` with `startAfter`.
+    await boss.send(NOTIFICATION_DELIVER_JOB, deferred, {
+      startAfter: nextDeliveryTime(new Date()),
+    });
+    this.logger.log(`quiet hours: held a ${deferred.kind} notification for the window's end`);
+  }
+
+  /**
+   * The deferred-delivery handler (pg-boss `notifications.deliver`):
+   * re-checks everything at delivery time — the member may have turned
+   * the event or quiet hours off while the notification was held (then
+   * the courtesy is gone, or delivered immediately, respectively), and
+   * if the window is somehow still open the hold moves to its next end.
+   * Never throws: a held notification never fails a queue worker.
+   */
+  async deliverDeferred(deferred: DeferredNotification): Promise<void> {
+    try {
+      const prefs = await this.getPreferences(deferred.userId);
+      const optedIn =
+        deferred.kind === "newMatch" ? prefs.newMatch : prefs.newMessage;
+      if (!optedIn) return;
+      if (prefs.quietHoursEnabled && isInQuietHours(new Date())) {
+        await this.holdNotification(deferred);
+        return;
+      }
+      const user = await this.loadNotifyTarget(deferred.userId);
+      if (user === null) return;
+      await this.sendNotification(user, deferred.userId, deferred.kind, deferred.url);
     } catch (err) {
       this.logger.error(redactError(err));
     }

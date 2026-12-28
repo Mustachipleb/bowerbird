@@ -363,6 +363,10 @@ export const exportSchema = z.object({
   invites: z.array(exportInviteSchema),
   conversations: z.array(exportConversationSchema),
   reports: z.array(reportSchema),
-  notificationPreferences: z.object({ newMatch: z.boolean(), newMessage: z.boolean() }),
+  notificationPreferences: z.object({
+    newMatch: z.boolean(),
+    newMessage: z.boolean(),
+    quietHoursEnabled: z.boolean(),
+  }),
 });
 export type ExportData = z.infer<typeof exportSchema>;

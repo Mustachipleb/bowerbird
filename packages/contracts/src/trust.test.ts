@@ -320,7 +320,7 @@ describe("export schema (GDPR Art. 15/20 — product decision 2026-12-26)", () =
           appealStatus: "none",
         },
       ],
-      notificationPreferences: { newMatch: false, newMessage: false },
+      notificationPreferences: { newMatch: false, newMessage: false, quietHoursEnabled: false },
     });
     expect(parsed.photos[0]?.data).toBe("base64-bytes");
     expect(parsed.conversations[0]?.withUser.userId).toBe(OTHER);

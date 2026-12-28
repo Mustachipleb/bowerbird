@@ -7,6 +7,7 @@ import {
   ErrorCodes,
   MAX_PUSH_SUBSCRIPTIONS_PER_USER,
   PUSH_TTL_SECONDS,
+  defaultNotificationPreferences,
   notificationPreferencesSchema,
   pushSubscriptionViewSchema,
   type Locale,
@@ -165,12 +166,13 @@ export class PushService {
         .select({
           newMatch: notificationPreferences.newMatch,
           newMessage: notificationPreferences.newMessage,
+          quietHoursEnabled: notificationPreferences.quietHoursEnabled,
         })
         .from(notificationPreferences)
         .where(eq(notificationPreferences.userId, opts.userId))
         .limit(1);
       const prefs = notificationPreferencesSchema.parse(
-        prefRow[0] ?? { newMatch: false, newMessage: false },
+        prefRow[0] ?? defaultNotificationPreferences,
       );
       const enabled = opts.kind === "newMatch" ? prefs.newMatch : prefs.newMessage;
       if (!enabled) return;

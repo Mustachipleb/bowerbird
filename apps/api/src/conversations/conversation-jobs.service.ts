@@ -2,6 +2,10 @@ import { Injectable, Logger, type OnModuleInit } from "@nestjs/common";
 
 import { PgBossService } from "../jobs/pg-boss.service.js";
 
+import {
+  NOTIFICATION_DELIVER_JOB,
+  type DeferredNotification,
+} from "./notification-queue.js";
 import { ConversationsService } from "./conversations.service.js";
 
 /**
@@ -74,5 +78,25 @@ export class ConversationJobsService implements OnModuleInit {
     });
     await boss.schedule(CONVERSATION_PURGE_JOB, PURGE_CRON, {}, { tz: "Europe/Brussels" });
     this.logger.log(`scheduled ${CONVERSATION_PURGE_JOB} (${PURGE_CRON} Europe/Brussels)`);
+
+    // Deferred courtesy notifications (character pass P6-8, TODO P6-8):
+    // quiet hours hold the two opt-in events for the window's end. Only
+    // these two event types can ever land here — auth/security mail is
+    // never queued (see notification-queue.ts).
+    await boss.createQueue(NOTIFICATION_DELIVER_JOB);
+    await boss.work(NOTIFICATION_DELIVER_JOB, async (jobs) => {
+      for (const job of jobs) {
+        try {
+          await this.conversations.deliverDeferred(job.data as DeferredNotification);
+        } catch (err) {
+          // Log and continue: deliverDeferred swallows per-item failures,
+          // so a retry can only re-run safely.
+          this.logger.error(
+            `deferred notification failed: ${err instanceof Error ? err.message : String(err)}`,
+          );
+        }
+      }
+    });
+    this.logger.log(`registered ${NOTIFICATION_DELIVER_JOB} (quiet-hours delivery)`);
   }
 }

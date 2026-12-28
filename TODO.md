@@ -1300,8 +1300,8 @@ all of it with a pre-launch sign-off gate):
 
 ## P6 — Creative & character pass (accepted brief, 2026-12-27)
 
-**Status: in progress** — P6-1…P6-7 complete on `feat/character-pass`;
-P6-8…P6-9 remain.
+**Status: in progress** — P6-1…P6-8 complete on `feat/character-pass`;
+P6-9 remains.
 Full self-contained brief: [`HANDOFF.md`](./HANDOFF.md). Design language
 remains [`docs/design.md`](./docs/design.md); all binding spec constraints
 (HANDOFF §3 / spec §2) still apply. Existing redesign Phases 1–5 are on
@@ -1416,7 +1416,7 @@ task.
   - Acceptance: preference persists locally only; keyboard/axe green;
     CSP unaffected; docs note the client-only decision.
 
-- [ ] **P6-8 — Quiet hours / notification delivery window**
+- [x] **P6-8 — Quiet hours / notification delivery window**
   - Add a member preference for courtesy notification delivery windows: only
     opt-in new-match/new-message email + push; **never delay magic links or
     security mail**. Default **off**; `Europe/Brussels` for the national beta

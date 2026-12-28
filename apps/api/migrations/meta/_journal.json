@@ -43,6 +43,13 @@
       "when": 1798365431867,
       "tag": "0005_overconfident_sinister_six",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798416924085,
+      "tag": "0006_absent_havok",
+      "breakpoints": true
     }
   ]
 }

@@ -273,6 +273,7 @@ export class ExportService {
       notificationPreferences: {
         newMatch: prefs?.newMatch ?? false,
         newMessage: prefs?.newMessage ?? false,
+        quietHoursEnabled: prefs?.quietHoursEnabled ?? false,
       },
     });
   }

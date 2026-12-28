@@ -103,7 +103,8 @@ function stubConversationsApi(
 ) {
   let state = options.conversation ?? conversation("active");
   let messages = options.messages ?? [MINE, THEIRS];
-  let prefs: NotificationPreferences = options.prefs ?? { newMatch: false, newMessage: false };
+  let prefs: NotificationPreferences =
+    options.prefs ?? { newMatch: false, newMessage: false, quietHoursEnabled: false };
   const posts: { body: string }[] = [];
   const prefPuts: Record<string, unknown>[] = [];
 
@@ -402,7 +403,7 @@ describe("NotificationSettings (opt-in, default off)", () => {
     expect(await screen.findByText("Opgeslagen.")).toBeDefined();
   });
 
-  it("offers only the two real event types — nothing to re-engage with", async () => {
+  it("offers only the real toggles — nothing to re-engage with", async () => {
     stubConversationsApi();
     await i18n.changeLanguage("nl");
     render(
@@ -411,15 +412,35 @@ describe("NotificationSettings (opt-in, default off)", () => {
       </QueryClientProvider>,
     );
 
+    // Three checkboxes exist: the two real event types + quiet hours
+    // (P6-8, a courtesy delivery window — not an engagement control).
     const toggles = await screen.findAllByRole("checkbox");
-    expect(toggles).toHaveLength(2);
-    // The only toggles that exist are the two real event types — no "liked
-    // you", no reminder, no re-engagement control (the intro copy may
-    // mention them only to say the product has none).
+    expect(toggles).toHaveLength(3);
+    // No "liked you", no reminder, no re-engagement control (the intro
+    // copy may mention them only to say the product has none).
     for (const toggle of toggles) {
       const label = toggle.closest("label")?.textContent ?? "";
       expect(label).not.toMatch(/vindt je leuk|herinnering|re-engagement/i);
     }
+  });
+
+  it("quiet hours (P6-8): a courtesy window toggle, default off, that says what it never holds", async () => {
+    const api = stubConversationsApi();
+    await i18n.changeLanguage("nl");
+    render(
+      <QueryClientProvider client={createQueryClient()}>
+        <NotificationSettings />
+      </QueryClientProvider>,
+    );
+
+    const quiet = await screen.findByRole("checkbox", { name: /Stille uren/ });
+    expect((quiet as HTMLInputElement).checked).toBe(false);
+    // The promise is stated, not implied: auth/security mail is never held.
+    expect(screen.getByText(/beveiligingsmail worden nooit tegengehouden/)).toBeDefined();
+
+    fireEvent.click(quiet);
+    await waitFor(() => expect(api.prefPuts).toEqual([{ quietHoursEnabled: true }]));
+    expect(await screen.findByText("Opgeslagen.")).toBeDefined();
   });
 
   it("offers no push row in a browser without push support (fail-safe)", async () => {

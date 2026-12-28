@@ -11,6 +11,7 @@ import { loadEnv, type Env } from "../config/env.js";
 import { MailService } from "../auth/mail.service.js";
 import * as schema from "../db/schema.js";
 import { ConversationsService } from "../conversations/conversations.service.js";
+import { PgBossService } from "../jobs/pg-boss.service.js";
 import { MemberDirectoryService } from "../members/member-directory.service.js";
 import { PushService } from "../push/push.service.js";
 import { brusselsDay } from "../matching/brussels-day.js";
@@ -75,6 +76,9 @@ export async function generateDailySets(
         new MailService(config),
         new PushService(db, config),
         config,
+        // Never started here (ready() is never called — the script only
+        // reads blocks); constructed to mirror the app module's wiring.
+        new PgBossService(config),
       ),
     );
     const service = new DailySetsService(db, config, members, safety);

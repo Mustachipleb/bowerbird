@@ -38,7 +38,7 @@ const EXPORT_BODY = {
   invites: [],
   conversations: [],
   reports: [],
-  notificationPreferences: { newMatch: false, newMessage: false },
+  notificationPreferences: { newMatch: false, newMessage: false, quietHoursEnabled: false },
 };
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -72,7 +72,7 @@ function stubDataRightsApi() {
     if (url === "/api/me/profile") return jsonResponse(null);
     if (url === "/api/me/photos") return jsonResponse([]);
     if (url === "/api/me/notification-preferences")
-      return jsonResponse({ newMatch: false, newMessage: false });
+      return jsonResponse({ newMatch: false, newMessage: false, quietHoursEnabled: false });
     throw new Error(`unexpected fetch: ${method} ${url}`);
   });
   vi.stubGlobal("fetch", fetchMock);

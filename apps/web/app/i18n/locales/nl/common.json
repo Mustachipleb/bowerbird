@@ -454,7 +454,9 @@
     "pushTitle": "Pushmeldingen op dit apparaat",
     "pushDesc": "Ontvang een melding op dit apparaat als er een match of bericht binnenkomt — nooit de inhoud, nooit een naam, alleen een neutrale hint om de app te openen.",
     "pushDenied": "Je browser blokkeert meldingen voor deze site. Sta meldingen toe in de browserinstellingen om push te gebruiken.",
-    "pushError": "Push kon niet worden in- of uitgeschakeld. Probeer het later opnieuw."
+    "pushError": "Push kon niet worden in- of uitgeschakeld. Probeer het later opnieuw.",
+    "quietHours": "Stille uren",
+    "quietHoursDesc": "Houdt e-mail en push voor nieuwe matches en berichten tussen 22:00 en 08:00 (Brusselse tijd) tegen, en bezorgt ze om 08:00. Inloglinks en beveiligingsmail worden nooit tegengehouden."
   },
   "safety": {
     "menu": "Veiligheid & melding",
