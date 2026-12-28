@@ -26,7 +26,13 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { Browser, WebDriverSession } from "./driver.mjs";
-import { resolveFirefoxBin, resolveGeckodriver, startGeckodriver } from "./gecko.mjs";
+import {
+  resolveChromedriver,
+  resolveChromiumBin,
+  resolveFirefoxBin,
+  resolveGeckodriver,
+  startWebDriver,
+} from "./gecko.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "..", "..", "..");
@@ -441,20 +447,41 @@ async function main() {
   const { webUrl, apiUrl, inboxFile, inviteCode: genesisCode } = stack;
   console.log(`stack ready: ${webUrl} (api ${apiUrl}), genesis invite ${genesisCode}`);
 
-  const geckodriver = resolveGeckodriver();
-  if (geckodriver === null) throw new Error("geckodriver not found (see apps/e2e/src/gecko.mjs)");
+  const chromium = process.env.E2E_BROWSER === "chromium";
+  let driverBin;
+  if (chromium) {
+    driverBin = resolveChromedriver();
+    if (driverBin === null) {
+      throw new Error("chromedriver not found (see apps/e2e/src/gecko.mjs)");
+    }
+  } else {
+    driverBin = resolveGeckodriver();
+    if (driverBin === null) throw new Error("geckodriver not found (see apps/e2e/src/gecko.mjs)");
+  }
   const firefoxBin = resolveFirefoxBin() ?? "";
+  const chromiumBin = resolveChromiumBin() ?? "";
+  const browser = chromium ? "chromium" : "firefox";
 
   // Two independent browser sessions = two cookie jars = two members.
-  // geckodriver drives exactly one Firefox per instance, so each member
-  // gets its own geckodriver process (second port).
-  const geckoA = await startGeckodriver({ port: GECKO_PORT, binary: geckodriver });
-  const geckoB = await startGeckodriver({ port: GECKO_PORT + 1, binary: geckodriver });
+  // Each WebDriver instance drives exactly one browser, so each member
+  // gets its own driver process (second port).
+  const geckoA = await startWebDriver({ port: GECKO_PORT, binary: driverBin });
+  const geckoB = await startWebDriver({ port: GECKO_PORT + 1, binary: driverBin });
   resources.geckos.push(geckoA, geckoB);
-  console.log(`geckodrivers ready: ${geckoA.url}, ${geckoB.url}`);
+  console.log(`drivers ready: ${geckoA.url}, ${geckoB.url}`);
 
-  resources.anoukSession = await WebDriverSession.create({ geckoUrl: geckoA.url, firefoxBin });
-  resources.bramSession = await WebDriverSession.create({ geckoUrl: geckoB.url, firefoxBin });
+  resources.anoukSession = await WebDriverSession.create({
+    driverUrl: geckoA.url,
+    browser,
+    firefoxBin,
+    chromiumBin,
+  });
+  resources.bramSession = await WebDriverSession.create({
+    driverUrl: geckoB.url,
+    browser,
+    firefoxBin,
+    chromiumBin,
+  });
   const anoukSession = resources.anoukSession;
   const bramSession = resources.bramSession;
   const anouk = new Browser(anoukSession, webUrl);

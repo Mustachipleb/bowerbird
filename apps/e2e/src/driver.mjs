@@ -40,22 +40,48 @@ export class WebDriverSession {
     return json;
   }
 
-  static async create({ geckoUrl, firefoxBin }) {
-    const session = new WebDriverSession(geckoUrl);
-    const firefoxOptions = { args: ["-headless"] };
-    if (firefoxBin !== undefined && firefoxBin.length > 0) {
-      firefoxOptions.binary = firefoxBin;
-    }
-    const json = await session.#req("POST", "/session", {
-      capabilities: {
+  static async create({
+    driverUrl,
+    browser = "firefox",
+    firefoxBin = "",
+    chromiumBin = "",
+  }) {
+    const session = new WebDriverSession(driverUrl);
+    let capabilities;
+    if (browser === "chromium") {
+      // chromedriver backend (flake dev shell ships a version-matched
+      // chromium + chromedriver pair). Headless + no-sandbox: containers
+      // and NixOS dev shells run without a user namespace sandbox.
+      const args = [
+        "--headless=new",
+        "--no-sandbox",
+        "--disable-gpu",
+        "--disable-dev-shm-usage",
+      ];
+      if (chromiumBin.length > 0) args.push(`--binary=${chromiumBin}`);
+      capabilities = {
+        alwaysMatch: {
+          browserName: "chrome",
+          acceptInsecureCerts: true,
+          "goog:chromeOptions": { args },
+        },
+        firstMatch: [{}],
+      };
+    } else {
+      const firefoxOptions = { args: ["-headless"] };
+      if (firefoxBin.length > 0) {
+        firefoxOptions.binary = firefoxBin;
+      }
+      capabilities = {
         alwaysMatch: {
           browserName: "firefox",
           acceptInsecureCerts: true,
           "moz:firefoxOptions": firefoxOptions,
         },
         firstMatch: [{}],
-      },
-    });
+      };
+    }
+    const json = await session.#req("POST", "/session", { capabilities });
     // geckodriver shapes vary by version: top-level sessionId, or value.sessionId.
     const sessionId =
       json.sessionId ??

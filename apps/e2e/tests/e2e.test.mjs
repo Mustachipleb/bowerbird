@@ -151,8 +151,10 @@ async function sectionHeadings() {
 
 before(async () => {
   session = await WebDriverSession.create({
-    geckoUrl: GECKO_URL,
+    driverUrl: GECKO_URL,
+    browser: process.env.E2E_BROWSER === "chromium" ? "chromium" : "firefox",
     firefoxBin: process.env.E2E_FIREFOX_BIN ?? "",
+    chromiumBin: process.env.E2E_CHROMIUM_BIN ?? "",
   });
   browser = new Browser(session, BASE_URL);
 });

@@ -6,7 +6,13 @@ import { spawn } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { resolveFirefoxBin, resolveGeckodriver, startGeckodriver } from "./gecko.mjs";
+import {
+  resolveChromedriver,
+  resolveChromiumBin,
+  resolveFirefoxBin,
+  resolveGeckodriver,
+  startWebDriver,
+} from "./gecko.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const packageDir = resolve(here, "..");
@@ -53,18 +59,39 @@ async function main() {
     });
   });
 
-  // 2. geckodriver (+ the Firefox binary it should drive).
-  const geckodriver = resolveGeckodriver();
-  if (geckodriver === null) {
-    throw new Error(
-      "geckodriver not found. Install it (nix: `nix run nixpkgs#geckodriver`, " +
-        "CI: the download step in .github/workflows/ci.yml) or set E2E_GECKODRIVER. " +
-        "Firefox: E2E_FIREFOX_BIN or `firefox` on PATH.",
-    );
+  // 2. The WebDriver backend: firefox (default — geckodriver) or
+  // chromium (E2E_BROWSER=chromium — chromedriver; the flake dev shell
+  // ships a version-matched pair). Both speak the same W3C client.
+  const chromium = process.env.E2E_BROWSER === "chromium";
+  let driverUrl;
+  let browserBinEnv;
+  if (chromium) {
+    const chromedriver = resolveChromedriver();
+    if (chromedriver === null) {
+      throw new Error(
+        "chromedriver not found. Nix: the dev shell provides it (chromium + " +
+          "chromedriver are version-matched by the flake); otherwise set E2E_CHROMEDRIVER. " +
+          "Browser: E2E_CHROMIUM_BIN or `chromium` on PATH.",
+      );
+    }
+    const driver = await startWebDriver({ port: GECKO_PORT, binary: chromedriver });
+    children.push(driver.child);
+    driverUrl = driver.url;
+    browserBinEnv = { E2E_CHROMIUM_BIN: resolveChromiumBin() ?? "" };
+  } else {
+    const geckodriver = resolveGeckodriver();
+    if (geckodriver === null) {
+      throw new Error(
+        "geckodriver not found. Install it (nix: `nix run nixpkgs#geckodriver`, " +
+          "CI: the download step in .github/workflows/ci.yml) or set E2E_GECKODRIVER. " +
+          "Firefox: E2E_FIREFOX_BIN or `firefox` on PATH.",
+      );
+    }
+    const driver = await startWebDriver({ port: GECKO_PORT, binary: geckodriver });
+    children.push(driver.child);
+    driverUrl = driver.url;
+    browserBinEnv = { E2E_FIREFOX_BIN: resolveFirefoxBin() ?? "" };
   }
-  const firefoxBin = resolveFirefoxBin();
-  const gecko = await startGeckodriver({ port: GECKO_PORT, binary: geckodriver });
-  children.push(gecko.child);
 
   // 3. The suite itself.
   const tests = spawn(process.execPath, ["--test", "tests/e2e.test.mjs"], {
@@ -73,10 +100,11 @@ async function main() {
     env: {
       ...process.env,
       E2E_BASE_URL: ready.webUrl,
-      E2E_GECKO_URL: gecko.url,
+      E2E_GECKO_URL: driverUrl,
       E2E_INVITE_CODE: ready.inviteCode,
       E2E_MAIL_INBOX: ready.inboxFile,
-      E2E_FIREFOX_BIN: firefoxBin ?? "",
+      E2E_BROWSER: chromium ? "chromium" : "firefox",
+      ...browserBinEnv,
     },
   });
   children.push(tests);
@@ -85,8 +113,8 @@ async function main() {
     tests.on("exit", (code) => resolveCode(code ?? 1));
   });
 
-  // 4. Teardown.
-  gecko.child.kill("SIGTERM");
+  // 4. Teardown — every child we started (the suite has already exited).
+  killAll();
   stack.kill("SIGTERM");
   // Give the stack a moment to clean its children; then make sure.
   await new Promise((r) => setTimeout(r, 500));
